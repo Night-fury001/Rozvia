@@ -1,7 +1,8 @@
-const { prisma } = require('./prismaClient');
+﻿const { prisma } = require('./prismaClient');
 const { computeJobMatch } = require('./matchingEngine');
 
-const FRESHNESS_MS = 24 * 60 * 60 * 1000; // 24 hours
+const FRESHNESS_MS = 24 * 60 * 60 * 1000; // 24 hours (for application analyses)
+const PREVIEW_FRESHNESS_MS = 5 * 60 * 1000; // 5 minutes (for recommendations/previews — invalidates quickly when user updates profile)
 
 const JOB_INCLUDE = {
   requiredSkills: { include: { skill: true } },
@@ -55,7 +56,8 @@ async function getOrComputeAnalysis({ jobId, profileId, applicationId = null, fo
         orderBy: { createdAt: 'desc' },
       });
 
-  const isFresh = Boolean(existing) && Date.now() - new Date(existing.createdAt).getTime() < FRESHNESS_MS;
+  const freshnessTtl = applicationId ? FRESHNESS_MS : PREVIEW_FRESHNESS_MS;
+  const isFresh = Boolean(existing) && Date.now() - new Date(existing.createdAt).getTime() < freshnessTtl;
   if (existing && isFresh && !forceRefresh) {
     return parseAnalysis(existing);
   }
@@ -103,3 +105,4 @@ async function getOrComputeAnalysis({ jobId, profileId, applicationId = null, fo
 }
 
 module.exports = { getOrComputeAnalysis };
+

@@ -1,9 +1,10 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Search, SlidersHorizontal, Briefcase, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, SlidersHorizontal, Briefcase, ChevronLeft, ChevronRight, AlertCircle } from 'lucide-react';
 import { jobService } from '../../services/jobService';
 import { taxonomyService } from '../../services/taxonomyService';
+import { profileService } from '../../services/profileService';
 import { getErrorMessage } from '../../utils/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
 import JobCard from '../../components/JobCard';
@@ -20,8 +21,8 @@ import {
 } from '../../utils/constants';
 
 export default function JobExplorerPage() {
-  const { isAuthenticated } = useAuth();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { isAuthenticated, role } = useAuth();
+  const [searchParams] = useSearchParams();
   const [jobs, setJobs] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [isLoading, setIsLoading] = useState(true);
@@ -29,6 +30,8 @@ export default function JobExplorerPage() {
   const [categories, setCategories] = useState([]);
   const [locations, setLocations] = useState([]);
   const [savingId, setSavingId] = useState(null);
+  const [userSkills, setUserSkills] = useState([]);
+  const [hasResume, setHasResume] = useState(false);
 
   const [keyword, setKeyword] = useState(searchParams.get('keyword') || '');
   const [filters, setFilters] = useState({
@@ -40,6 +43,7 @@ export default function JobExplorerPage() {
     salaryMin: searchParams.get('salaryMin') || '',
   });
 
+  // Load taxonomy dropdowns once
   useEffect(() => {
     Promise.all([taxonomyService.getCategories(), taxonomyService.getLocations()])
       .then(([catData, locData]) => {
@@ -48,6 +52,18 @@ export default function JobExplorerPage() {
       })
       .catch(() => {});
   }, []);
+
+  // Load user's profile skills once (CLIENT only) for local match scoring
+  useEffect(() => {
+    if (!isAuthenticated || role !== 'CLIENT') return;
+    profileService.getProfile()
+      .then(({ profile }) => {
+        const skillNames = (profile.skills || []).map(us => us.skill?.name || '').filter(Boolean);
+        setUserSkills(skillNames);
+        setHasResume(Boolean(profile.resumeUrl));
+      })
+      .catch(() => {});
+  }, [isAuthenticated, role]);
 
   const fetchJobs = useCallback(
     async (page = 1) => {
@@ -122,6 +138,26 @@ export default function JobExplorerPage() {
         </p>
       </div>
 
+      {/* Profile completion nudge — shown only to authenticated job seekers with incomplete profiles */}
+      {isAuthenticated && role === 'CLIENT' && (userSkills.length === 0 || !hasResume) && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-amber-800">
+              {userSkills.length === 0 && !hasResume
+                ? 'Add skills and upload your resume to see accurate match scores'
+                : userSkills.length === 0
+                ? 'Add skills to your profile to see skill-match scores on each job'
+                : 'Upload your resume to unlock AI-powered semantic match scoring'}
+            </p>
+            <p className="text-xs text-amber-700 mt-0.5">
+              Match scores show how well your background fits each role.{' '}
+              <Link to="/client/profile" className="font-semibold underline">Complete your profile →</Link>
+            </p>
+          </div>
+        </div>
+      )}
+
       <form onSubmit={handleSearchSubmit} className="flex gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" />
@@ -155,8 +191,9 @@ export default function JobExplorerPage() {
                 job={job}
                 index={i}
                 isSaved={job.isSaved}
-                onToggleSave={handleToggleSave}
+                onToggleSave={isAuthenticated ? handleToggleSave : undefined}
                 saving={savingId === job.id}
+                profileSkills={userSkills}
               />
             ))}
           </div>

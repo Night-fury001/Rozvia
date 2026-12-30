@@ -115,6 +115,9 @@ router.patch(
   recruiterController.updateInterviewStatus
 );
 
+// --- Skills (recruiter can add custom skills to the catalog) ---
+router.post('/skills', recruiterController.createSkill);
+
 // --- Dashboard ---
 router.get('/dashboard', recruiterController.getRecruiterDashboard);
 

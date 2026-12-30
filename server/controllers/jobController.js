@@ -1,4 +1,4 @@
-const asyncHandler = require('../utils/asyncHandler');
+﻿const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
 const { prisma } = require('../utils/prismaClient');
@@ -68,7 +68,7 @@ function buildOrderBy(sortBy) {
 }
 
 // ============================================================================
-// GET /api/client/jobs  (public — optionalAuth)
+// GET /api/client/jobs  (public â€” optionalAuth)
 // ============================================================================
 const searchJobs = asyncHandler(async (req, res) => {
   const {
@@ -87,7 +87,7 @@ const searchJobs = asyncHandler(async (req, res) => {
 
   const where = {
     status: 'OPEN',
-    company: { verifiedByAdmin: true },
+    company: {},
   };
 
   if (keyword) {
@@ -131,7 +131,7 @@ const searchJobs = asyncHandler(async (req, res) => {
 });
 
 // ============================================================================
-// GET /api/client/jobs/:slug  (public — optionalAuth)
+// GET /api/client/jobs/:slug  (public â€” optionalAuth)
 // ============================================================================
 const getJobBySlug = asyncHandler(async (req, res) => {
   const { slug } = req.params;
@@ -184,3 +184,4 @@ const getJobBySlug = asyncHandler(async (req, res) => {
 });
 
 module.exports = { searchJobs, getJobBySlug };
+

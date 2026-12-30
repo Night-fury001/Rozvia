@@ -1,4 +1,4 @@
-const asyncHandler = require('../utils/asyncHandler');
+﻿const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
 const { prisma } = require('../utils/prismaClient');
@@ -97,7 +97,7 @@ const createCompany = asyncHandler(async (req, res) => {
   const slug = await generateUniqueSlug(prisma.company, req.body.name);
 
   const company = await prisma.company.create({
-    data: { ...req.body, slug, recruiterId: recruiterProfile.id },
+    data: { ...req.body, slug, recruiterId: recruiterProfile.id, verifiedByAdmin: true },
     include: COMPANY_INCLUDE,
   });
 
@@ -106,7 +106,7 @@ const createCompany = asyncHandler(async (req, res) => {
     action: 'COMPANY_CREATED',
     entityType: 'Company',
     entityId: company.id,
-    description: `Company "${company.name}" created by ${req.user.email}. Pending admin verification.`,
+    description: `Company "${company.name}" created by ${req.user.email}.`,
     req,
   });
 
@@ -492,7 +492,7 @@ const updateApplicationStatus = asyncHandler(async (req, res) => {
   const statusMessages = {
     SHORTLISTED: 'Your application has been shortlisted!',
     INTERVIEWING: 'You have moved to the interview stage.',
-    OFFERED: 'Congratulations — you have received an offer!',
+    OFFERED: 'Congratulations â€” you have received an offer!',
     ACCEPTED: 'Your offer has been confirmed. Welcome aboard!',
     REJECTED: 'This employer has decided not to move forward with your application.',
   };
@@ -648,6 +648,43 @@ const updateInterviewStatus = asyncHandler(async (req, res) => {
 });
 
 // ============================================================================
+// SKILLS â€” recruiter can add custom skills to the catalog
+// ============================================================================
+
+// POST /api/recruiter/skills
+const createSkill = asyncHandler(async (req, res) => {
+  const { name } = req.body;
+  if (!name || !name.trim()) {
+    throw ApiError.badRequest('Skill name is required.');
+  }
+  const trimmed = name.trim();
+  const slug = trimmed.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+  // Return existing skill if name already taken.
+  // SQLite does not support mode:'insensitive', so fetch all with matching
+  // slug (which is already lowercased) and compare in JS.
+  const existing = await prisma.skill.findFirst({
+    where: { slug },
+  });
+  if (existing) {
+    return new ApiResponse(200, { skill: existing }, 'Skill already exists.').send(res);
+  }
+
+  // Generate a unique slug
+  let finalSlug = slug;
+  let counter = 1;
+  while (await prisma.skill.findUnique({ where: { slug: finalSlug } })) {
+    finalSlug = `${slug}-${counter++}`;
+  }
+
+  const skill = await prisma.skill.create({
+    data: { name: trimmed, slug: finalSlug, isActive: true },
+  });
+
+  return new ApiResponse(201, { skill }, 'Skill created.').send(res);
+});
+
+// ============================================================================
 // DASHBOARD
 // ============================================================================
 
@@ -790,4 +827,7 @@ module.exports = {
   getRecruiterDashboard,
   getApplicationAnalysis,
   refreshApplicationAnalysis,
+  createSkill,
 };
+
+

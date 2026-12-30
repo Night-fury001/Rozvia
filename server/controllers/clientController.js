@@ -1,4 +1,4 @@
-const path = require('path');
+﻿const path = require('path');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
@@ -342,7 +342,7 @@ const removeSkill = asyncHandler(async (req, res) => {
 
 // Note: category/location/skill catalog lookups for profile-builder and job
 // search dropdowns are served by the shared public /api/taxonomy/* endpoints
-// (see routes/taxonomy.routes.js) rather than duplicated here — one source of
+// (see routes/taxonomy.routes.js) rather than duplicated here â€” one source of
 // truth for both anonymous visitors and every authenticated role.
 
 // ============================================================================
@@ -416,7 +416,7 @@ const applyToJob = asyncHandler(async (req, res) => {
     include: APPLICATION_LIST_INCLUDE,
   });
 
-  // Best-effort AI scoring — a slow/unavailable model must never block
+  // Best-effort AI scoring â€” a slow/unavailable model must never block
   // submission, but when it succeeds the recruiter's pipeline is
   // immediately AI-ranked without a separate step.
   try {
@@ -668,6 +668,7 @@ const getJobMatch = asyncHandler(async (req, res) => {
   const analysis = await aiAnalysisService.getOrComputeAnalysis({
     jobId: job.id,
     profileId: profile.id,
+    forceRefresh: true,
   });
 
   return new ApiResponse(200, { analysis }, 'Match analysis retrieved.').send(res);
@@ -678,30 +679,35 @@ const getRecommendedJobs = asyncHandler(async (req, res) => {
   const profile = await getOwnProfileOrThrow(req.user.id);
   const { limit } = req.query;
 
-  // Cap the scored pool — each unscored job costs up to two Hugging Face
+  // Cap the scored pool â€” each unscored job costs up to two Hugging Face
   // calls, so this keeps worst-case latency and free-tier usage bounded.
   const POOL_SIZE = 15;
 
   const candidateJobs = await prisma.job.findMany({
-    where: { status: 'OPEN', company: { verifiedByAdmin: true } },
+    where: { status: 'OPEN' },
     orderBy: { createdAt: 'desc' },
     take: POOL_SIZE,
     include: {
       company: { select: { id: true, name: true, logo: true, slug: true } },
       category: { select: { name: true } },
       location: { select: { city: true, country: true } },
+      requiredSkills: { include: { skill: { select: { id: true, name: true } } } },
     },
   });
 
   const scored = await Promise.all(
     candidateJobs.map(async (job) => {
       try {
-        const analysis = await aiAnalysisService.getOrComputeAnalysis({ jobId: job.id, profileId: profile.id });
-        return { job, matchScore: analysis.matchScore, skillGaps: analysis.skillGaps };
+        // Always force-refresh so scores reflect the user's current skills,
+        // not a potentially stale cached analysis from before they added skills.
+        const analysis = await aiAnalysisService.getOrComputeAnalysis({
+          jobId: job.id,
+          profileId: profile.id,
+          forceRefresh: true,
+        });
+        return { job, matchScore: analysis.matchScore, skillGaps: analysis.skillGaps, strengths: analysis.strengths };
       } catch (err) {
-        // A single job's scoring failure shouldn't drop it from the feed —
-        // just rank it last rather than excluding it entirely.
-        return { job, matchScore: 0, skillGaps: [] };
+        return { job, matchScore: 0, skillGaps: [], strengths: [] };
       }
     })
   );
@@ -761,3 +767,4 @@ module.exports = {
   getRecommendedJobs,
   getApplicationAnalysis,
 };
+

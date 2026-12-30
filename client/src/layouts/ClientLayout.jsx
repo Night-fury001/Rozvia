@@ -20,11 +20,11 @@ import Avatar from '../components/ui/Avatar';
 import TalentMatchLogo from '../components/TalentMatchLogo';
 
 const NAV_ITEMS = [
-  { to: '/client/dashboard',    label: 'Dashboard',      icon: LayoutDashboard },
-  { to: '/client/candidates',   label: 'Candidates',     icon: Users },
-  { to: '/client/job-openings', label: 'Job Openings',   icon: Briefcase },
-  { to: '/client/ai-rules',     label: 'AI Match Rules', icon: Sparkles },
-  { to: '/client/settings',     label: 'Settings',       icon: Settings },
+  { to: '/client/dashboard',       label: 'Dashboard',      icon: LayoutDashboard },
+  { to: '/client/applications',    label: 'Candidates',     icon: Users },
+  { to: '/jobs',                   label: 'Job Openings',   icon: Briefcase },
+  { to: '/client/recommendations', label: 'AI Match Rules', icon: Sparkles },
+  { to: '/client/profile',         label: 'Settings',       icon: Settings },
 ];
 
 function SidebarContent({ onNavigate }) {

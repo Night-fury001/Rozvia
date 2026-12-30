@@ -30,6 +30,7 @@ import JobsPage from './pages/recruiter/JobsPage';
 import JobFormPage from './pages/recruiter/JobFormPage';
 import JobPipelinePage from './pages/recruiter/JobPipelinePage';
 import ApplicationsOverviewPage from './pages/recruiter/ApplicationsOverviewPage';
+import InterviewsPage from './pages/recruiter/InterviewsPage';
 
 import AdminLayout from './layouts/AdminLayout';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
@@ -82,6 +83,7 @@ export default function App() {
             <Route path="/recruiter/jobs/:id/edit" element={withTransition(<JobFormPage />)} />
             <Route path="/recruiter/jobs/:jobId/pipeline" element={withTransition(<JobPipelinePage />)} />
             <Route path="/recruiter/applications" element={withTransition(<ApplicationsOverviewPage />)} />
+            <Route path="/recruiter/interviews" element={withTransition(<InterviewsPage />)} />
           </Route>
         </Route>
 
