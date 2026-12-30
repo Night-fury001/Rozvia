@@ -86,7 +86,7 @@ export default function RecommendationsPage() {
                 {!hasSkills && (
                   <>
                     <p className="text-xs text-ink-500 mt-0.5">Add the skills you know to enable skill-match scoring (40% of total score).</p>
-                    <Link to="/client/profile" className="text-xs font-semibold mt-1 inline-block" style={{ color: '#2d6b30' }}>
+                    <Link to="/client/profile" className="text-xs font-semibold mt-1 inline-block" style={{ color: '#0b5cad' }}>
                       Add skills →
                     </Link>
                   </>
@@ -114,7 +114,7 @@ export default function RecommendationsPage() {
                 {!hasResume && (
                   <>
                     <p className="text-xs text-ink-500 mt-0.5">Upload your resume (PDF/DOCX) to enable semantic AI matching (60% of total score).</p>
-                    <Link to="/client/profile" className="text-xs font-semibold mt-1 inline-block" style={{ color: '#2d6b30' }}>
+                    <Link to="/client/profile" className="text-xs font-semibold mt-1 inline-block" style={{ color: '#0b5cad' }}>
                       Upload resume →
                     </Link>
                   </>
@@ -182,7 +182,7 @@ export default function RecommendationsPage() {
                         {matchedSkills.map(skill => (
                           <span key={skill}
                             className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium"
-                            style={{ background: '#d4e8d4', color: '#2d6b30', border: '1px solid #a9c9aa' }}>
+                            style={{ background: '#e1eef8', color: '#0b5cad', border: '1px solid #b9d4ec' }}>
                             ✓ {skill}
                           </span>
                         ))}

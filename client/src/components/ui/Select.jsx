@@ -7,7 +7,7 @@ const Select = forwardRef(
     return (
       <div className={clsx('w-full', containerClassName)}>
         {label && (
-          <label htmlFor={props.id || props.name} className="block text-sm font-medium text-ink-700 mb-1.5">
+          <label htmlFor={props.id || props.name} className="block text-sm font-semibold text-ink-900 mb-1">
             {label}
           </label>
         )}
@@ -15,8 +15,8 @@ const Select = forwardRef(
           <select
             ref={ref}
             className={clsx(
-              'w-full appearance-none rounded-2xl border bg-white px-4 py-2.5 pr-10 text-sm text-ink-900 transition-colors focus-ring',
-              error ? 'border-rose-300 focus-visible:ring-rose-300' : 'border-ink-200 hover:border-ink-300',
+              'w-full appearance-none rounded-md border bg-white px-3 py-2 pr-10 text-sm text-ink-900 transition-colors focus-ring',
+              error ? 'border-rose-300 focus-visible:ring-rose-300' : 'border-ink-500 hover:border-ink-900 focus:border-ink-900',
               className
             )}
             {...props}

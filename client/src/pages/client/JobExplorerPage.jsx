@@ -129,157 +129,205 @@ export default function JobExplorerPage() {
 
   const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
+  // The same filter controls render in the desktop sidebar card and in the
+  // mobile drawer; both are bound to the identical filter state.
+  const filterFields = (
+    <div className="space-y-4">
+      <Select
+        label="Category"
+        placeholder="Any category"
+        options={categories.map((c) => ({ value: c.id, label: c.name }))}
+        value={filters.categoryId}
+        onChange={(e) => setFilters((f) => ({ ...f, categoryId: e.target.value }))}
+      />
+      <Select
+        label="Location"
+        placeholder="Any location"
+        options={locations.map((l) => ({ value: l.id, label: [l.city, l.country].filter(Boolean).join(', ') }))}
+        value={filters.locationId}
+        onChange={(e) => setFilters((f) => ({ ...f, locationId: e.target.value }))}
+      />
+      <Select
+        label="Job type"
+        placeholder="Any type"
+        options={EMPLOYMENT_TYPE_OPTIONS}
+        value={filters.jobType}
+        onChange={(e) => setFilters((f) => ({ ...f, jobType: e.target.value }))}
+      />
+      <Select
+        label="Work mode"
+        placeholder="Any mode"
+        options={WORK_MODE_OPTIONS}
+        value={filters.workMode}
+        onChange={(e) => setFilters((f) => ({ ...f, workMode: e.target.value }))}
+      />
+      <Select
+        label="Experience level"
+        placeholder="Any level"
+        options={EXPERIENCE_LEVEL_OPTIONS}
+        value={filters.experienceLevel}
+        onChange={(e) => setFilters((f) => ({ ...f, experienceLevel: e.target.value }))}
+      />
+      <Input
+        label="Minimum salary"
+        type="number"
+        placeholder="e.g. 80000"
+        value={filters.salaryMin}
+        onChange={(e) => setFilters((f) => ({ ...f, salaryMin: e.target.value }))}
+      />
+      <div className="flex gap-3 pt-1">
+        <button
+          type="button"
+          onClick={clearFilters}
+          className="flex-1 rounded-full border border-ink-300 bg-white px-4 py-2 text-sm font-semibold text-ink-700 transition-colors hover:bg-ink-50 focus-ring"
+        >
+          Clear
+        </button>
+        <button
+          type="button"
+          onClick={applyFilters}
+          className="flex-1 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring"
+        >
+          Apply filters
+        </button>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-display font-bold text-ink-900">Explore open roles</h1>
-        <p className="text-sm text-ink-500 mt-1">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+      <div className="surface rounded-lg px-5 py-5 sm:px-6">
+        <h1 className="text-xl font-bold text-ink-900 sm:text-2xl">Explore open roles</h1>
+        <p className="mt-1 text-sm text-ink-500">
           {pagination.total} open position{pagination.total === 1 ? '' : 's'} waiting to be found.
         </p>
       </div>
 
       {/* Profile completion nudge — shown only to authenticated job seekers with incomplete profiles */}
       {isAuthenticated && role === 'CLIENT' && (userSkills.length === 0 || !hasResume) && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="mt-5 flex items-start gap-3 rounded-lg border border-brand-200 bg-brand-50 px-5 py-4">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-amber-800">
+            <p className="text-sm font-semibold text-ink-900">
               {userSkills.length === 0 && !hasResume
                 ? 'Add skills and upload your resume to see accurate match scores'
                 : userSkills.length === 0
                 ? 'Add skills to your profile to see skill-match scores on each job'
                 : 'Upload your resume to unlock AI-powered semantic match scoring'}
             </p>
-            <p className="text-xs text-amber-700 mt-0.5">
+            <p className="mt-0.5 text-xs text-ink-600">
               Match scores show how well your background fits each role.{' '}
-              <Link to="/client/profile" className="font-semibold underline">Complete your profile →</Link>
+              <Link to="/client/profile" className="font-semibold text-brand-700 underline">Complete your profile →</Link>
             </p>
           </div>
         </div>
       )}
 
-      <form onSubmit={handleSearchSubmit} className="flex gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" />
-          <input
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            placeholder="Search by title, company, or keyword…"
-            className="w-full rounded-2xl border border-ink-200 bg-white pl-11 pr-4 py-2.5 text-sm focus-ring"
-          />
-        </div>
-        <Button type="submit">Search</Button>
-        <Button type="button" variant="secondary" icon={SlidersHorizontal} onClick={() => setFiltersOpen(true)}>
-          Filters{activeFilterCount > 0 && ` (${activeFilterCount})`}
-        </Button>
-      </form>
-
-      {isLoading ? (
-        <SkeletonList count={4} />
-      ) : jobs.length === 0 ? (
-        <EmptyState
-          icon={Briefcase}
-          title="No jobs found"
-          description="Try a different search term or broaden your filters."
-        />
-      ) : (
-        <>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {jobs.map((job, i) => (
-              <JobCard
-                key={job.id}
-                job={job}
-                index={i}
-                isSaved={job.isSaved}
-                onToggleSave={isAuthenticated ? handleToggleSave : undefined}
-                saving={savingId === job.id}
-                profileSkills={userSkills}
-              />
-            ))}
-          </div>
-
-          {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-center gap-4 pt-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={ChevronLeft}
-                disabled={pagination.page <= 1}
-                onClick={() => fetchJobs(pagination.page - 1)}
-              >
-                Prev
-              </Button>
-              <span className="text-sm text-ink-500">
-                Page {pagination.page} of {pagination.totalPages}
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+        {/* Left filters card (desktop) */}
+        <aside className="surface sticky top-20 hidden rounded-lg p-5 lg:block" aria-label="Filter jobs">
+          <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-ink-900">
+            <SlidersHorizontal className="h-4 w-4 text-ink-500" />
+            Filters
+            {activeFilterCount > 0 && (
+              <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">
+                {activeFilterCount} active
               </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={pagination.page >= pagination.totalPages}
-                onClick={() => fetchJobs(pagination.page + 1)}
-              >
-                Next
-                <ChevronRight className="w-4 h-4" />
-              </Button>
+            )}
+          </h2>
+          {filterFields}
+        </aside>
+
+        {/* Centre job list */}
+        <div className="min-w-0">
+          <form onSubmit={handleSearchSubmit} className="flex flex-wrap gap-2.5">
+            <div className="relative min-w-0 flex-1 basis-56">
+              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+              <input
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                placeholder="Search by title, company, or keyword…"
+                aria-label="Search jobs"
+                className="w-full rounded-full border border-ink-200 bg-white py-2.5 pl-10 pr-4 text-sm text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus-ring"
+              />
             </div>
-          )}
-        </>
-      )}
+            <button
+              type="submit"
+              className="shrink-0 rounded-full bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring"
+            >
+              Search
+            </button>
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(true)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ink-300 bg-white px-5 py-2.5 text-sm font-semibold text-ink-700 transition-colors hover:bg-ink-50 focus-ring lg:hidden"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              Filters{activeFilterCount > 0 && ` (${activeFilterCount})`}
+            </button>
+          </form>
 
-      <Drawer isOpen={filtersOpen} onClose={() => setFiltersOpen(false)} title="Filter jobs">
-        <div className="space-y-4">
-          <Select
-            label="Category"
-            placeholder="Any category"
-            options={categories.map((c) => ({ value: c.id, label: c.name }))}
-            value={filters.categoryId}
-            onChange={(e) => setFilters((f) => ({ ...f, categoryId: e.target.value }))}
-          />
-          <Select
-            label="Location"
-            placeholder="Any location"
-            options={locations.map((l) => ({ value: l.id, label: [l.city, l.country].filter(Boolean).join(', ') }))}
-            value={filters.locationId}
-            onChange={(e) => setFilters((f) => ({ ...f, locationId: e.target.value }))}
-          />
-          <Select
-            label="Job type"
-            placeholder="Any type"
-            options={EMPLOYMENT_TYPE_OPTIONS}
-            value={filters.jobType}
-            onChange={(e) => setFilters((f) => ({ ...f, jobType: e.target.value }))}
-          />
-          <Select
-            label="Work mode"
-            placeholder="Any mode"
-            options={WORK_MODE_OPTIONS}
-            value={filters.workMode}
-            onChange={(e) => setFilters((f) => ({ ...f, workMode: e.target.value }))}
-          />
-          <Select
-            label="Experience level"
-            placeholder="Any level"
-            options={EXPERIENCE_LEVEL_OPTIONS}
-            value={filters.experienceLevel}
-            onChange={(e) => setFilters((f) => ({ ...f, experienceLevel: e.target.value }))}
-          />
-          <Input
-            label="Minimum salary"
-            type="number"
-            placeholder="e.g. 80000"
-            value={filters.salaryMin}
-            onChange={(e) => setFilters((f) => ({ ...f, salaryMin: e.target.value }))}
-          />
+          <div className="mt-5">
+            {isLoading ? (
+              <SkeletonList count={4} />
+            ) : jobs.length === 0 ? (
+              <div className="surface rounded-lg">
+                <EmptyState
+                  icon={Briefcase}
+                  title="No jobs found"
+                  description="Try a different search term or broaden your filters."
+                />
+              </div>
+            ) : (
+              <>
+                <div className="space-y-3">
+                  {jobs.map((job, i) => (
+                    <JobCard
+                      key={job.id}
+                      job={job}
+                      index={i}
+                      isSaved={job.isSaved}
+                      onToggleSave={isAuthenticated ? handleToggleSave : undefined}
+                      saving={savingId === job.id}
+                      profileSkills={userSkills}
+                    />
+                  ))}
+                </div>
 
-          <div className="flex gap-3 pt-2">
-            <Button variant="secondary" className="flex-1" onClick={clearFilters}>
-              Clear
-            </Button>
-            <Button className="flex-1" onClick={applyFilters}>
-              Apply filters
-            </Button>
+                {pagination.totalPages > 1 && (
+                  <div className="flex items-center justify-center gap-4 pt-6">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      icon={ChevronLeft}
+                      disabled={pagination.page <= 1}
+                      onClick={() => fetchJobs(pagination.page - 1)}
+                    >
+                      Prev
+                    </Button>
+                    <span className="text-sm text-ink-500">
+                      Page {pagination.page} of {pagination.totalPages}
+                    </span>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={pagination.page >= pagination.totalPages}
+                      onClick={() => fetchJobs(pagination.page + 1)}
+                    >
+                      Next
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </div>
+      </div>
+
+      {/* Mobile filters drawer */}
+      <Drawer isOpen={filtersOpen} onClose={() => setFiltersOpen(false)} title="Filter jobs">
+        {filterFields}
       </Drawer>
     </div>
   );

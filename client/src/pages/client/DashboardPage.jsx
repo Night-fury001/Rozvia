@@ -10,7 +10,7 @@ import { SkeletonList } from '../../components/ui/Skeleton';
 import { formatRelativeTime, getInitials } from '../../utils/formatters';
 
 // ── Colour pool for avatar initials ──────────────────────────────────────────
-const AVATAR_COLORS = ['#c04a18', '#2d6b30', '#e08840', '#4d8b50', '#7a5c9a', '#7a9fa8'];
+const AVATAR_COLORS = ['#b45309', '#0b5cad', '#d97706', '#2f7fc4', '#7a5c9a', '#7a9fa8'];
 function colorFor(str) {
   let h = 0;
   for (let i = 0; i < (str || '').length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
@@ -20,9 +20,9 @@ function colorFor(str) {
 // ── Notification-type → icon initials + colour ────────────────────────────────
 function notifMeta(type) {
   switch (type) {
-    case 'APPLICATION_STATUS': return { label: 'AP', color: '#2d6b30' };
-    case 'INTERVIEW_SCHEDULED': return { label: 'IV', color: '#e08840' };
-    case 'JOB_MATCH':           return { label: 'AI', color: '#c04a18' };
+    case 'APPLICATION_STATUS': return { label: 'AP', color: '#0b5cad' };
+    case 'INTERVIEW_SCHEDULED': return { label: 'IV', color: '#d97706' };
+    case 'JOB_MATCH':           return { label: 'AI', color: '#b45309' };
     case 'SYSTEM_ALERT':        return { label: 'SY', color: '#7a9fa8' };
     default:                    return { label: 'NT', color: '#9a8060' };
   }
@@ -40,12 +40,12 @@ const STATUS_LABEL = {
   WITHDRAWN:   'Withdrawn',
 };
 const STATUS_COLOR = {
-  PENDING:     { background: '#d4e8d4', color: '#2d6b30' },
-  REVIEWING:   { background: '#fdf0e0', color: '#c04a18' },
+  PENDING:     { background: '#e1eef8', color: '#0b5cad' },
+  REVIEWING:   { background: '#fdf0e0', color: '#b45309' },
   SHORTLISTED: { background: '#fef3c7', color: '#92400e' },
   INTERVIEWING:{ background: '#dbeafe', color: '#1d4ed8' },
   OFFERED:     { background: '#ede9fe', color: '#6d28d9' },
-  ACCEPTED:    { background: '#d4e8d4', color: '#2d6b30' },
+  ACCEPTED:    { background: '#e1eef8', color: '#0b5cad' },
   REJECTED:    { background: '#fee2e2', color: '#b91c1c' },
   WITHDRAWN:   { background: '#f3f4f6', color: '#6b7280' },
 };
@@ -58,10 +58,10 @@ function CircularGauge({ value = 0 }) {
   return (
     <svg width="128" height="128" viewBox="0 0 128 128" aria-label={`${value}% profile completeness`}>
       <circle cx={cx} cy={cy} r={r} fill="none" stroke="#ede0cc" strokeWidth="12" />
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke="#2d6b30" strokeWidth="12"
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="#0b5cad" strokeWidth="12"
         strokeDasharray={`${dash} ${circ - dash}`} strokeLinecap="round"
         transform={`rotate(-90 ${cx} ${cy})`} />
-      <text x={cx} y={cy - 6} textAnchor="middle" fill="#2d6b30" fontSize="24"
+      <text x={cx} y={cy - 6} textAnchor="middle" fill="#0b5cad" fontSize="24"
         fontWeight="700" fontFamily="system-ui">{value}%</text>
       <text x={cx} y={cy + 12} textAnchor="middle" fill="#5a4030" fontSize="11"
         fontFamily="system-ui">Overall Fit</text>
@@ -137,7 +137,7 @@ export default function DashboardPage() {
     <div className="space-y-5">
       {/* Full-width greeting */}
       <div>
-        <h1 className="font-display text-3xl font-bold" style={{ color: '#8B4513' }}>
+        <h1 className="font-display text-3xl font-bold" style={{ color: '#191919' }}>
           Good morning, {firstName}
         </h1>
         <p className="text-sm text-ink-400 mt-0.5">
@@ -166,7 +166,7 @@ export default function DashboardPage() {
               <Link
                 to="/client/profile"
                 className="block text-center text-xs font-semibold mb-3"
-                style={{ color: '#2d6b30' }}
+                style={{ color: '#0b5cad' }}
               >
                 Complete your profile →
               </Link>
@@ -199,7 +199,7 @@ export default function DashboardPage() {
           <div className="bg-white border border-cream-200 rounded-2xl p-5 shadow-soft">
             <p className="text-sm font-semibold text-ink-800 mb-1">Application Activity</p>
             <div className="flex items-center gap-3 mb-3 flex-wrap">
-              {[['Applied','#2d6b30'],['Reviewing','#e08840'],['Shortlisted','#c04a18'],['Interview','#d4bc96']].map(([l,c]) => (
+              {[['Applied','#0b5cad'],['Reviewing','#d97706'],['Shortlisted','#b45309'],['Interview','#94a3b8']].map(([l,c]) => (
                 <div key={l} className="flex items-center gap-1">
                   <span className="h-2 w-2 rounded-full" style={{ background: c }} />
                   <span className="text-[10px] text-ink-500">{l}</span>
@@ -212,17 +212,17 @@ export default function DashboardPage() {
               <ResponsiveContainer width="100%" height={120}>
                 <AreaChart data={chartData}>
                   <defs>
-                    {[['g1','#2d6b30'],['g2','#e08840'],['g3','#c04a18'],['g4','#d4bc96']].map(([id,c]) => (
+                    {[['g1','#0b5cad'],['g2','#d97706'],['g3','#b45309'],['g4','#94a3b8']].map(([id,c]) => (
                       <linearGradient key={id} id={id} x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor={c} stopOpacity={0.35} />
                         <stop offset="95%" stopColor={c} stopOpacity={0} />
                       </linearGradient>
                     ))}
                   </defs>
-                  <Area type="monotone" dataKey="applied"     stroke="#2d6b30" strokeWidth={1.5} fill="url(#g1)" />
-                  <Area type="monotone" dataKey="screened"    stroke="#e08840" strokeWidth={1.5} fill="url(#g2)" />
-                  <Area type="monotone" dataKey="shortlisted" stroke="#c04a18" strokeWidth={1.5} fill="url(#g3)" />
-                  <Area type="monotone" dataKey="interview"   stroke="#d4bc96" strokeWidth={1.5} fill="url(#g4)" />
+                  <Area type="monotone" dataKey="applied"     stroke="#0b5cad" strokeWidth={1.5} fill="url(#g1)" />
+                  <Area type="monotone" dataKey="screened"    stroke="#d97706" strokeWidth={1.5} fill="url(#g2)" />
+                  <Area type="monotone" dataKey="shortlisted" stroke="#b45309" strokeWidth={1.5} fill="url(#g3)" />
+                  <Area type="monotone" dataKey="interview"   stroke="#94a3b8" strokeWidth={1.5} fill="url(#g4)" />
                   <XAxis dataKey="day" tick={{ fontSize: 10, fill: '#9a8060' }} axisLine={false} tickLine={false} />
                   <Tooltip
                     contentStyle={{ background: '#fff', border: '1px solid #ede0cc', borderRadius: 8, fontSize: 11 }}
@@ -247,7 +247,7 @@ export default function DashboardPage() {
               <Link
                 to="/jobs"
                 className="inline-block rounded-full px-5 py-2 text-sm font-semibold text-white"
-                style={{ background: '#2d6b30' }}
+                style={{ background: '#0b5cad' }}
               >
                 Browse Jobs
               </Link>
@@ -290,7 +290,7 @@ export default function DashboardPage() {
                   {app.matchScore != null && (
                     <div className="flex items-center gap-1.5 mb-2">
                       <span className="text-[10px] text-ink-500">AI Match:</span>
-                      <span className="text-[11px] font-semibold" style={{ color: '#2d6b30' }}>
+                      <span className="text-[11px] font-semibold" style={{ color: '#0b5cad' }}>
                         {Math.round(app.matchScore)}%
                       </span>
                     </div>
@@ -333,7 +333,7 @@ export default function DashboardPage() {
             <Link
               to="/client/applications"
               className="block text-center text-sm font-medium py-2"
-              style={{ color: '#2d6b30' }}
+              style={{ color: '#0b5cad' }}
             >
               View all {data.totalApplications} applications →
             </Link>
@@ -352,7 +352,7 @@ export default function DashboardPage() {
               <p className="text-sm font-semibold text-ink-800">Quick Highlights</p>
               {data.unreadNotifications > 0 && (
                 <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold text-white"
-                  style={{ background: '#c04a18' }}>
+                  style={{ background: '#b45309' }}>
                   {data.unreadNotifications} new
                 </span>
               )}

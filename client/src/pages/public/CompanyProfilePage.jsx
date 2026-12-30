@@ -6,9 +6,8 @@ import {
 } from 'lucide-react';
 import { publicService } from '../../services/publicService';
 import { getErrorMessage } from '../../utils/axiosInstance';
-import { formatLocation, formatRelativeTime, formatSalaryRange } from '../../utils/formatters';
+import { formatLocation, formatRelativeTime, formatSalaryRange, getInitials } from '../../utils/formatters';
 import { JOB_TYPE_LABELS, WORK_MODE_LABELS } from '../../utils/constants';
-import Avatar from '../../components/ui/Avatar';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
@@ -20,9 +19,9 @@ import {
 
 function Section({ icon: Icon, title, children }) {
   return (
-    <section className="surface p-6">
-      <h2 className="flex items-center gap-2 font-display text-lg font-bold text-ink-900">
-        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+    <section className="surface rounded-lg p-5 sm:p-6">
+      <h2 className="flex items-center gap-2 text-base font-bold text-ink-900">
+        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-50 text-brand-600">
           <Icon className="h-4 w-4" />
         </span>
         {title}
@@ -73,7 +72,7 @@ export default function CompanyProfilePage() {
 
   if (isLoading) {
     return (
-      <PageBody className="pt-12">
+      <PageBody>
         <div className="space-y-4" aria-busy="true">
           <SkeletonCard />
           <SkeletonCard />
@@ -84,8 +83,8 @@ export default function CompanyProfilePage() {
 
   if (notFound) {
     return (
-      <PageBody className="pt-12">
-        <div className="surface">
+      <PageBody>
+        <div className="surface rounded-lg">
           <EmptyState
             icon={Building2}
             title="Company not found"
@@ -103,7 +102,7 @@ export default function CompanyProfilePage() {
 
   if (error || !company) {
     return (
-      <PageBody className="pt-12">
+      <PageBody>
         <ErrorPanel message={error || 'We could not load this company right now.'} onRetry={fetchCompany} />
       </PageBody>
     );
@@ -139,54 +138,63 @@ export default function CompanyProfilePage() {
   ].filter(Boolean);
 
   return (
-    <PageBody className="pt-8 sm:pt-12">
+    <PageBody>
       <Link to="/companies" className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-500 hover:text-brand-600">
         <ArrowLeft className="h-4 w-4" /> All companies
       </Link>
 
-      {/* Header */}
-      <header className="surface relative mt-4 overflow-hidden p-6 sm:p-8">
-        {company.banner && (
-          <img
-            src={company.banner}
-            alt=""
-            className="absolute inset-x-0 top-0 h-24 w-full object-cover opacity-90 sm:h-28"
-          />
+      {/* Cover banner header with overlapping logo */}
+      <header className="surface mt-4 overflow-hidden rounded-lg">
+        {company.banner ? (
+          <img src={company.banner} alt="" className="h-28 w-full object-cover sm:h-36" />
+        ) : (
+          <div className="h-28 bg-gradient-to-r from-brand-800 via-brand-600 to-brand-500 sm:h-36" aria-hidden="true" />
         )}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-50"
-          style={{ background: 'radial-gradient(circle, #f5d0a8 0%, transparent 70%)' }}
-        />
-        <div className={`relative flex flex-col gap-5 sm:flex-row sm:items-start ${company.banner ? 'pt-20 sm:pt-24' : ''}`}>
-          <Avatar src={companyLogo(company)} name={company.name} size="xl" className="rounded-3xl" />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-3xl font-bold text-ink-900">{company.name}</h1>
-              {company.verifiedByAdmin && (
-                <Badge variant="emerald">
-                  <CheckCircle2 className="h-3 w-3" /> Verified employer
-                </Badge>
-              )}
-            </div>
-            <p className="mt-1 text-sm text-ink-500">
-              {[company.industry, location].filter(Boolean).join(' · ') || 'Employer on TalentMatch AI'}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <a href="#open-roles">
-                <Button size="sm" icon={Briefcase}>
-                  {openJobs.length} open {openJobs.length === 1 ? 'role' : 'roles'}
-                </Button>
+        <div className="px-5 pb-6 sm:px-7">
+          <div className="-mt-12 mb-3 flex h-24 w-24 items-center justify-center overflow-hidden rounded-md border border-ink-200 bg-white text-2xl font-bold text-brand-700 shadow-soft">
+            {companyLogo(company) ? (
+              <img src={companyLogo(company)} alt={company.name || ''} className="h-full w-full object-cover" />
+            ) : (
+              getInitials(company.name)
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-bold leading-tight text-ink-900 sm:text-3xl">{company.name}</h1>
+            {company.verifiedByAdmin && (
+              <Badge variant="emerald">
+                <CheckCircle2 className="h-3 w-3" /> Verified employer
+              </Badge>
+            )}
+          </div>
+          <p className="mt-1 text-sm text-ink-500">
+            {[company.industry, location].filter(Boolean).join(' · ') || 'Employer on TalentMatch AI'}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <a
+              href="#open-roles"
+              className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring"
+            >
+              <Briefcase className="h-4 w-4" />
+              View jobs ({openJobs.length})
+            </a>
+            {website && (
+              <a
+                href={website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-brand-600 bg-white px-5 py-2 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 focus-ring"
+              >
+                <ExternalLink className="h-4 w-4" />
+                Visit website
               </a>
-              {website && (
-                <a href={website} target="_blank" rel="noopener noreferrer">
-                  <Button size="sm" variant="secondary" icon={ExternalLink}>Visit website</Button>
-                </a>
-              )}
-              <Link to={`/contact?subject=${encodeURIComponent(`About ${company.name}`)}`}>
-                <Button size="sm" variant="ghost" icon={Flag}>Report or ask about this company</Button>
-              </Link>
-            </div>
+            )}
+            <Link
+              to={`/contact?subject=${encodeURIComponent(`About ${company.name}`)}`}
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-700"
+            >
+              <Flag className="h-4 w-4" />
+              Report or ask about this company
+            </Link>
           </div>
         </div>
       </header>
@@ -237,11 +245,11 @@ export default function CompanyProfilePage() {
           )}
 
           <section id="open-roles" className="scroll-mt-24">
-            <h2 className="font-display text-xl font-bold text-ink-900">
+            <h2 className="text-lg font-bold text-ink-900">
               Open roles at {company.name}
             </h2>
             {openJobs.length === 0 ? (
-              <div className="surface mt-3">
+              <div className="surface mt-3 rounded-lg">
                 <EmptyState
                   icon={Briefcase}
                   title="No open roles right now"
@@ -259,10 +267,10 @@ export default function CompanyProfilePage() {
                   <li key={job.id || job.slug}>
                     <Link
                       to={`/jobs/${job.slug}`}
-                      className="surface group flex flex-col gap-2 p-5 transition-transform hover:-translate-y-0.5 sm:flex-row sm:items-center sm:justify-between"
+                      className="surface group flex flex-col gap-2 rounded-lg p-5 transition-shadow hover:shadow-lift sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0">
-                        <h3 className="font-semibold text-ink-900 group-hover:text-brand-600">{job.title}</h3>
+                        <h3 className="font-semibold text-ink-900 group-hover:text-brand-600 group-hover:underline">{job.title}</h3>
                         <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
                           <span className="inline-flex items-center gap-1">
                             <MapPin className="h-3.5 w-3.5" />
@@ -292,12 +300,12 @@ export default function CompanyProfilePage() {
         </div>
 
         <aside className="space-y-6">
-          <section className="surface p-6">
-            <h2 className="font-display text-base font-bold text-ink-900">Company facts</h2>
+          <section className="surface rounded-lg p-5 sm:p-6">
+            <h2 className="text-base font-bold text-ink-900">Company facts</h2>
             <dl className="mt-4 space-y-3">
               {facts.map(({ icon: Icon, label, value }) => (
                 <div key={label} className="flex items-start gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-cream-100 text-ink-500">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-ink-100 text-ink-500">
                     <Icon className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
@@ -333,8 +341,8 @@ export default function CompanyProfilePage() {
             )}
           </section>
 
-          <section className="rounded-3xl border border-brand-200 bg-brand-50 p-6">
-            <h2 className="font-display text-base font-bold text-brand-800">Want a role like these?</h2>
+          <section className="rounded-lg border border-brand-200 bg-brand-50 p-5 sm:p-6">
+            <h2 className="text-base font-bold text-brand-800">Want a role like these?</h2>
             <p className="mt-1.5 text-sm leading-relaxed text-brand-700">
               Create a free profile and TalentMatch AI will score every open role against your skills.
             </p>

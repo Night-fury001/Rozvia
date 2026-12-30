@@ -5,7 +5,7 @@ import { useNotifications } from '../context/NotificationContext';
 import { formatRelativeTime } from '../utils/formatters';
 import EmptyState from './ui/EmptyState';
 
-export default function NotificationBell() {
+export default function NotificationBell({ variant = 'icon' }) {
   const [isOpen, setIsOpen] = useState(false);
   const { notifications, unreadCount, fetchNotifications, markAsRead, markAllAsRead, deleteNotification } =
     useNotifications();
@@ -27,18 +27,25 @@ export default function NotificationBell() {
   };
 
   return (
-    <div className="relative" ref={containerRef}>
+    <div className={variant === 'nav' ? 'relative flex items-stretch' : 'relative'} ref={containerRef}>
       <button
         onClick={handleOpen}
-        className="relative rounded-full p-2.5 text-ink-500 hover:bg-ink-100 hover:text-ink-800 focus-ring"
+        className={
+          variant === 'nav'
+            ? 'relative flex min-w-[44px] flex-col items-center justify-center gap-0.5 self-stretch px-1.5 text-ink-500 transition-colors hover:text-ink-900 focus-ring sm:min-w-[56px] sm:px-2'
+            : 'relative rounded-full p-2.5 text-ink-500 hover:bg-ink-100 hover:text-ink-900 focus-ring'
+        }
         aria-label="Notifications"
       >
-        <Bell className="w-5 h-5" />
+        <span className="relative">
+          <Bell className={variant === 'nav' ? 'h-6 w-6' : 'w-5 h-5'} strokeWidth={1.8} />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white">
+          <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-semibold text-white">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
+        </span>
+        {variant === 'nav' && <span className="hidden text-xs leading-tight md:block">Notifications</span>}
       </button>
 
       <AnimatePresence>
@@ -48,7 +55,7 @@ export default function NotificationBell() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.18 }}
-            className="absolute right-0 mt-3 w-80 max-h-[26rem] overflow-y-auto rounded-3xl border border-ink-200 bg-white shadow-2xl z-40"
+            className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-1.5rem)] max-h-[26rem] overflow-y-auto rounded-lg border border-ink-200 bg-white shadow-lg z-40"
           >
             <div className="flex items-center justify-between border-b border-ink-100 px-4 py-3">
               <p className="text-sm font-semibold text-ink-900">Notifications</p>
@@ -69,7 +76,7 @@ export default function NotificationBell() {
                 {notifications.map((n) => (
                   <li
                     key={n.id}
-                    className={`px-4 py-3 text-sm ${n.isRead ? 'bg-white' : 'bg-brand-50/50'}`}
+                    className={`px-4 py-3 text-sm ${n.isRead ? 'bg-white' : 'bg-brand-50'}`}
                   >
                     <div className="flex items-start gap-2">
                       <div className="min-w-0 flex-1">
@@ -81,7 +88,7 @@ export default function NotificationBell() {
                         {!n.isRead && (
                           <button
                             onClick={() => markAsRead(n.id)}
-                            className="rounded-full p-1.5 text-ink-400 hover:bg-ink-100 hover:text-emerald-600"
+                            className="rounded-full p-1.5 text-ink-400 hover:bg-ink-100 hover:text-brand-700"
                             aria-label="Mark read"
                           >
                             <Check className="w-3.5 h-3.5" />

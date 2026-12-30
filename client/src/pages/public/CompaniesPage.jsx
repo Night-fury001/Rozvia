@@ -3,8 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Building2, ChevronLeft, ChevronRight, MapPin, Search, Users, X } from 'lucide-react';
 import { publicService } from '../../services/publicService';
 import { getErrorMessage } from '../../utils/axiosInstance';
-import { truncate } from '../../utils/formatters';
-import Avatar from '../../components/ui/Avatar';
+import { truncate, getInitials } from '../../utils/formatters';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
@@ -71,7 +70,7 @@ export default function CompaniesPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by company name or industry…"
             aria-label="Search companies"
-            className="w-full rounded-2xl border border-ink-200 bg-white py-3 pl-11 pr-11 text-sm text-ink-900 shadow-soft placeholder:text-ink-400 focus-ring hover:border-ink-300"
+            className="w-full rounded-full border border-ink-200 bg-white py-3 pl-11 pr-11 text-sm text-ink-900 placeholder:text-ink-400 focus-ring hover:border-ink-300"
           />
           {search && (
             <button
@@ -97,7 +96,7 @@ export default function CompaniesPage() {
         ) : error ? (
           <ErrorPanel message={error} onRetry={() => fetchCompanies(search.trim(), pagination.page || 1)} />
         ) : companies.length === 0 ? (
-          <div className="surface">
+          <div className="surface rounded-lg">
             <EmptyState
               icon={Building2}
               title={search.trim() ? `No companies match “${search.trim()}”` : 'No companies listed yet'}
@@ -129,36 +128,54 @@ export default function CompaniesPage() {
               {companies.map((company) => {
                 const openJobs = companyOpenJobs(company);
                 const location = companyLocation(company);
+                const logo = companyLogo(company);
                 return (
                   <Link
                     key={company.id || company.slug}
                     to={`/companies/${company.slug}`}
-                    className="surface group flex flex-col p-5 transition-transform hover:-translate-y-0.5"
+                    className="surface group flex flex-col overflow-hidden rounded-lg transition-shadow hover:shadow-lift"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <Avatar src={companyLogo(company)} name={company.name} size="lg" className="rounded-2xl" />
-                      {openJobs !== null && (
-                        <Badge variant={openJobs > 0 ? 'brand' : 'default'}>
-                          {openJobs} open {openJobs === 1 ? 'role' : 'roles'}
-                        </Badge>
-                      )}
-                    </div>
-                    <h2 className="mt-3 font-semibold text-ink-900 group-hover:text-brand-600">{company.name}</h2>
-                    {company.industry && <p className="mt-0.5 text-sm text-ink-500">{company.industry}</p>}
-                    {company.description && (
-                      <p className="mt-2 text-sm leading-relaxed text-ink-500">{truncate(company.description, 120)}</p>
-                    )}
-                    <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 text-xs text-ink-400">
-                      {location && (
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5" /> {location}
+                    {/* Cover strip with overlapping logo */}
+                    <div className="h-14 shrink-0 bg-gradient-to-r from-brand-800 via-brand-600 to-brand-500" aria-hidden="true" />
+                    <div className="flex flex-1 flex-col px-5 pb-5">
+                      <div className="-mt-8 mb-3 flex items-end justify-between gap-3">
+                        <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-ink-200 bg-white text-lg font-bold text-brand-700 shadow-soft">
+                          {logo ? (
+                            <img src={logo} alt="" className="h-full w-full object-cover" />
+                          ) : (
+                            getInitials(company.name)
+                          )}
                         </span>
+                        {openJobs !== null && (
+                          <Badge variant={openJobs > 0 ? 'brand' : 'default'}>
+                            {openJobs} open {openJobs === 1 ? 'role' : 'roles'}
+                          </Badge>
+                        )}
+                      </div>
+                      <h2 className="font-semibold text-ink-900 group-hover:text-brand-600 group-hover:underline">
+                        {company.name}
+                      </h2>
+                      {company.industry && <p className="mt-0.5 text-sm text-ink-500">{company.industry}</p>}
+                      {company.description && (
+                        <p className="mt-2 text-sm leading-relaxed text-ink-500">{truncate(company.description, 120)}</p>
                       )}
-                      {company.size && (
-                        <span className="inline-flex items-center gap-1">
-                          <Users className="h-3.5 w-3.5" /> {company.size} people
+                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-500">
+                        {location && (
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="h-3.5 w-3.5" /> {location}
+                          </span>
+                        )}
+                        {company.size && (
+                          <span className="inline-flex items-center gap-1">
+                            <Users className="h-3.5 w-3.5" /> {company.size} people
+                          </span>
+                        )}
+                      </div>
+                      <span className="mt-auto pt-5">
+                        <span className="inline-flex rounded-full border border-brand-600 px-5 py-1.5 text-sm font-semibold text-brand-700 transition-colors group-hover:bg-brand-50">
+                          View company
                         </span>
-                      )}
+                      </span>
                     </div>
                   </Link>
                 );

@@ -1,81 +1,199 @@
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Briefcase, Building2, ChevronDown, Home, MessageSquareText, Search } from 'lucide-react';
+import clsx from 'clsx';
 import { useAuth } from '../context/AuthContext';
 import TalentMatchLogo from './TalentMatchLogo';
+import NotificationBell from './NotificationBell';
+import Avatar from './ui/Avatar';
+
+// Compact professional-network style top bar: white, sticky, icon+label
+// nav with an underline for the active route. Labels hide on small screens
+// so the bar fits 375px without overflow.
+function NavItem({ to, icon: Icon, label, end = false }) {
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      aria-label={label}
+      className={({ isActive }) =>
+        clsx(
+          'flex min-w-[44px] flex-col items-center justify-center gap-0.5 self-stretch border-b-2 px-1.5 transition-colors sm:min-w-[56px] sm:px-2',
+          isActive
+            ? 'border-ink-900 text-ink-900'
+            : 'border-transparent text-ink-500 hover:text-ink-900'
+        )
+      }
+    >
+      <Icon className="h-6 w-6" strokeWidth={1.8} />
+      <span className="hidden text-xs leading-tight md:block">{label}</span>
+    </NavLink>
+  );
+}
 
 export default function Navbar() {
-  const { isAuthenticated, role } = useAuth();
-  const dashboardPath =
-    role === 'RECRUITER' ? '/recruiter/dashboard'
-    : role === 'ADMIN'  ? '/admin/dashboard'
-    : '/candidate/dashboard';
+  const { user, isAuthenticated, role, logout } = useAuth();
+  const navigate = useNavigate();
+  const [query, setQuery] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const isRecruiter = role === 'RECRUITER';
+  const isAdmin = role === 'ADMIN';
+  const dashboardPath = isRecruiter
+    ? '/recruiter/dashboard'
+    : isAdmin
+      ? '/admin/dashboard'
+      : '/candidate/dashboard';
+  const messagesPath = !isAuthenticated
+    ? '/login'
+    : isRecruiter
+      ? '/recruiter/messages'
+      : '/candidate/messages';
+  const profile = user?.jobSeekerProfile || user?.recruiterProfile;
+  const displayName = profile?.fullName || user?.fullName || user?.email || 'Me';
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const keyword = query.trim();
+    navigate(keyword ? `/jobs?keyword=${encodeURIComponent(keyword)}` : '/jobs');
+  };
+
+  const handleLogout = async () => {
+    setMenuOpen(false);
+    await logout();
+    navigate('/');
+  };
+
+  const menuLinkClass =
+    'block rounded-md px-3 py-2 text-sm text-ink-700 hover:bg-ink-100 hover:text-ink-900';
 
   return (
-    <header className="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md" style={{ borderBottom: '1px solid transparent' }}>
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
-
-        {/* Logo + wordmark */}
-        <Link to="/" className="flex items-center gap-2.5 select-none">
-          <TalentMatchLogo className="h-9 w-9" />
-          <span className="font-display text-[17px] font-bold text-ink-900 tracking-tight">TalentMatch AI</span>
-        </Link>
-
-        {/* Nav links — hidden on mobile */}
-        <nav className="hidden md:flex items-center gap-7">
-          {[
-            ['Jobs', '/jobs'],
-            ['Companies', '/companies'],
-            ['Categories', '/categories'],
-            ['Salaries', '/salaries'],
-            ['Pricing', '/pricing'],
-            ['About', '/about'],
-          ].map(([label, to]) => (
-            <Link
-              key={to}
-              to={to}
-              className="text-[13.5px] font-medium text-ink-600 hover:text-ink-900 transition-colors"
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-
-        {/* Auth buttons */}
-        <div className="flex items-center gap-4">
-          {isAuthenticated ? (
-            <Link to={dashboardPath}>
-              <button
-                className="rounded-full px-5 py-2 text-sm font-semibold text-white transition-colors"
-                style={{ background: '#2d6b30' }}
-                onMouseEnter={e => (e.currentTarget.style.background = '#235326')}
-                onMouseLeave={e => (e.currentTarget.style.background = '#2d6b30')}
-              >
-                Go to dashboard
-              </button>
-            </Link>
-          ) : (
-            <>
-              {/* Sign In — plain text, no border */}
-              <Link
-                to="/login"
-                className="text-[13.5px] font-medium text-ink-700 hover:text-ink-900 transition-colors"
-              >
-                Sign In
-              </Link>
-              {/* Get Started — filled green pill */}
-              <Link to="/register">
-                <button
-                  className="rounded-full px-5 py-2.5 text-[13.5px] font-semibold text-white transition-colors"
-                  style={{ background: '#2d6b30' }}
-                  onMouseEnter={e => (e.currentTarget.style.background = '#235326')}
-                  onMouseLeave={e => (e.currentTarget.style.background = '#2d6b30')}
-                >
-                  Get Started
-                </button>
-              </Link>
-            </>
-          )}
+    <header className="sticky top-0 z-40 border-b border-ink-200 bg-white">
+      <div className="mx-auto flex h-14 max-w-6xl items-stretch gap-1 px-3 sm:gap-2 sm:px-4">
+        {/* Logo + search */}
+        <div className="flex min-w-0 items-center gap-2 py-2">
+          <Link to="/" aria-label="TalentMatch AI home" className="flex shrink-0 items-center gap-2">
+            <TalentMatchLogo className="h-9 w-9" />
+            <span className="hidden text-[17px] font-bold tracking-tight text-brand-700 lg:block">
+              TalentMatch <span className="text-ink-900">AI</span>
+            </span>
+          </Link>
+          <form onSubmit={handleSearch} role="search" className="relative hidden sm:block">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search jobs"
+              aria-label="Search jobs"
+              className="h-9 w-40 rounded-md border border-transparent bg-cream-100 pl-8 pr-3 text-sm text-ink-900 placeholder:text-ink-500 transition-all focus:w-56 focus:border-ink-300 focus:bg-white focus:outline-none lg:w-52 lg:focus:w-64"
+            />
+          </form>
         </div>
 
+        {/* Icon nav */}
+        <nav className="ml-auto flex items-stretch" aria-label="Primary">
+          <NavItem to="/" icon={Home} label="Home" end />
+          <NavItem to="/jobs" icon={Briefcase} label="Jobs" />
+          <NavItem to="/companies" icon={Building2} label="Companies" />
+          {!isAdmin && <NavItem to={messagesPath} icon={MessageSquareText} label="Messages" />}
+          {isAuthenticated && !isAdmin && (
+            <div className="flex items-stretch">
+              <NotificationBell variant="nav" />
+            </div>
+          )}
+
+          {isAuthenticated ? (
+            <div className="relative flex items-stretch" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                className="flex min-w-[44px] flex-col items-center justify-center gap-0.5 px-1.5 text-ink-500 transition-colors hover:text-ink-900 sm:min-w-[56px] sm:px-2"
+              >
+                <Avatar src={profile?.avatarUrl} name={displayName} size="sm" className="h-6 w-6 text-[10px]" />
+                <span className="hidden items-center text-xs leading-tight md:flex">
+                  Me <ChevronDown className="h-3.5 w-3.5" />
+                </span>
+              </button>
+
+              <AnimatePresence>
+                {menuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.16 }}
+                    role="menu"
+                    className="absolute right-0 top-full mt-1 w-64 max-w-[calc(100vw-1.5rem)] rounded-lg border border-ink-200 bg-white p-1.5 shadow-lg"
+                  >
+                    <div className="flex items-center gap-3 border-b border-ink-100 px-3 py-2.5">
+                      <Avatar src={profile?.avatarUrl} name={displayName} size="md" />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-ink-900">{displayName}</p>
+                        <p className="truncate text-xs text-ink-500">{user?.email}</p>
+                      </div>
+                    </div>
+                    <div className="py-1">
+                      <Link to={dashboardPath} onClick={() => setMenuOpen(false)} className={menuLinkClass}>
+                        Dashboard
+                      </Link>
+                      {!isAdmin && (
+                        <Link
+                          to={isRecruiter ? '/recruiter/company-profile' : '/candidate/profile'}
+                          onClick={() => setMenuOpen(false)}
+                          className={menuLinkClass}
+                        >
+                          {isRecruiter ? 'Company profile' : 'Profile'}
+                        </Link>
+                      )}
+                      {!isAdmin && (
+                        <Link
+                          to={isRecruiter ? '/recruiter/settings' : '/candidate/settings'}
+                          onClick={() => setMenuOpen(false)}
+                          className={menuLinkClass}
+                        >
+                          Settings
+                        </Link>
+                      )}
+                    </div>
+                    <div className="border-t border-ink-100 pt-1">
+                      <button type="button" onClick={handleLogout} className={clsx(menuLinkClass, 'w-full text-left')}>
+                        Sign out
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1 pl-1 sm:gap-2 sm:pl-2">
+              <Link
+                to="/register"
+                className="hidden rounded-full px-3 py-2 text-sm font-semibold text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900 sm:block"
+              >
+                Join now
+              </Link>
+              <Link
+                to="/login"
+                className="whitespace-nowrap rounded-full border border-brand-600 px-4 py-1.5 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 hover:shadow-[inset_0_0_0_1px_#0b5cad]"
+              >
+                Sign in
+              </Link>
+            </div>
+          )}
+        </nav>
       </div>
     </header>
   );

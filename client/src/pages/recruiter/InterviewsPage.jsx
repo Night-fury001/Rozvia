@@ -18,7 +18,7 @@ const MODE_ICON = { VIDEO: Video, PHONE: Phone, ONSITE: MapPin };
 const MODE_LABEL = { VIDEO: 'Video call', PHONE: 'Phone call', ONSITE: 'On-site' };
 
 const STATUS_STYLE = {
-  SCHEDULED:   { background: '#d4e8d4', color: '#2d6b30' },
+  SCHEDULED:   { background: '#e1eef8', color: '#0b5cad' },
   COMPLETED:   { background: '#f3f4f6', color: '#374151' },
   CANCELLED:   { background: '#fee2e2', color: '#b91c1c' },
   RESCHEDULED: { background: '#fef3c7', color: '#92400e' },
@@ -71,7 +71,7 @@ function InterviewCard({ app, index }) {
         {/* Match score */}
         {app.matchScore != null && (
           <div className="shrink-0 text-center">
-            <p className="text-lg font-bold" style={{ color: '#2d6b30' }}>
+            <p className="text-lg font-bold" style={{ color: '#0b5cad' }}>
               {Math.round(app.matchScore)}%
             </p>
             <p className="text-[10px] text-ink-400">match</p>
@@ -165,7 +165,7 @@ function InterviewCard({ app, index }) {
                       {iv.meetingLink && (
                         <a href={iv.meetingLink} target="_blank" rel="noopener noreferrer"
                           className="text-xs font-medium mt-0.5 inline-flex items-center gap-1"
-                          style={{ color: '#2d6b30' }}>
+                          style={{ color: '#0b5cad' }}>
                           <ExternalLink className="w-3 h-3" />
                           Join meeting
                         </a>
@@ -295,7 +295,7 @@ export default function InterviewsPage() {
           action={
             <Link to="/recruiter/applications"
               className="inline-block rounded-full px-5 py-2 text-sm font-semibold text-white"
-              style={{ background: '#2d6b30' }}>
+              style={{ background: '#0b5cad' }}>
               View Applications
             </Link>
           }

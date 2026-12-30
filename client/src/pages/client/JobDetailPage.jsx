@@ -13,6 +13,7 @@ import {
   Sparkles,
   CheckCircle2,
   Clock,
+  Users,
 } from 'lucide-react';
 import { jobService } from '../../services/jobService';
 import { aiService } from '../../services/aiService';
@@ -32,7 +33,7 @@ import {
   matchScoreColor,
   matchScoreBg,
 } from '../../utils/constants';
-import { formatSalaryRange, formatLocation, formatDate } from '../../utils/formatters';
+import { formatSalaryRange, formatLocation, formatDate, formatRelativeTime, getInitials } from '../../utils/formatters';
 
 export default function JobDetailPage() {
   const { slug } = useParams();
@@ -47,6 +48,7 @@ export default function JobDetailPage() {
   const [match, setMatch] = useState(null);
   const [matchLoading, setMatchLoading] = useState(false);
   const [applied, setApplied] = useState(false);
+  const [similarJobs, setSimilarJobs] = useState([]);
 
   const {
     register,
@@ -92,6 +94,24 @@ export default function JobDetailPage() {
       cancelled = true;
     };
   }, [job, isAuthenticated, role]);
+
+
+  useEffect(() => {
+    const categoryId = job?.categoryId || job?.category?.id;
+    if (!job || !categoryId) return;
+    let cancelled = false;
+    jobService
+      .searchJobs({ categoryId, limit: 5 })
+      .then((data) => {
+        if (cancelled) return;
+        const list = Array.isArray(data?.jobs) ? data.jobs : [];
+        setSimilarJobs(list.filter((j) => j.id !== job.id && j.slug !== job.slug).slice(0, 4));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [job]);
 
   const handleToggleSave = async () => {
     if (!isAuthenticated) {
@@ -145,157 +165,277 @@ export default function JobDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-4xl px-6 py-10">
+      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
         <SkeletonCard />
       </div>
     );
   }
   if (!job) return null;
 
+  const applicants =
+    typeof job._count?.applications === 'number'
+      ? job._count.applications
+      : typeof job.applicationsCount === 'number'
+        ? job.applicationsCount
+        : typeof job.applicationCount === 'number'
+          ? job.applicationCount
+          : null;
+
+  const facts = [
+    JOB_TYPE_LABELS[job.jobType] && { label: 'Job type', value: JOB_TYPE_LABELS[job.jobType] },
+    WORK_MODE_LABELS[job.workMode] && { label: 'Work mode', value: WORK_MODE_LABELS[job.workMode] },
+    EXPERIENCE_LEVEL_LABELS[job.experienceLevel] && {
+      label: 'Experience',
+      value: EXPERIENCE_LEVEL_LABELS[job.experienceLevel],
+    },
+    { label: 'Location', value: formatLocation(job.location) },
+    { label: 'Posted', value: formatDate(job.createdAt) },
+    applicants !== null && { label: 'Applicants', value: String(applicants) },
+  ].filter(Boolean);
+
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10 space-y-6">
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="surface p-7">
-        <div className="flex items-start gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-ink-100 border border-ink-200">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+      {/* Cover header card */}
+      <motion.header
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="surface overflow-hidden rounded-lg"
+      >
+        <div className="h-20 bg-gradient-to-r from-brand-800 via-brand-600 to-brand-500 sm:h-24" aria-hidden="true" />
+        <div className="px-5 pb-6 sm:px-7">
+          <div className="-mt-10 mb-3 flex h-20 w-20 items-center justify-center overflow-hidden rounded-md border border-ink-200 bg-white text-xl font-bold text-brand-700 shadow-soft">
             {job.company?.logo ? (
-              <img src={job.company.logo} alt={job.company.name} className="h-full w-full object-cover" />
+              <img src={job.company.logo} alt={job.company.name || ''} className="h-full w-full object-cover" />
+            ) : job.company?.name ? (
+              getInitials(job.company.name)
             ) : (
-              <Building2 className="w-6 h-6 text-ink-400" />
+              <Building2 className="h-8 w-8 text-ink-400" />
             )}
           </div>
-          <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-display font-bold text-ink-900">{job.title}</h1>
-            <p className="text-ink-500 mt-1">{job.company?.name}</p>
-          </div>
-          <button
-            onClick={handleToggleSave}
-            disabled={isSaving}
-            className="rounded-full p-2.5 text-ink-400 hover:bg-ink-100 hover:text-brand-600 focus-ring disabled:opacity-50"
-          >
-            {job.isSaved ? <BookmarkCheck className="w-6 h-6 text-brand-500" /> : <Bookmark className="w-6 h-6" />}
-          </button>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-4 mt-5 text-sm text-ink-500">
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin className="w-4 h-4" />
-            {formatLocation(job.location)}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="w-4 h-4" />
-            Posted {formatDate(job.createdAt)}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap gap-2 mt-4">
-          <Badge variant="brand">{JOB_TYPE_LABELS[job.jobType]}</Badge>
-          <Badge>{WORK_MODE_LABELS[job.workMode]}</Badge>
-          <Badge>{EXPERIENCE_LEVEL_LABELS[job.experienceLevel]}</Badge>
-        </div>
-
-        <div className="mt-6 flex items-center justify-between rounded-2xl bg-ink-50 px-5 py-4">
-          <span className="font-semibold text-ink-900">
-            {formatSalaryRange(job.salaryMin, job.salaryMax, job.currency)}
-          </span>
-          {applied ? (
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-glow-emerald">
-              <CheckCircle2 className="w-4 h-4" />
-              Applied
+          <h1 className="text-2xl font-bold leading-tight text-ink-900">{job.title}</h1>
+          {job.company?.name && (
+            <p className="mt-1 text-[15px] text-ink-700">
+              {job.company.slug ? (
+                <Link to={`/companies/${job.company.slug}`} className="font-medium hover:text-brand-600 hover:underline">
+                  {job.company.name}
+                </Link>
+              ) : (
+                job.company.name
+              )}
+            </p>
+          )}
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-500">
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="h-4 w-4" />
+              {formatLocation(job.location)}
             </span>
-          ) : (
-            <Button onClick={openApply}>Apply now</Button>
-          )}
-        </div>
-      </motion.div>
-
-      {isAuthenticated && role === 'CLIENT' && (
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="surface p-7">
-          <div className="flex items-center gap-2 mb-4">
-            <Sparkles className="w-5 h-5 text-brand-500" />
-            <h2 className="font-semibold text-ink-900">Your AI match</h2>
-          </div>
-          {matchLoading ? (
-            <div className="skeleton h-16 w-full" />
-          ) : match ? (
-            <>
-              <div className="flex items-center justify-between mb-2">
-                <span className={`text-3xl font-display font-bold ${matchScoreColor(match.matchScore)}`}>
-                  {match.matchScore}%
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="h-4 w-4" />
+              Posted {formatRelativeTime(job.createdAt) || formatDate(job.createdAt)}
+            </span>
+            {applicants !== null && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <Users className="h-4 w-4" />
+                  {applicants} applicant{applicants === 1 ? '' : 's'}
                 </span>
-                <span className="text-sm text-ink-500">match with your profile</span>
+              </>
+            )}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {JOB_TYPE_LABELS[job.jobType] && <Badge variant="brand">{JOB_TYPE_LABELS[job.jobType]}</Badge>}
+            {WORK_MODE_LABELS[job.workMode] && <Badge>{WORK_MODE_LABELS[job.workMode]}</Badge>}
+            {EXPERIENCE_LEVEL_LABELS[job.experienceLevel] && (
+              <Badge>{EXPERIENCE_LEVEL_LABELS[job.experienceLevel]}</Badge>
+            )}
+          </div>
+        </div>
+      </motion.header>
+
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+        {/* Main column */}
+        <div className="order-2 min-w-0 space-y-5 lg:order-1">
+          {isAuthenticated && role === 'CLIENT' && (
+            <motion.section
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.05 }}
+              className="surface rounded-lg p-5 sm:p-6"
+              aria-label="Your AI match"
+            >
+              <div className="mb-4 flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-brand-600" />
+                <h2 className="text-base font-bold text-ink-900">Your AI match</h2>
               </div>
-              <ProgressBar value={match.matchScore} colorClassName={matchScoreBg(match.matchScore)} heightClassName="h-2.5" />
+              {matchLoading ? (
+                <div className="skeleton h-16 w-full" />
+              ) : match ? (
+                <>
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className={`text-3xl font-bold ${matchScoreColor(match.matchScore)}`}>
+                      {match.matchScore}%
+                    </span>
+                    <span className="text-sm text-ink-500">match with your profile</span>
+                  </div>
+                  <ProgressBar value={match.matchScore} colorClassName={matchScoreBg(match.matchScore)} heightClassName="h-2.5" />
 
-              {match.skillGaps?.length > 0 && (
-                <div className="mt-5">
-                  <p className="text-sm font-medium text-ink-700 mb-2">Skill gaps to close</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {match.skillGaps.map((skill) => (
-                      <Badge key={skill} variant="amber">
-                        {skill}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
+                  {match.skillGaps?.length > 0 && (
+                    <div className="mt-5">
+                      <p className="mb-2 text-sm font-medium text-ink-700">Skill gaps to close</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {match.skillGaps.map((skill) => (
+                          <Badge key={skill} variant="amber">
+                            {skill}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {match.strengths?.length > 0 && (
+                    <div className="mt-4">
+                      <p className="mb-2 text-sm font-medium text-ink-700">Your strengths for this role</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {match.strengths.map((skill) => (
+                          <Badge key={skill} variant="emerald">
+                            {skill}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <p className="text-sm text-ink-500">Match analysis is not available for this job right now.</p>
               )}
-              {match.strengths?.length > 0 && (
-                <div className="mt-4">
-                  <p className="text-sm font-medium text-ink-700 mb-2">Your strengths for this role</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {match.strengths.map((skill) => (
-                      <Badge key={skill} variant="emerald">
-                        {skill}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </>
-          ) : (
-            <p className="text-sm text-ink-500">Match analysis is not available for this job right now.</p>
+            </motion.section>
           )}
-        </motion.div>
-      )}
 
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="surface p-7 space-y-6">
-        <section>
-          <h2 className="font-semibold text-ink-900 mb-2">About the role</h2>
-          <p className="text-sm text-ink-600 whitespace-pre-line leading-relaxed">{job.description}</p>
-        </section>
-        <section>
-          <h2 className="font-semibold text-ink-900 mb-2">Requirements</h2>
-          <p className="text-sm text-ink-600 whitespace-pre-line leading-relaxed">{job.requirements}</p>
-        </section>
-        {job.responsibilities && (
-          <section>
-            <h2 className="font-semibold text-ink-900 mb-2">Responsibilities</h2>
-            <p className="text-sm text-ink-600 whitespace-pre-line leading-relaxed">{job.responsibilities}</p>
-          </section>
-        )}
-        {job.benefits && (
-          <section>
-            <h2 className="font-semibold text-ink-900 mb-2">Benefits</h2>
-            <p className="text-sm text-ink-600 whitespace-pre-line leading-relaxed">{job.benefits}</p>
-          </section>
-        )}
-        {job.requiredSkills?.length > 0 && (
-          <section>
-            <h2 className="font-semibold text-ink-900 mb-2">Required skills</h2>
-            <div className="flex flex-wrap gap-1.5">
-              {job.requiredSkills.map((rs) => (
-                <Badge key={rs.skill.id} variant="brand">
-                  {rs.skill.name}
-                </Badge>
-              ))}
+          <motion.section
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="surface space-y-6 rounded-lg p-5 sm:p-6"
+            aria-label="Job description"
+          >
+            <section>
+              <h2 className="mb-2 text-base font-bold text-ink-900">About the role</h2>
+              <p className="whitespace-pre-line text-sm leading-relaxed text-ink-600">{job.description}</p>
+            </section>
+            <section>
+              <h2 className="mb-2 text-base font-bold text-ink-900">Requirements</h2>
+              <p className="whitespace-pre-line text-sm leading-relaxed text-ink-600">{job.requirements}</p>
+            </section>
+            {job.responsibilities && (
+              <section>
+                <h2 className="mb-2 text-base font-bold text-ink-900">Responsibilities</h2>
+                <p className="whitespace-pre-line text-sm leading-relaxed text-ink-600">{job.responsibilities}</p>
+              </section>
+            )}
+            {job.benefits && (
+              <section>
+                <h2 className="mb-2 text-base font-bold text-ink-900">Benefits</h2>
+                <p className="whitespace-pre-line text-sm leading-relaxed text-ink-600">{job.benefits}</p>
+              </section>
+            )}
+            {job.requiredSkills?.length > 0 && (
+              <section>
+                <h2 className="mb-2 text-base font-bold text-ink-900">Required skills</h2>
+                <div className="flex flex-wrap gap-1.5">
+                  {job.requiredSkills.map((rs) => (
+                    <Badge key={rs.skill.id} variant="brand">
+                      {rs.skill.name}
+                    </Badge>
+                  ))}
+                </div>
+              </section>
+            )}
+          </motion.section>
+
+          {similarJobs.length > 0 && (
+            <section className="surface rounded-lg p-5 sm:p-6" aria-label="Similar jobs">
+              <h2 className="text-base font-bold text-ink-900">Similar jobs</h2>
+              <ul className="mt-2 divide-y divide-ink-100">
+                {similarJobs.map((similar) => (
+                  <li key={similar.id || similar.slug}>
+                    <Link to={`/jobs/${similar.slug}`} className="group flex items-center gap-3 py-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-ink-200 bg-brand-50 text-xs font-bold text-brand-700">
+                        {similar.company?.logo ? (
+                          <img src={similar.company.logo} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          getInitials(similar.company?.name)
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-ink-900 group-hover:text-brand-600 group-hover:underline">
+                          {similar.title}
+                        </span>
+                        <span className="block truncate text-xs text-ink-500">
+                          {[similar.company?.name, formatLocation(similar.location)].filter(Boolean).join(' · ')}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-xs font-medium text-ink-600">
+                        {formatSalaryRange(similar.salaryMin, similar.salaryMax, similar.currency)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <div className="pb-2 text-center">
+            <Link to="/jobs" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline">
+              <Briefcase className="h-4 w-4" /> Browse more roles
+            </Link>
+          </div>
+        </div>
+
+        {/* Sticky action card */}
+        <aside className="order-1 min-w-0 lg:order-2 lg:sticky lg:top-20" aria-label="Apply for this job">
+          <div className="surface rounded-lg p-5">
+            <p className="text-lg font-bold text-ink-900">
+              {formatSalaryRange(job.salaryMin, job.salaryMax, job.currency)}
+            </p>
+            <p className="mt-0.5 text-xs text-ink-500">Salary range for this role</p>
+
+            <div className="mt-4 flex flex-col gap-2.5">
+              {applied ? (
+                <span className="inline-flex items-center justify-center gap-1.5 rounded-full bg-brand-50 px-5 py-2.5 text-sm font-semibold text-brand-700">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Applied
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openApply}
+                  className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring"
+                >
+                  Apply now
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleToggleSave}
+                disabled={isSaving}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-brand-600 bg-white px-5 py-2.5 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 focus-ring disabled:opacity-50"
+              >
+                {job.isSaved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+                {job.isSaved ? 'Saved' : 'Save job'}
+              </button>
             </div>
-          </section>
-        )}
-      </motion.div>
 
-      <div className="text-center">
-        <Link to="/jobs" className="text-sm font-medium text-brand-600 hover:text-brand-700 inline-flex items-center gap-1">
-          <Briefcase className="w-4 h-4" /> Browse more roles
-        </Link>
+            <dl className="mt-5 space-y-2.5 border-t border-ink-100 pt-4">
+              {facts.map(({ label, value }) => (
+                <div key={label} className="flex items-baseline justify-between gap-3 text-sm">
+                  <dt className="shrink-0 text-ink-500">{label}</dt>
+                  <dd className="min-w-0 truncate text-right font-medium text-ink-800">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </aside>
       </div>
 
       <Modal isOpen={applyOpen} onClose={() => setApplyOpen(false)} title={`Apply to ${job.title}`}>

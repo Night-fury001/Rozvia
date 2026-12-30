@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
-import { User, FileText, GraduationCap, Briefcase, FolderGit2, Award, Wrench } from 'lucide-react';
+import { User, FileText, GraduationCap, Briefcase, FolderGit2, Award, Wrench, MapPin } from 'lucide-react';
 import { profileService } from '../../services/profileService';
 import { getErrorMessage } from '../../utils/axiosInstance';
 import { SkeletonCard } from '../../components/ui/Skeleton';
+import Avatar from '../../components/ui/Avatar';
+import Badge from '../../components/ui/Badge';
 import BasicsTab from './profile/BasicsTab';
 import ResumeTab from './profile/ResumeTab';
 import EducationTab from './profile/EducationTab';
@@ -48,34 +50,69 @@ export default function ProfilePage() {
 
   const ActiveComponent = TABS.find((t) => t.key === activeTab).Component;
 
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-display font-bold text-ink-900">Your profile</h1>
-        <p className="text-sm text-ink-500 mt-1">
-          A complete, specific profile is what our AI uses to find you better matches.
-        </p>
-      </div>
+  const locationLabel =
+    typeof profile.location === 'string'
+      ? profile.location
+      : profile.location
+        ? [profile.location.city, profile.location.state, profile.location.country].filter(Boolean).join(', ')
+        : '';
 
-      <div className="flex gap-2 overflow-x-auto pb-1">
+  return (
+    <div className="space-y-5">
+      {/* Cover + avatar profile header card */}
+      <header className="surface overflow-hidden rounded-lg">
+        <div className="h-20 bg-gradient-to-r from-brand-800 via-brand-600 to-brand-500 sm:h-24" aria-hidden="true" />
+        <div className="px-5 pb-5 sm:px-7">
+          <div className="-mt-12 mb-3">
+            <Avatar src={profile.avatarUrl} name={profile.fullName} size="xl" className="ring-4 ring-white" />
+          </div>
+          <h1 className="text-2xl font-bold leading-tight text-ink-900">{profile.fullName || 'Your profile'}</h1>
+          {profile.headline && <p className="mt-1 text-[15px] text-ink-700">{profile.headline}</p>}
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-ink-500">
+            {locationLabel && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-4 w-4" />
+                {locationLabel}
+              </span>
+            )}
+            {typeof profile.yearsExperience === 'number' && profile.yearsExperience > 0 && (
+              <span>
+                {profile.yearsExperience} year{profile.yearsExperience === 1 ? '' : 's'} of experience
+              </span>
+            )}
+            {profile.openToRemote && <Badge variant="brand">Open to remote</Badge>}
+          </div>
+          <p className="mt-3 text-sm text-ink-500">
+            A complete, specific profile is what our AI uses to find you better matches.
+          </p>
+        </div>
+      </header>
+
+      {/* Section tabs */}
+      <div className="surface flex gap-2 overflow-x-auto rounded-lg p-2" role="tablist" aria-label="Profile sections">
         {TABS.map((tab) => (
           <button
             key={tab.key}
+            role="tab"
+            aria-selected={activeTab === tab.key}
             onClick={() => setActiveTab(tab.key)}
             className={clsx(
-              'shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium border transition-colors',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-ring',
               activeTab === tab.key
-                ? 'bg-brand-600 text-white border-brand-600'
-                : 'bg-white text-ink-600 border-ink-200 hover:border-ink-300'
+                ? 'border-brand-600 bg-brand-600 text-white'
+                : 'border-transparent bg-white text-ink-600 hover:bg-cream-50 hover:text-ink-900'
             )}
           >
-            <tab.icon className="w-3.5 h-3.5" />
+            <tab.icon className="h-3.5 w-3.5" />
             {tab.label}
           </button>
         ))}
       </div>
 
-      <ActiveComponent profile={profile} onRefresh={fetchProfile} />
+      {/* Active section card (tabs render their own surface cards) */}
+      <div className="[&_.surface]:rounded-lg">
+        <ActiveComponent profile={profile} onRefresh={fetchProfile} />
+      </div>
     </div>
   );
 }

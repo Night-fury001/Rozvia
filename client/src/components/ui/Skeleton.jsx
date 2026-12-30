@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 
 export function SkeletonLine({ className }) {
-  return <div className={clsx('skeleton h-4 rounded-lg', className)} />;
+  return <div className={clsx('skeleton h-4 rounded-md', className)} />;
 }
 
 export function SkeletonCircle({ size = 'w-10 h-10' }) {

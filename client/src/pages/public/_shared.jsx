@@ -5,25 +5,15 @@ import Button from '../../components/ui/Button';
 
 export function PageHero({ eyebrow, title, subtitle, children }) {
   return (
-    <section className="relative overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full opacity-50"
-        style={{ background: 'radial-gradient(circle, #f5d0a8 0%, transparent 70%)' }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-20 top-10 h-56 w-56 rounded-full opacity-40"
-        style={{ background: 'radial-gradient(circle, #d4e4d4 0%, transparent 70%)' }}
-      />
-      <div className="relative mx-auto w-full max-w-6xl px-4 pb-8 pt-12 sm:px-6 sm:pt-16">
+    <section className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6">
+      <div className="surface rounded-lg px-5 py-6 sm:px-7">
         {eyebrow && (
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rust-500">{eyebrow}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-600">{eyebrow}</p>
         )}
-        <h1 className="mt-2 max-w-2xl font-display text-3xl font-bold leading-tight text-ink-900 sm:text-4xl">
+        <h1 className="mt-1.5 max-w-2xl text-2xl font-bold leading-tight text-ink-900 sm:text-3xl">
           {title}
         </h1>
-        {subtitle && <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-500 sm:text-base">{subtitle}</p>}
+        {subtitle && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-500">{subtitle}</p>}
         {children}
       </div>
     </section>
@@ -31,13 +21,13 @@ export function PageHero({ eyebrow, title, subtitle, children }) {
 }
 
 export function PageBody({ children, className = '' }) {
-  return <div className={`mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 ${className}`}>{children}</div>;
+  return <div className={`mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 ${className}`}>{children}</div>;
 }
 
 export function ErrorPanel({ title = 'Something went wrong', message, onRetry }) {
   return (
-    <div className="surface flex flex-col items-center px-6 py-14 text-center" role="alert">
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-rust-50 text-rust-500">
+    <div className="surface flex flex-col items-center rounded-lg px-6 py-14 text-center" role="alert">
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-ink-100 text-ink-500">
         <AlertTriangle className="h-7 w-7" />
       </div>
       <h2 className="text-lg font-semibold text-ink-900">{title}</h2>

@@ -8,10 +8,9 @@
   }
   body {
     @apply bg-cream-50 text-ink-900 antialiased;
-    font-feature-settings: 'ss01' 1, 'ss02' 1;
   }
   ::selection {
-    @apply bg-forest-200 text-forest-900;
+    @apply bg-brand-100 text-brand-900;
   }
   ::-webkit-scrollbar {
     width: 10px;
@@ -29,17 +28,19 @@
 }
 
 @layer components {
+  /* White card on the warm-grey page background: 8px radius, subtle
+     border and shadow. */
   .surface {
-    @apply bg-white border border-ink-200/70 rounded-3xl shadow-soft;
+    @apply bg-white border border-ink-200/80 rounded-lg shadow-sm;
   }
   .grain-overlay {
     @apply pointer-events-none absolute inset-0 bg-grain rounded-[inherit];
   }
   .focus-ring {
-    @apply outline-none focus-visible:ring-2 focus-visible:ring-forest-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white;
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white;
   }
   .skeleton {
-    @apply relative overflow-hidden bg-ink-100 rounded-xl;
+    @apply relative overflow-hidden bg-ink-100 rounded-md;
   }
   .skeleton::after {
     content: '';

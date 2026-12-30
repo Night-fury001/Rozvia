@@ -6,11 +6,11 @@ export default function EmptyState({ icon: Icon, title, description, action }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="flex flex-col items-center justify-center text-center py-16 px-6"
+      className="flex flex-col items-center justify-center text-center py-12 px-6"
     >
       {Icon && (
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-brand-50 text-brand-500">
-          <Icon className="w-8 h-8" />
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+          <Icon className="w-7 h-7" />
         </div>
       )}
       <h3 className="text-lg font-semibold text-ink-900">{title}</h3>
