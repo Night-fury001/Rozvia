@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import api from '../utils/axiosInstance';
 
 /* Google multi-colour "G" mark (same asset previously inlined in LoginPage). */
 export function GoogleIcon() {
@@ -12,14 +13,44 @@ export function GoogleIcon() {
   );
 }
 
+/* Shared across login/register mounts so we only ask the API once. */
+let providersPromise = null;
+function fetchGoogleEnabled() {
+  if (!providersPromise) {
+    providersPromise = api
+      .get('/auth/providers')
+      .then((res) => Boolean(res.data?.data?.google))
+      .catch(() => false);
+  }
+  return providersPromise;
+}
+
 /**
  * Starts the server-side Google OAuth flow with a full browser navigation
- * (the consent screen cannot be loaded via AJAX). If Google credentials are
- * not configured on the server yet, /api/auth/google returns 404 and the
- * user lands back via the API error — see README "Google sign-in" setup.
+ * (the consent screen cannot be loaded via AJAX).
+ *
+ * The button (and its "or continue with" divider) only renders when the
+ * backend reports Google OAuth is configured via GET /api/auth/providers.
+ * When GOOGLE_CLIENT_ID/SECRET are not set on the server, the Google
+ * routes do not exist, so showing the button would send users to a 404.
+ * Once the env vars are set and the server restarts/redeploys, the button
+ * appears automatically — no frontend change needed.
  */
-export default function GoogleSignInButton({ className = '', style }) {
+export default function GoogleSignInButton({ className = '', style, dividerLabel }) {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [googleEnabled, setGoogleEnabled] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchGoogleEnabled().then((enabled) => {
+      if (!cancelled) setGoogleEnabled(enabled);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!googleEnabled) return null;
 
   const startGoogleSignIn = () => {
     setIsGoogleLoading(true);
@@ -27,15 +58,24 @@ export default function GoogleSignInButton({ className = '', style }) {
   };
 
   return (
-    <button
-      type="button"
-      onClick={startGoogleSignIn}
-      disabled={isGoogleLoading}
-      className={className}
-      style={style}
-    >
-      <GoogleIcon />
-      {isGoogleLoading ? 'Signing in…' : 'Continue with Google'}
-    </button>
+    <>
+      {dividerLabel ? (
+        <div className="my-5 flex items-center gap-3" aria-hidden="true">
+          <div className="flex-1 border-t border-ink-200" />
+          <span className="text-xs text-ink-400">{dividerLabel}</span>
+          <div className="flex-1 border-t border-ink-200" />
+        </div>
+      ) : null}
+      <button
+        type="button"
+        onClick={startGoogleSignIn}
+        disabled={isGoogleLoading}
+        className={className}
+        style={style}
+      >
+        <GoogleIcon />
+        {isGoogleLoading ? 'Signing in…' : 'Continue with Google'}
+      </button>
+    </>
   );
 }

@@ -14,9 +14,22 @@ const {
   verifyEmailParamsSchema,
 } = require('../validators/auth.validators');
 
+const ApiResponse = require('../utils/ApiResponse');
+
 const router = express.Router();
 
+// Google OAuth is only available when both credentials are configured.
+// The frontend checks GET /api/auth/providers and hides the
+// "Continue with Google" button when it is not, instead of sending
+// users to a 404.
+const googleConfigured = Boolean(
+  process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+);
+
 // --- Public routes ---
+router.get('/providers', (req, res) =>
+  new ApiResponse(200, { google: googleConfigured }, 'Auth providers').send(res)
+);
 router.post('/register', authLimiter, validate(registerSchema), authController.register);
 router.post('/login', authLimiter, validate(loginSchema), authController.login);
 router.post('/refresh-token', authController.refreshToken);
@@ -40,7 +53,7 @@ router.get(
 );
 
 // --- Google OAuth (only registered when credentials are configured) ---
-if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+if (googleConfigured) {
   router.get('/google', authLimiter, googleAuthController.googleStart);
   router.get('/google/callback', googleAuthController.googleCallback);
 } else {

@@ -120,13 +120,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="my-5 flex items-center gap-3" aria-hidden="true">
-          <div className="flex-1 border-t border-ink-200" />
-          <span className="text-xs text-ink-400">or continue with</span>
-          <div className="flex-1 border-t border-ink-200" />
-        </div>
-
-        <GoogleSignInButton className="flex w-full items-center justify-center gap-2.5 rounded-full border border-ink-300 bg-white py-2.5 text-sm font-semibold text-ink-700 transition-colors hover:bg-ink-50 disabled:opacity-60" />
+        <GoogleSignInButton dividerLabel="or continue with" className="flex w-full items-center justify-center gap-2.5 rounded-full border border-ink-300 bg-white py-2.5 text-sm font-semibold text-ink-700 transition-colors hover:bg-ink-50 disabled:opacity-60" />
 
         <p className="mt-6 text-center text-sm text-ink-500">
           New to TalentMatch AI?{' '}

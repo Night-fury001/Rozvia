@@ -498,13 +498,17 @@ to your static host per its own deploy process.
 spec: `.kiro/specs/google-oauth-authentication/requirements.md`) but stays
 disabled until Google credentials are configured — the server logs
 `[oauth] GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET is not configured` and does
-not register the Google routes. To enable it:
+not register the Google routes. The frontend asks
+`GET /api/auth/providers` (`{ "google": true|false }`) and only shows the
+Google button when it returns `true`, so there is no dead button while
+unconfigured. To enable it:
 
 1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials),
    create an **OAuth client ID** (Web application).
 2. Add the authorized redirect URI
-   `http://localhost:5000/api/auth/google/callback`
-   (use your real API domain in production).
+   `http://localhost:5000/api/auth/google/callback` for local dev, and
+   `https://talentmatch-ai-khaki.vercel.app/api/auth/google/callback`
+   for the live Vercel deployment.
 3. Put the values in `server/.env` (never commit them):
 
    ```bash
@@ -654,8 +658,10 @@ these environment variables (Production):
 | `CLIENT_URL` | your Vercel URL, e.g. `https://<project>.vercel.app` |
 
 Optional: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
-`GOOGLE_REDIRECT_URI=https://<project>.vercel.app/api/auth/google/callback`,
-`HUGGINGFACE_API_KEY`, SMTP vars. `NODE_ENV=production` is set by Vercel.
+`GOOGLE_REDIRECT_URI=https://talentmatch-ai-khaki.vercel.app/api/auth/google/callback`
+(set all three to enable "Continue with Google" — the button stays hidden
+until then; also add that redirect URI to the OAuth client in Google Cloud
+Console), `HUGGINGFACE_API_KEY`, SMTP vars. `NODE_ENV=production` is set by Vercel.
 
 **Demo database warning:** Vercel's filesystem is read-only except `/tmp`,
 which is wiped on cold starts. On cold start the function restores a
