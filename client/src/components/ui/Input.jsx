@@ -1,28 +1,37 @@
-import { forwardRef, useState } from 'react';
+import { forwardRef, useId, useState } from 'react';
 import clsx from 'clsx';
 import { Eye, EyeOff } from 'lucide-react';
 
 const Input = forwardRef(
-  ({ label, error, hint, type = 'text', className, containerClassName, ...props }, ref) => {
+  ({ label, error, hint, type = 'text', className, containerClassName, id, ...props }, ref) => {
     const [showPassword, setShowPassword] = useState(false);
+    const generatedId = useId();
+    const inputId = id || props.name || generatedId;
+    const errorId = `${inputId}-error`;
+    const hintId = `${inputId}-hint`;
     const isPassword = type === 'password';
     const resolvedType = isPassword && showPassword ? 'text' : type;
 
     return (
       <div className={clsx('w-full', containerClassName)}>
         {label && (
-          <label htmlFor={props.id || props.name} className="block text-sm font-semibold text-ink-900 mb-1">
+          <label htmlFor={inputId} className="mb-1.5 block text-sm font-semibold text-ink-800">
             {label}
           </label>
         )}
         <div className="relative">
           <input
             ref={ref}
+            id={inputId}
             type={resolvedType}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? errorId : hint ? hintId : undefined}
             className={clsx(
-              'w-full rounded-md border bg-white px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400 transition-colors focus-ring',
-              error ? 'border-rose-300 focus-visible:ring-rose-300' : 'border-ink-500 hover:border-ink-900 focus:border-ink-900',
-              isPassword && 'pr-11',
+              'min-h-[48px] w-full rounded-[12px] border bg-white px-3.5 py-3 text-base text-ink-900 shadow-sm transition placeholder:text-ink-400 focus-ring sm:text-sm',
+              error
+                ? 'border-rose-300 focus-visible:ring-rose-300'
+                : 'border-ink-300 hover:border-ink-400 focus:border-brand-600',
+              isPassword && 'pr-12',
               className
             )}
             {...props}
@@ -30,16 +39,25 @@ const Input = forwardRef(
           {isPassword && (
             <button
               type="button"
-              tabIndex={-1}
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-600"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
+              className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-700 focus-ring"
             >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              {showPassword ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
             </button>
           )}
         </div>
-        {error && <p className="mt-1.5 text-xs text-rose-600">{error}</p>}
-        {!error && hint && <p className="mt-1.5 text-xs text-ink-400">{hint}</p>}
+        {error && (
+          <p id={errorId} role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
+            {error}
+          </p>
+        )}
+        {!error && hint && (
+          <p id={hintId} className="mt-1.5 text-xs text-ink-400">
+            {hint}
+          </p>
+        )}
       </div>
     );
   }
