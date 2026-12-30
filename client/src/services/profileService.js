@@ -15,6 +15,7 @@ export const profileService = {
     );
   },
   deleteResume: () => unwrap(api.delete('/client/profile/resume')),
+  extractSkillsFromResume: () => unwrap(api.post('/client/resumes/extract-skills')),
 
   uploadAvatar: (file, onProgress) => {
     const formData = new FormData();

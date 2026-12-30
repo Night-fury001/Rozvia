@@ -1,4 +1,4 @@
-﻿const path = require('path');
+const path = require('path');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
@@ -7,6 +7,7 @@ const { deleteFileIfExists, extractResumeText } = require('../utils/fileUtils');
 const { logActivity } = require('../utils/activityLogger');
 const { calculateProfileCompleteness } = require('../utils/profileCompleteness');
 const aiAnalysisService = require('../utils/aiAnalysisService');
+const { addSkillsFromResumeText } = require('../utils/skillExtraction');
 
 const PROFILE_INCLUDE = {
   location: true,
@@ -87,9 +88,8 @@ const uploadResume = asyncHandler(async (req, res) => {
 
   const profile = await getOwnProfileOrThrow(req.user.id);
   const relativeUrl = `/uploads/resumes/${req.file.filename}`;
-  const absolutePath = path.join(__dirname, '..', 'uploads', 'resumes', req.file.filename);
 
-  const resumeText = await extractResumeText(absolutePath, req.file.mimetype);
+  const resumeText = await extractResumeText(req.file.path, req.file.mimetype);
 
   // Clean up the previous resume file, if any, after the new one is safely stored.
   if (profile.resumeUrl) {
@@ -101,10 +101,19 @@ const uploadResume = asyncHandler(async (req, res) => {
     data: { resumeUrl: relativeUrl, resumeText },
   });
 
+  const skillExtraction = await addSkillsFromResumeText(prisma, profile.id, resumeText);
+
   return new ApiResponse(
     200,
-    { resumeUrl: updated.resumeUrl, textExtracted: Boolean(resumeText) },
-    'Resume uploaded successfully.'
+    {
+      resumeUrl: updated.resumeUrl,
+      textExtracted: Boolean(resumeText),
+      skillExtraction,
+      addedSkills: skillExtraction.addedSkills,
+    },
+    skillExtraction.addedSkills.length
+      ? `Resume uploaded. ${skillExtraction.message}`
+      : 'Resume uploaded successfully.'
   ).send(res);
 });
 

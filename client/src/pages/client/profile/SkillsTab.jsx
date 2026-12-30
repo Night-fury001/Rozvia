@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
-import { Plus, X, Wrench } from 'lucide-react';
+import { Plus, X, Wrench, Sparkles } from 'lucide-react';
 import { profileService } from '../../../services/profileService';
 import { taxonomyService } from '../../../services/taxonomyService';
 import { getErrorMessage } from '../../../utils/axiosInstance';
@@ -15,11 +15,14 @@ import Input from '../../../components/ui/Input';
 import Badge from '../../../components/ui/Badge';
 import EmptyState from '../../../components/ui/EmptyState';
 import { SKILL_LEVEL_OPTIONS, SKILL_LEVEL_LABELS } from '../../../utils/constants';
+import SkillExtractionPanel, { skillExtractionFrom, toastSkillExtraction } from '../../../components/SkillExtractionPanel';
 
 export default function SkillsTab({ profile, onRefresh }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [catalog, setCatalog] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [extracting, setExtracting] = useState(false);
+  const [extraction, setExtraction] = useState(null);
 
   const {
     register,
@@ -62,6 +65,21 @@ export default function SkillsTab({ profile, onRefresh }) {
     }
   };
 
+  const handleExtractSkills = async () => {
+    setExtracting(true);
+    try {
+      const data = await profileService.extractSkillsFromResume();
+      const result = skillExtractionFrom(data);
+      setExtraction(result);
+      toastSkillExtraction(result);
+      onRefresh();
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not extract skills from your resume. Upload a resume first.'));
+    } finally {
+      setExtracting(false);
+    }
+  };
+
   const handleRemove = async (id) => {
     try {
       await profileService.removeSkill(id);
@@ -76,13 +94,24 @@ export default function SkillsTab({ profile, onRefresh }) {
     <Card animate={false}>
       <div className="flex items-center justify-between mb-4">
         <h2 className="font-semibold text-ink-900">Skills</h2>
-        <Button size="sm" icon={Plus} onClick={openAdd}>
-          Add skill
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="secondary" icon={Sparkles} isLoading={extracting} onClick={handleExtractSkills}>
+            Extract skills from my resume
+          </Button>
+          <Button size="sm" icon={Plus} onClick={openAdd}>
+            Add skill
+          </Button>
+        </div>
       </div>
 
+      {extraction && (
+        <div className="mb-4">
+          <SkillExtractionPanel extraction={extraction} />
+        </div>
+      )}
+
       {profile.skills?.length === 0 ? (
-        <EmptyState icon={Wrench} title="No skills added yet" description="Skills are the biggest driver of your AI match score." />
+        <EmptyState icon={Wrench} title="No skills added yet" description="Skills are the biggest driver of your AI match score. Upload a resume and we will extract your skills automatically, or add them manually." />
       ) : (
         <div className="flex flex-wrap gap-2">
           {profile.skills.map((us) => (

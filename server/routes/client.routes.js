@@ -164,6 +164,7 @@ router.get('/interviews', candidateExtras.listMyInterviews);
 // --- Multi-resume (default mirrors onto profile resumeUrl/resumeText) ---
 router.get('/resumes', candidateExtras.listResumes);
 router.post('/resumes', resumeUpload.single('resume'), candidateExtras.createResume);
+router.post('/resumes/extract-skills', candidateExtras.extractSkillsFromMyResume);
 router.patch('/resumes/:id/default', validate(idParamSchema, 'params'), candidateExtras.setDefaultResume);
 router.delete('/resumes/:id', validate(idParamSchema, 'params'), candidateExtras.deleteResumeById);
 

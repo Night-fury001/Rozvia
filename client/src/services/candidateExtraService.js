@@ -24,6 +24,7 @@ export const candidateExtraService = {
   },
   setDefaultResume: (id) => unwrap(api.patch(`/client/resumes/${id}/default`)),
   deleteResume: (id) => unwrap(api.delete(`/client/resumes/${id}`)),
+  extractSkillsFromResume: () => unwrap(api.post('/client/resumes/extract-skills')),
 
   // Settings / account
   getSettings: () => unwrap(api.get('/client/settings')),

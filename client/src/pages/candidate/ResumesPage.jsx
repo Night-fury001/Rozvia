@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { FileText, Upload, Trash2, Star, ExternalLink, AlertCircle } from 'lucide-react';
+import { FileText, Upload, Trash2, Star, ExternalLink, AlertCircle, Sparkles } from 'lucide-react';
 import { candidateExtraService } from '../../services/candidateExtraService';
 import { getErrorMessage } from '../../utils/axiosInstance';
 import Button from '../../components/ui/Button';
@@ -8,6 +8,7 @@ import Badge from '../../components/ui/Badge';
 import EmptyState from '../../components/ui/EmptyState';
 import { SkeletonList } from '../../components/ui/Skeleton';
 import { formatDate } from '../../utils/formatters';
+import SkillExtractionPanel, { skillExtractionFrom, toastSkillExtraction } from '../../components/SkillExtractionPanel';
 
 const asList = (d) => d?.resumes || d?.items || (Array.isArray(d) ? d : []);
 
@@ -17,6 +18,8 @@ export default function ResumesPage() {
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
   const [busyId, setBusyId] = useState(null);
+  const [extracting, setExtracting] = useState(false);
+  const [extraction, setExtraction] = useState(null);
   const fileRef = useRef(null);
 
   const load = useCallback(async () => {
@@ -32,11 +35,24 @@ export default function ResumesPage() {
     if (!files.length) return;
     setUploading(true);
     let ok = 0;
+    const addedSkills = [];
+    let lastExtraction = null;
     for (const file of files) {
-      try { await candidateExtraService.uploadResume(file); ok += 1; }
-      catch (err) { toast.error(`${file.name}: ${getErrorMessage(err, 'Upload failed.')}`); }
+      try {
+        const data = await candidateExtraService.uploadResume(file);
+        ok += 1;
+        lastExtraction = skillExtractionFrom(data) || lastExtraction;
+        (lastExtraction?.addedSkills || []).forEach((name) => {
+          if (!addedSkills.includes(name)) addedSkills.push(name);
+        });
+      } catch (err) { toast.error(`${file.name}: ${getErrorMessage(err, 'Upload failed.')}`); }
     }
     if (ok) toast.success(ok === 1 ? 'Resume uploaded.' : `${ok} resumes uploaded.`);
+    if (lastExtraction) {
+      const merged = { ...lastExtraction, addedSkills };
+      setExtraction(merged);
+      toastSkillExtraction(merged);
+    }
     setUploading(false);
     if (fileRef.current) fileRef.current.value = '';
     load();
@@ -45,11 +61,24 @@ export default function ResumesPage() {
   const setDefault = async (r) => {
     setBusyId(r.id);
     try {
-      await candidateExtraService.setDefaultResume(r.id);
+      const data = await candidateExtraService.setDefaultResume(r.id);
       setResumes((p) => p.map((x) => ({ ...x, isDefault: x.id === r.id })));
       toast.success('Default resume updated.');
+      const result = skillExtractionFrom(data);
+      if (result) { setExtraction(result); toastSkillExtraction(result); }
     } catch (err) { toast.error(getErrorMessage(err)); }
     finally { setBusyId(null); }
+  };
+
+  const extractSkills = async () => {
+    setExtracting(true);
+    try {
+      const data = await candidateExtraService.extractSkillsFromResume();
+      const result = skillExtractionFrom(data);
+      setExtraction(result);
+      toastSkillExtraction(result);
+    } catch (err) { toast.error(getErrorMessage(err, 'Could not extract skills from your resume.')); }
+    finally { setExtracting(false); }
   };
 
   const remove = async (r) => {
@@ -70,11 +99,20 @@ export default function ResumesPage() {
           <h1 className="text-2xl font-display font-bold text-ink-900">My resumes</h1>
           <p className="text-sm text-ink-500 mt-1">Keep a few versions and choose which one recruiters see by default.</p>
         </div>
-        <Button icon={Upload} isLoading={uploading} onClick={() => fileRef.current?.click()}>
-          Upload resume
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {resumes.length > 0 && (
+            <Button variant="secondary" icon={Sparkles} isLoading={extracting} onClick={extractSkills}>
+              Extract skills from my resume
+            </Button>
+          )}
+          <Button icon={Upload} isLoading={uploading} onClick={() => fileRef.current?.click()}>
+            Upload resume
+          </Button>
+        </div>
         <input ref={fileRef} type="file" accept=".pdf,.doc,.docx" multiple hidden onChange={onFiles} />
       </div>
+
+      <SkillExtractionPanel extraction={extraction} />
 
       {isLoading ? <SkeletonList count={3} />
         : error ? (
@@ -82,7 +120,7 @@ export default function ResumesPage() {
             action={<Button onClick={load}>Try again</Button>} />
         ) : resumes.length === 0 ? (
           <EmptyState icon={FileText} title="No resumes yet"
-            description="Upload a PDF or Word resume. You can keep several versions for different roles."
+            description="Upload a PDF or Word resume. We automatically extract your skills from it and add them to your profile."
             action={<Button icon={Upload} isLoading={uploading} onClick={() => fileRef.current?.click()}>Upload your first resume</Button>} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">

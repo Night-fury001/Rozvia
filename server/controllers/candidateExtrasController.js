@@ -5,6 +5,7 @@ const ApiResponse = require('../utils/ApiResponse');
 const { prisma } = require('../utils/prismaClient');
 const { deleteFileIfExists, extractResumeText } = require('../utils/fileUtils');
 const { slugify, generateUniqueSlug } = require('../utils/slugify');
+const { addSkillsFromResumeText } = require('../utils/skillExtraction');
 
 /**
  * Candidate (CLIENT) node-map endpoints: job alerts, interview list,
@@ -174,6 +175,31 @@ async function makeDefaultResume(profileId, resumeId) {
   return resume;
 }
 
+
+const RESUME_MIME_BY_EXT = {
+  '.pdf': 'application/pdf',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.doc': 'application/msword',
+};
+
+/**
+ * Stored resume text first; if that is missing (older upload, extraction
+ * failed at upload time), re-parse the stored file. Uploads live under
+ * /tmp on Vercel and server/uploads locally.
+ */
+async function resolveResumeText(fileUrl, storedText) {
+  if (storedText && storedText.trim()) return storedText;
+  if (!fileUrl) return null;
+  const root =
+    process.env.UPLOAD_ROOT ||
+    (process.env.VERCEL ? '/tmp/uploads' : path.join(__dirname, '..', 'uploads'));
+  const relative = fileUrl.replace(/^\/uploads\//, '');
+  const absolutePath = path.join(root, relative);
+  const mimetype = RESUME_MIME_BY_EXT[path.extname(fileUrl).toLowerCase()];
+  if (!mimetype) return null;
+  return extractResumeText(absolutePath, mimetype);
+}
+
 // GET /api/client/resumes
 const listResumes = asyncHandler(async (req, res) => {
   const profile = await getOwnProfileOrThrow(req.user.id);
@@ -191,8 +217,7 @@ const createResume = asyncHandler(async (req, res) => {
   }
   const profile = await getOwnProfileOrThrow(req.user.id);
   const fileUrl = `/uploads/resumes/${req.file.filename}`;
-  const absolutePath = path.join(__dirname, '..', 'uploads', 'resumes', req.file.filename);
-  const fileText = await extractResumeText(absolutePath, req.file.mimetype);
+  const fileText = await extractResumeText(req.file.path, req.file.mimetype);
 
   const existingCount = await prisma.resume.count({ where: { profileId: profile.id } });
   const wantsDefault =
@@ -212,7 +237,15 @@ const createResume = asyncHandler(async (req, res) => {
     resume = await makeDefaultResume(profile.id, resume.id);
   }
 
-  return new ApiResponse(201, { resume }, 'Resume uploaded successfully.').send(res);
+  const skillExtraction = await addSkillsFromResumeText(prisma, profile.id, fileText);
+
+  return new ApiResponse(
+    201,
+    { resume, skillExtraction, addedSkills: skillExtraction.addedSkills },
+    skillExtraction.addedSkills.length
+      ? `Resume uploaded. ${skillExtraction.message}`
+      : 'Resume uploaded successfully.'
+  ).send(res);
 });
 
 // PATCH /api/client/resumes/:id/default
@@ -223,7 +256,15 @@ const setDefaultResume = asyncHandler(async (req, res) => {
     throw ApiError.notFound('Resume not found.');
   }
   const resume = await makeDefaultResume(profile.id, existing.id);
-  return new ApiResponse(200, { resume }, 'Default resume updated.').send(res);
+  const text = await resolveResumeText(resume.fileUrl, resume.fileText);
+  const skillExtraction = await addSkillsFromResumeText(prisma, profile.id, text);
+  return new ApiResponse(
+    200,
+    { resume, skillExtraction, addedSkills: skillExtraction.addedSkills },
+    skillExtraction.addedSkills.length
+      ? `Default resume updated. ${skillExtraction.message}`
+      : 'Default resume updated.'
+  ).send(res);
 });
 
 // DELETE /api/client/resumes/:id — deleting the default promotes the most
@@ -251,6 +292,28 @@ const deleteResumeById = asyncHandler(async (req, res) => {
   }
 
   return new ApiResponse(200, { deleted: true, deletedId: existing.id }, 'Resume deleted.').send(res);
+});
+
+
+// POST /api/client/resumes/extract-skills — extract skills from the
+// candidate's default resume (or profile resume) on demand.
+const extractSkillsFromMyResume = asyncHandler(async (req, res) => {
+  const profile = await getOwnProfileOrThrow(req.user.id);
+  const defaultResume = await prisma.resume.findFirst({
+    where: { profileId: profile.id, isDefault: true },
+  });
+  const fileUrl = (defaultResume && defaultResume.fileUrl) || profile.resumeUrl;
+  const storedText = (defaultResume && defaultResume.fileText) || profile.resumeText;
+  if (!fileUrl && !storedText) {
+    throw ApiError.badRequest('Upload a resume first, then extract skills from it.');
+  }
+  const text = await resolveResumeText(fileUrl, storedText);
+  const skillExtraction = await addSkillsFromResumeText(prisma, profile.id, text);
+  return new ApiResponse(
+    200,
+    { skillExtraction, addedSkills: skillExtraction.addedSkills },
+    skillExtraction.message
+  ).send(res);
 });
 
 // ============================================================================
@@ -312,5 +375,6 @@ module.exports = {
   createResume,
   setDefaultResume,
   deleteResumeById,
+  extractSkillsFromMyResume,
   candidateOnboarding,
 };

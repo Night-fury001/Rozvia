@@ -170,7 +170,14 @@ depth against spoofed `Content-Type` headers), enforce per-type size limits from
 filenames (`<userId>-<uuid><ext>`) — the client-supplied filename is never trusted or persisted.
 Replacing a resume or avatar deletes the previous file from disk. Resume text is extracted
 server-side (`pdf-parse` for PDF, `mammoth` for DOCX) and stored on `resumeText` for the AI
-matching engine landing in Phase 6.
+matching engine. On upload (and when a resume is made default), skills found in that text are
+extracted automatically (`server/utils/skillExtraction.js`: built-in skill dictionary with
+aliases like JS → JavaScript and ML → Machine Learning, plus the admin taxonomy; whole-word
+matching, deduplicated against the profile) and added to the candidate's profile skills. The
+API response includes `skillExtraction` (`addedSkills`, `extractedSkills`, `totalSkills`), and
+candidates can re-run it anytime via `POST /api/client/resumes/extract-skills`
+("Extract skills from my resume" button). Scanned/image-only resumes with no readable text
+add no skills and return a clear message.
 
 ## Public Job Explorer & Taxonomy (Phase 4)
 

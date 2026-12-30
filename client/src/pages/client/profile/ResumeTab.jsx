@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { FileText, Upload, Trash2, Camera } from 'lucide-react';
+import { FileText, Upload, Trash2, Camera, Sparkles } from 'lucide-react';
 import { profileService } from '../../../services/profileService';
 import { getErrorMessage } from '../../../utils/axiosInstance';
 import Card from '../../../components/ui/Card';
 import Button from '../../../components/ui/Button';
 import Avatar from '../../../components/ui/Avatar';
 import ProgressBar from '../../../components/ui/ProgressBar';
+import SkillExtractionPanel, { skillExtractionFrom, toastSkillExtraction } from '../../../components/SkillExtractionPanel';
 
 export default function ResumeTab({ profile, onRefresh }) {
   const resumeInputRef = useRef(null);
@@ -15,6 +16,8 @@ export default function ResumeTab({ profile, onRefresh }) {
   const [avatarProgress, setAvatarProgress] = useState(0);
   const [uploadingResume, setUploadingResume] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [extracting, setExtracting] = useState(false);
+  const [extraction, setExtraction] = useState(null);
 
   const handleResumeSelect = async (e) => {
     const file = e.target.files?.[0];
@@ -22,10 +25,12 @@ export default function ResumeTab({ profile, onRefresh }) {
     setUploadingResume(true);
     setResumeProgress(0);
     try {
-      await profileService.uploadResume(file, (evt) => {
+      const data = await profileService.uploadResume(file, (evt) => {
         setResumeProgress(Math.round((evt.loaded / evt.total) * 100));
       });
       toast.success('Resume uploaded.');
+      const result = skillExtractionFrom(data);
+      if (result) { setExtraction(result); toastSkillExtraction(result); }
       onRefresh();
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not upload your resume.'));
@@ -54,6 +59,21 @@ export default function ResumeTab({ profile, onRefresh }) {
     }
   };
 
+  const handleExtractSkills = async () => {
+    setExtracting(true);
+    try {
+      const data = await profileService.extractSkillsFromResume();
+      const result = skillExtractionFrom(data);
+      setExtraction(result);
+      toastSkillExtraction(result);
+      onRefresh();
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not extract skills from your resume.'));
+    } finally {
+      setExtracting(false);
+    }
+  };
+
   const handleDeleteResume = async () => {
     try {
       await profileService.deleteResume();
@@ -78,7 +98,7 @@ export default function ResumeTab({ profile, onRefresh }) {
     <div className="grid gap-6 sm:grid-cols-2">
       <Card animate={false}>
         <h2 className="font-semibold text-ink-900 mb-1">Resume</h2>
-        <p className="text-sm text-ink-500 mb-4">PDF or DOCX, up to 5MB. Used for one-click applications and AI matching.</p>
+        <p className="text-sm text-ink-500 mb-4">PDF or DOCX, up to 5MB. Used for one-click applications and AI matching. Skills in your resume are extracted and added to your profile automatically.</p>
 
         {profile.resumeUrl ? (
           <div className="flex items-center gap-3 rounded-2xl border border-ink-100 p-4 mb-4">
@@ -97,9 +117,21 @@ export default function ResumeTab({ profile, onRefresh }) {
         {uploadingResume && <ProgressBar value={resumeProgress} className="mb-3" />}
 
         <input ref={resumeInputRef} type="file" accept=".pdf,.doc,.docx" onChange={handleResumeSelect} className="hidden" />
-        <Button variant="secondary" icon={Upload} isLoading={uploadingResume} onClick={() => resumeInputRef.current?.click()}>
-          {profile.resumeUrl ? 'Replace resume' : 'Upload resume'}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" icon={Upload} isLoading={uploadingResume} onClick={() => resumeInputRef.current?.click()}>
+            {profile.resumeUrl ? 'Replace resume' : 'Upload resume'}
+          </Button>
+          {profile.resumeUrl && (
+            <Button variant="secondary" icon={Sparkles} isLoading={extracting} onClick={handleExtractSkills}>
+              Extract skills from my resume
+            </Button>
+          )}
+        </div>
+        {extraction && (
+          <div className="mt-4">
+            <SkillExtractionPanel extraction={extraction} />
+          </div>
+        )}
       </Card>
 
       <Card animate={false}>
