@@ -76,7 +76,9 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser(process.env.COOKIE_SECRET));
 
 // Static file serving for uploaded resumes/avatars/logos.
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+const uploadsRoot =
+  process.env.UPLOAD_ROOT || (process.env.VERCEL ? '/tmp/uploads' : path.join(__dirname, 'uploads'));
+app.use('/uploads', express.static(uploadsRoot));
 
 // General API rate limiting (auth routes carry their own stricter limiter).
 app.use('/api', apiLimiter);
@@ -179,21 +181,26 @@ async function shutdown(signal) {
   setTimeout(() => process.exit(1), 10000).unref();
 }
 
-process.on('SIGINT', () => shutdown('SIGINT'));
-process.on('SIGTERM', () => shutdown('SIGTERM'));
+// Only listen (and install process handlers) when run directly, e.g.
+// `node server/server.js`. On Vercel, api/index.js requires this app and
+// invokes it as a serverless function instead.
+if (require.main === module) {
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
 
-process.on('unhandledRejection', (reason) => {
-  // eslint-disable-next-line no-console
-  console.error('[fatal] Unhandled promise rejection:', reason);
-  process.exit(1);
-});
+  process.on('unhandledRejection', (reason) => {
+    // eslint-disable-next-line no-console
+    console.error('[fatal] Unhandled promise rejection:', reason);
+    process.exit(1);
+  });
 
-process.on('uncaughtException', (err) => {
-  // eslint-disable-next-line no-console
-  console.error('[fatal] Uncaught exception:', err);
-  process.exit(1);
-});
+  process.on('uncaughtException', (err) => {
+    // eslint-disable-next-line no-console
+    console.error('[fatal] Uncaught exception:', err);
+    process.exit(1);
+  });
 
-startServer();
+  startServer();
+}
 
 module.exports = app;

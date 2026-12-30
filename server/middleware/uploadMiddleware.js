@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
 const { v4: uuidv4 } = require('uuid');
@@ -26,7 +27,13 @@ const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 function buildStorage(subdir) {
   return multer.diskStorage({
     destination: (req, file, cb) => {
-      cb(null, path.join(__dirname, '..', 'uploads', subdir));
+      // Vercel's filesystem is read-only except /tmp (ephemeral uploads).
+      const root =
+        process.env.UPLOAD_ROOT ||
+        (process.env.VERCEL ? '/tmp/uploads' : path.join(__dirname, '..', 'uploads'));
+      const dir = path.join(root, subdir);
+      fs.mkdirSync(dir, { recursive: true });
+      cb(null, dir);
     },
     filename: (req, file, cb) => {
       const ext = path.extname(file.originalname).toLowerCase();

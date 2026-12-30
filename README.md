@@ -629,3 +629,52 @@ frontend adds one, it is a client-side toggle only and does not gate API access.
 backend files (auth, RBAC, file uploads, full CRUD across every domain, an AI matching pipeline with
 graceful degradation, and a complete audit trail) and 85 frontend files (every page, every button,
 every form wired to a real, verified endpoint) across the Client, Recruiter, and Admin experiences.
+
+## Deploying on Vercel (single project, free Hobby)
+
+The repo root is a Vercel project: the React client is built to
+`client/dist` (static), and the Express API runs as one serverless
+function (`api/index.js` → `server/server.js`). `vercel.json` rewrites
+`/api/*` and `/uploads/*` to the function and everything else to the SPA.
+Root `package.json` mirrors `server/package.json` dependencies (plus the
+Prisma CLI) so Vercel installs and bundles everything from the root;
+`prisma generate` runs in the build with `rhel-openssl-3.0.x` in
+`binaryTargets` for Vercel's Linux runtime.
+
+Import the GitHub repo in Vercel (framework preset: Other; root directory:
+repo root — `vercel.json` supplies install/build/output settings) and set
+these environment variables (Production):
+
+| Variable | Value |
+|----------|-------|
+| `DATABASE_URL` | `file:/tmp/talentmatch.db` |
+| `JWT_ACCESS_SECRET` | long random string |
+| `JWT_REFRESH_SECRET` | long random string |
+| `COOKIE_SECRET` | long random string |
+| `CLIENT_URL` | your Vercel URL, e.g. `https://<project>.vercel.app` |
+
+Optional: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+`GOOGLE_REDIRECT_URI=https://<project>.vercel.app/api/auth/google/callback`,
+`HUGGINGFACE_API_KEY`, SMTP vars. `NODE_ENV=production` is set by Vercel.
+
+**Demo database warning:** Vercel's filesystem is read-only except `/tmp`,
+which is wiped on cold starts. On cold start the function restores a
+pre-seeded SQLite DB (admin/recruiter demo accounts, taxonomy, one demo
+company + job) from `server/prisma/demo.db.gz.base64` into `/tmp`.
+Runtime writes (registrations, applications, uploads) work but **reset on
+cold start** and are not shared between concurrent instances. This is
+demo-grade only.
+
+To regenerate the bundled demo DB after schema/seed changes:
+
+```bash
+DATABASE_URL="file:/tmp/demo-seed.db" npx prisma db push --schema=prisma/schema.prisma
+cd server && DATABASE_URL="file:/tmp/demo-seed.db" node prisma/seed.js && cd ..
+python3 -c "import gzip,base64;open('server/prisma/demo.db.gz.base64','w').write(base64.encodebytes(gzip.compress(open('/tmp/demo-seed.db','rb').read(),9)).decode())"
+```
+
+**Production path:** switch `prisma/schema.prisma` datasource provider to
+`postgresql`, point `DATABASE_URL` at a hosted Postgres (Neon/Supabase
+free tier), run `prisma migrate deploy`/`db push` + seed once, and move
+uploads to object storage. The API code needs no other changes; the
+cold-start restore only activates for `/tmp` SQLite paths.
