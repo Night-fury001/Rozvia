@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import TalentMatchLogo from './TalentMatchLogo';
 
@@ -7,7 +7,7 @@ export default function Navbar() {
   const dashboardPath =
     role === 'RECRUITER' ? '/recruiter/dashboard'
     : role === 'ADMIN'  ? '/admin/dashboard'
-    : '/client/dashboard';
+    : '/candidate/dashboard';
 
   return (
     <header className="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md" style={{ borderBottom: '1px solid transparent' }}>
@@ -21,10 +21,17 @@ export default function Navbar() {
 
         {/* Nav links — hidden on mobile */}
         <nav className="hidden md:flex items-center gap-7">
-          {['How It Works', 'For Employers', 'For Candidates', 'About Us'].map(label => (
+          {[
+            ['Jobs', '/jobs'],
+            ['Companies', '/companies'],
+            ['Categories', '/categories'],
+            ['Salaries', '/salaries'],
+            ['Pricing', '/pricing'],
+            ['About', '/about'],
+          ].map(([label, to]) => (
             <Link
-              key={label}
-              to="#"
+              key={to}
+              to={to}
               className="text-[13.5px] font-medium text-ink-600 hover:text-ink-900 transition-colors"
             >
               {label}

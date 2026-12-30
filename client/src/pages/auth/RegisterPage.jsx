@@ -39,7 +39,7 @@ export default function RegisterPage() {
     try {
       const user = await registerUser(data);
       toast.success('Account created! Check your email to verify your address.');
-      navigate(user.role === 'RECRUITER' ? '/recruiter/dashboard' : '/client/dashboard', { replace: true });
+      navigate(user.role === 'RECRUITER' ? '/onboarding/recruiter' : '/onboarding/candidate', { replace: true });
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not create your account.'));
     } finally {

@@ -8,7 +8,7 @@ import Button from '../../components/ui/Button';
 
 export default function VerifyEmailPage() {
   const { token } = useParams();
-  const [status, setStatus] = useState('loading'); // loading | success | error
+  const [status, setStatus] = useState(token ? 'loading' : 'info'); // loading | success | error | info
   const [message, setMessage] = useState('');
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export default function VerifyEmailPage() {
         }
       }
     }
-    verify();
+    if (token) verify();
     return () => {
       cancelled = true;
     };
@@ -57,6 +57,19 @@ export default function VerifyEmailPage() {
             <Link to="/login">
               <Button className="mt-6">Continue to log in</Button>
             </Link>
+          </>
+        )}
+        {status === 'info' && (
+          <>
+            <CheckCircle2 className="w-12 h-12 mx-auto text-brand-500" />
+            <h1 className="mt-4 text-xl font-display font-bold text-ink-900">Verify your email</h1>
+            <p className="mt-2 text-sm text-ink-500">Open the verification link we emailed you. If it expired, log in and request a new one below.</p>
+            <Button className="mt-6" onClick={async () => {
+              try { await authService.resendVerification(); setMessage('Verification email sent. Check your inbox.'); }
+              catch (err) { setMessage(getErrorMessage(err, 'Please log in first, then request a new verification email.')); }
+            }}>Resend verification email</Button>
+            {message && <p className="mt-3 text-sm text-ink-500">{message}</p>}
+            <div><Link to="/login"><Button variant="secondary" className="mt-4">Back to log in</Button></Link></div>
           </>
         )}
         {status === 'error' && (

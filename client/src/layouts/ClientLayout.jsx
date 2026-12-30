@@ -2,16 +2,9 @@ import { useState, useRef, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  LayoutDashboard,
-  Sparkles,
-  Menu,
-  X,
-  LogOut,
-  ChevronDown,
-  Settings,
-  Users,
-  Briefcase,
-  Search,
+  LayoutDashboard, Sparkles, Menu, X, LogOut, ChevronDown, Settings,
+  Briefcase, Search, FileText, Bookmark, BellRing, CalendarClock,
+  MessageSquare, Bell, UserRound, Flag,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useAuth } from '../context/AuthContext';
@@ -20,16 +13,24 @@ import Avatar from '../components/ui/Avatar';
 import TalentMatchLogo from '../components/TalentMatchLogo';
 
 const NAV_ITEMS = [
-  { to: '/client/dashboard',       label: 'Dashboard',      icon: LayoutDashboard },
-  { to: '/client/applications',    label: 'Candidates',     icon: Users },
-  { to: '/jobs',                   label: 'Job Openings',   icon: Briefcase },
-  { to: '/client/recommendations', label: 'AI Match Rules', icon: Sparkles },
-  { to: '/client/profile',         label: 'Settings',       icon: Settings },
+  { to: '/candidate/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/jobs', label: 'Find Jobs', icon: Search },
+  { to: '/candidate/recommendations', label: 'AI Matches', icon: Sparkles },
+  { to: '/candidate/applications', label: 'My Applications', icon: Briefcase },
+  { to: '/candidate/saved-jobs', label: 'Saved Jobs', icon: Bookmark },
+  { to: '/candidate/job-alerts', label: 'Job Alerts', icon: BellRing },
+  { to: '/candidate/interviews', label: 'Interviews', icon: CalendarClock },
+  { to: '/candidate/messages', label: 'Messages', icon: MessageSquare },
+  { to: '/candidate/notifications', label: 'Notifications', icon: Bell },
+  { to: '/candidate/profile', label: 'Profile', icon: UserRound },
+  { to: '/candidate/resumes', label: 'Resumes', icon: FileText },
+  { to: '/candidate/settings', label: 'Settings', icon: Settings },
+  { to: '/candidate/report', label: 'Report an Issue', icon: Flag },
 ];
 
 function SidebarContent({ onNavigate }) {
   return (
-    <nav className="flex-1 space-y-1 px-3 py-4">
+    <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
       {NAV_ITEMS.map((item) => (
         <NavLink
           key={item.to}
@@ -89,7 +90,7 @@ export default function ClientLayout() {
           <Avatar src={profile?.avatarUrl} name={profile?.fullName} size="sm" />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-ink-900 truncate">{profile?.fullName || 'User'}</p>
-            <p className="text-xs text-ink-500">Recruiter</p>
+            <p className="text-xs text-ink-500">Job Seeker</p>
           </div>
         </div>
       </aside>
@@ -168,7 +169,7 @@ export default function ClientLayout() {
                       <p className="text-xs text-ink-400 truncate">{user?.email}</p>
                     </div>
                     <NavLink
-                      to="/client/profile"
+                      to="/candidate/profile"
                       onClick={() => setMenuOpen(false)}
                       className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-700 hover:bg-cream-100"
                     >

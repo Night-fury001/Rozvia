@@ -1,5 +1,7 @@
 const express = require('express');
 const recruiterController = require('../controllers/recruiterController');
+const recruiterExtras = require('../controllers/recruiterExtrasController');
+const accountController = require('../controllers/accountController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorize } = require('../middleware/rbacMiddleware');
 const { imageUpload } = require('../middleware/uploadMiddleware');
@@ -25,6 +27,14 @@ const {
   updateInterviewSchema,
   interviewStatusSchema,
 } = require('../validators/application.validators');
+const {
+  candidatesQuerySchema,
+  recruiterOnboardingSchema,
+  createTeamInviteSchema,
+  teamInvitesQuerySchema,
+  updateSettingsSchema,
+  deleteAccountSchema,
+} = require('../validators/platform.validators');
 
 const router = express.Router();
 
@@ -132,5 +142,24 @@ router.post(
   validate(idParamSchema, 'params'),
   recruiterController.refreshApplicationAnalysis
 );
+
+// --- Candidate search (visible profiles only) ---
+router.get('/candidates', validate(candidatesQuerySchema, 'query'), recruiterExtras.listCandidates);
+router.get('/candidates/:id', validate(idParamSchema, 'params'), recruiterExtras.getCandidateById);
+
+// --- Analytics / billing ---
+router.get('/analytics', recruiterExtras.getAnalytics);
+router.get('/billing', recruiterExtras.getBilling);
+
+// --- Settings / account / onboarding ---
+router.get('/settings', accountController.getSettings);
+router.put('/settings', validate(updateSettingsSchema), accountController.updateSettings);
+router.delete('/account', validate(deleteAccountSchema), accountController.deleteAccount);
+router.post('/onboarding', validate(recruiterOnboardingSchema), recruiterExtras.recruiterOnboarding);
+
+// --- Team invites ---
+router.get('/team/invites', validate(teamInvitesQuerySchema, 'query'), recruiterExtras.listTeamInvites);
+router.post('/team/invites', validate(createTeamInviteSchema), recruiterExtras.createTeamInvite);
+router.delete('/team/invites/:id', validate(idParamSchema, 'params'), recruiterExtras.deleteTeamInvite);
 
 module.exports = router;

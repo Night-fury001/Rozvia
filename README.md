@@ -520,6 +520,96 @@ not register the Google routes. To enable it:
    sign-in; an existing email/password account with the same Gmail is linked
    automatically.
 
+## Node-Map Completion API (public pages, alerts, messaging, CMS, settings)
+
+Backend support for the remaining site-map pages. All responses use the standard
+`{ success, statusCode, message, data }` envelope; list endpoints include
+`pagination: { page, limit, total, totalPages }` where paginated.
+
+### New models
+
+`JobAlert`, `Message`, `Report`, `ContactMessage`, `SiteContent` (CMS pages by
+unique `key`, e.g. `faq`), `TeamInvite`, `Resume` (multi-resume; the default row
+is mirrored onto `JobSeekerProfile.resumeUrl`/`resumeText` so apply + AI matching
+keep working), and `UserSettings` (email/job-alert toggles, `profileVisible`,
+`hideFromCurrentEmployer`). Added fields: `JobSeekerProfile.preferredRoles`,
+`noticePeriodDays`, `onboardingCompleted`; `RecruiterProfile.onboardingCompleted`,
+`teamSize`; `Company.culture`, `techStack`, `perks`, `socialLinks` (JSON string;
+create/update company accept arrays/objects and normalize them).
+
+**Apply the schema change** (dev SQLite):
+
+```bash
+cd server
+npx prisma generate --schema=../prisma/schema.prisma
+npx prisma db push --schema=../prisma/schema.prisma   # or prisma:migrate for a named migration
+npm run prisma:seed   # also seeds the starter FAQ SiteContent (key: faq)
+```
+
+> Note: `prisma generate` writes the client next to the schema's nearest
+> `node_modules` (repo root). If the server still reports missing models after
+> generating, copy `node_modules/.prisma/client/` into
+> `server/node_modules/.prisma/client/` (or reinstall in `server/`) and restart.
+
+### Endpoints
+
+**Public** (`/api/public`, no auth; verified companies / OPEN jobs only):
+
+| Method | Path | Notes |
+|--------|------|-------|
+| GET | `/companies?search&page&limit` | `{ companies: [{ id, name, slug, logo, industry, size, description, headquarters, openJobs }], pagination }` |
+| GET | `/companies/:slug` | `{ company: { ..., openJobs, openJobsList } }`; 404 if unverified/unknown |
+| GET | `/categories` | `{ categories: [{ id, name, slug, description, icon, openJobs }] }` |
+| GET | `/salaries` | `{ salaries, byCategory, byLocation }` computed live from OPEN verified jobs with salary (`jobCount, avgMin, avgMax, min, max`); honest empty arrays when none |
+| POST | `/contact` | `{ name, email, subject, message }` → 201 `{ contact }`; stored always, emailed best-effort only if SMTP + `CONTACT_INBOX_EMAIL` are configured |
+| GET | `/content/:key` | `{ content: { key, title, body } \| null }` — null (not 404) so the frontend can fall back to bundled copy |
+
+**Candidate** (`/api/client`, CLIENT only): `GET/POST /job-alerts`,
+`PATCH/DELETE /job-alerts/:id`; `GET /interviews` (own, with `job` + `company`);
+`GET/POST /resumes` (multipart field `resume`, optional `isDefault`; first upload
+becomes default), `PATCH /resumes/:id/default`, `DELETE /resumes/:id` (deleting
+the default promotes the most recent remaining); `GET/PUT /settings`;
+`DELETE /account` (`{ password }` required if the account has one, Google-only
+accounts delete directly; cascades); `POST /onboarding`
+(`{ headline, skills: [names], preferredRoles, expectedSalaryMin/Max,
+noticePeriodDays, locationId?, openToRemote }` — skills are find-or-created).
+
+**Recruiter** (`/api/recruiter`, RECRUITER only): `GET /candidates?search&skill&locationId&minExperience&page&limit`
+(only `profileVisible` candidates; no settings row = visible),
+`GET /candidates/:id`; `GET /analytics` (`{ totals, funnel, jobs: [{ id, title,
+views, applications, conversion }], timeToHireDays }` — `timeToHireDays` is the
+average application→ACCEPTED span, `null` until someone is hired);
+`GET /billing` → `{ plan: 'Free', status: 'ACTIVE', invoices: [] }` (no payment
+provider integrated yet — honest empty, not fabricated);
+`GET/PUT /settings`; `DELETE /account`; `POST /onboarding`
+(`{ fullName, jobTitle, teamSize, company: { name, industry, size, website,
+description } }` — creates/updates the company, new companies stay pending admin
+verification); `GET/POST /team/invites`, `DELETE /team/invites/:id` (duplicate
+email per company → 409). Company create/update (`POST/PUT /companies[/:id]`) now
+also accept `culture`, `techStack`, `perks`, `socialLinks`.
+
+**Messages** (`/api/messages`, any authenticated role): `GET /threads`
+(`{ threads: [{ user: { id, email, role, name }, lastMessage, unreadCount }] }`),
+`GET /with/:userId` (`{ messages, otherUser }`; opening marks incoming read),
+`POST /with/:userId` `{ body }` → 201 `{ message }` + a `MESSAGE` notification
+for the recipient. Self-messaging is rejected (400).
+
+**Reports & admin**: `POST /api/reports` (any authenticated role)
+`{ type, title, description, entityType?, entityId? }` → 201, status `OPEN`.
+Admin (ADMIN only): `GET /api/admin/reports?status`, `PATCH /api/admin/reports/:id`
+`{ status }`; `GET /api/admin/cms`, `GET/PUT /api/admin/cms/:key` `{ title, body }`
+(upsert, served publicly via `/api/public/content/:key`);
+`GET /api/admin/payments` → `{ transactions: [], totalRevenue: 0, currency: 'USD' }`
+(honest empty until a provider exists); `GET /api/admin/contact-messages?status`,
+`PATCH /api/admin/contact-messages/:id` `{ status }`.
+
+**Auth**: `POST /api/auth/change-password` already existed (current + new
+password; Google-only accounts get a clear 400 directing them to password reset)
+and is covered by the same envelope/validation as the endpoints above.
+
+**Maintenance flag**: there is no backend maintenance-mode flag — if the
+frontend adds one, it is a client-side toggle only and does not gate API access.
+
 ## Roadmap
 
 | Phase | Scope |

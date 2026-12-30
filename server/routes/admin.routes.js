@@ -1,5 +1,6 @@
 const express = require('express');
 const adminController = require('../controllers/adminController');
+const platformAdmin = require('../controllers/platformAdminController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorize } = require('../middleware/rbacMiddleware');
 const validate = require('../middleware/validateMiddleware');
@@ -20,6 +21,14 @@ const {
   listJobsQuerySchema,
   listActivityLogsQuerySchema,
 } = require('../validators/admin.validators');
+const {
+  adminReportsQuerySchema,
+  updateReportStatusSchema,
+  contentKeyParamSchema,
+  cmsUpsertSchema,
+  adminContactMessagesQuerySchema,
+  updateContactMessageStatusSchema,
+} = require('../validators/platform.validators');
 
 const router = express.Router();
 
@@ -115,5 +124,40 @@ router.get(
 
 // --- Dashboard ---
 router.get('/dashboard', adminController.getAdminDashboard);
+
+// --- Reports queue ---
+router.get('/reports', validate(adminReportsQuerySchema, 'query'), platformAdmin.listReports);
+router.patch(
+  '/reports/:id',
+  validate(idParamSchema, 'params'),
+  validate(updateReportStatusSchema),
+  platformAdmin.updateReportStatus
+);
+
+// --- CMS (SiteContent) ---
+router.get('/cms', platformAdmin.listCmsContent);
+router.get('/cms/:key', validate(contentKeyParamSchema, 'params'), platformAdmin.getCmsContent);
+router.put(
+  '/cms/:key',
+  validate(contentKeyParamSchema, 'params'),
+  validate(cmsUpsertSchema),
+  platformAdmin.upsertCmsContent
+);
+
+// --- Payments (honest empty until a provider is integrated) ---
+router.get('/payments', platformAdmin.getPayments);
+
+// --- Contact messages ---
+router.get(
+  '/contact-messages',
+  validate(adminContactMessagesQuerySchema, 'query'),
+  platformAdmin.listContactMessages
+);
+router.patch(
+  '/contact-messages/:id',
+  validate(idParamSchema, 'params'),
+  validate(updateContactMessageStatusSchema),
+  platformAdmin.updateContactMessageStatus
+);
 
 module.exports = router;

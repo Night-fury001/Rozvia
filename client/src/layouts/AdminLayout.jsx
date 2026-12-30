@@ -2,16 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  LayoutDashboard,
-  Users,
-  Building2,
-  ShieldAlert,
-  Tags,
-  ScrollText,
-  Menu,
-  X,
-  LogOut,
-  ChevronDown,
+  LayoutDashboard, Users, Building2, ShieldAlert, Tags, ScrollText,
+  Menu, X, LogOut, ChevronDown, Flag, FileText, CreditCard, Mail,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useAuth } from '../context/AuthContext';
@@ -24,13 +16,17 @@ const NAV_ITEMS = [
   { to: '/admin/users', label: 'Users', icon: Users },
   { to: '/admin/companies', label: 'Companies', icon: Building2 },
   { to: '/admin/jobs', label: 'Job moderation', icon: ShieldAlert },
+  { to: '/admin/reports', label: 'Reports & Tickets', icon: Flag },
+  { to: '/admin/contact-messages', label: 'Contact Messages', icon: Mail },
   { to: '/admin/taxonomy', label: 'Taxonomy', icon: Tags },
-  { to: '/admin/activity-log', label: 'Activity log', icon: ScrollText },
+  { to: '/admin/cms', label: 'CMS Content', icon: FileText },
+  { to: '/admin/payments', label: 'Payments', icon: CreditCard },
+  { to: '/admin/audit-logs', label: 'Audit logs', icon: ScrollText },
 ];
 
 function SidebarContent({ onNavigate }) {
   return (
-    <nav className="flex-1 space-y-1 px-3 py-4">
+    <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
       {NAV_ITEMS.map((item) => (
         <NavLink
           key={item.to}

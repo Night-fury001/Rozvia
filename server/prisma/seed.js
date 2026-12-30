@@ -218,6 +218,30 @@ async function main() {
     console.log('  Demo recruiter already exists, skipping demo company/job seed.');
   }
 
+  // --- Site content (CMS) — FAQ starter; admins edit via PUT /api/admin/cms/:key ---
+  await prisma.siteContent.upsert({
+    where: { key: 'faq' },
+    update: {},
+    create: {
+      key: 'faq',
+      title: 'Frequently Asked Questions',
+      body: [
+        '## How does TalentMatch AI work?',
+        'Create a free account as a job seeker or recruiter. Job seekers complete a profile and resume so our AI matching can score how well each open role fits their skills; recruiters post jobs and review ranked applications.',
+        '',
+        '## Is TalentMatch AI free to use?',
+        'Yes. Job seekers can browse, save, and apply to jobs for free, and recruiters start on the free plan.',
+        '',
+        '## How are companies verified?',
+        'Every company is reviewed by our team before its jobs appear publicly. Only verified companies are listed in the public company directory.',
+        '',
+        '## How do I contact support?',
+        'Use the contact page and we will reply to the email address you provide.',
+      ].join('\n'),
+    },
+  });
+  console.log('  Upserted FAQ site content (key: faq).');
+
   console.log('Seed complete.');
 }
 

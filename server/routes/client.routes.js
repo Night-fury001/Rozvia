@@ -1,5 +1,7 @@
 const express = require('express');
 const clientController = require('../controllers/clientController');
+const candidateExtras = require('../controllers/candidateExtrasController');
+const accountController = require('../controllers/accountController');
 const jobController = require('../controllers/jobController');
 const { protect, optionalAuth } = require('../middleware/authMiddleware');
 const { authorize } = require('../middleware/rbacMiddleware');
@@ -22,6 +24,13 @@ const {
 } = require('../validators/client.validators');
 const { applySchema, myApplicationsQuerySchema } = require('../validators/application.validators');
 const { recommendationsQuerySchema } = require('../validators/ai.validators');
+const {
+  createJobAlertSchema,
+  updateJobAlertSchema,
+  candidateOnboardingSchema,
+  updateSettingsSchema,
+  deleteAccountSchema,
+} = require('../validators/platform.validators');
 
 const router = express.Router();
 
@@ -137,5 +146,31 @@ router.get('/saved-jobs', validate(paginationQuerySchema, 'query'), clientContro
 
 // --- Dashboard ---
 router.get('/dashboard', clientController.getDashboard);
+
+// --- Job alerts ---
+router.get('/job-alerts', candidateExtras.listJobAlerts);
+router.post('/job-alerts', validate(createJobAlertSchema), candidateExtras.createJobAlert);
+router.patch(
+  '/job-alerts/:id',
+  validate(idParamSchema, 'params'),
+  validate(updateJobAlertSchema),
+  candidateExtras.updateJobAlert
+);
+router.delete('/job-alerts/:id', validate(idParamSchema, 'params'), candidateExtras.deleteJobAlert);
+
+// --- Interviews (own) ---
+router.get('/interviews', candidateExtras.listMyInterviews);
+
+// --- Multi-resume (default mirrors onto profile resumeUrl/resumeText) ---
+router.get('/resumes', candidateExtras.listResumes);
+router.post('/resumes', resumeUpload.single('resume'), candidateExtras.createResume);
+router.patch('/resumes/:id/default', validate(idParamSchema, 'params'), candidateExtras.setDefaultResume);
+router.delete('/resumes/:id', validate(idParamSchema, 'params'), candidateExtras.deleteResumeById);
+
+// --- Settings / account / onboarding ---
+router.get('/settings', accountController.getSettings);
+router.put('/settings', validate(updateSettingsSchema), accountController.updateSettings);
+router.delete('/account', validate(deleteAccountSchema), accountController.deleteAccount);
+router.post('/onboarding', validate(candidateOnboardingSchema), candidateExtras.candidateOnboarding);
 
 module.exports = router;

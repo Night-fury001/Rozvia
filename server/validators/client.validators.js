@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { stringList } = require('./platform.validators');
 
 const optionalUrl = z
   .string()
@@ -26,6 +27,8 @@ const updateProfileSchema = z.object({
   expectedSalaryMin: z.coerce.number().int().min(0).max(10000000).optional().nullable(),
   expectedSalaryMax: z.coerce.number().int().min(0).max(10000000).optional().nullable(),
   yearsExperience: z.coerce.number().int().min(0).max(60).optional(),
+  preferredRoles: stringList(500),
+  noticePeriodDays: z.coerce.number().int().min(0).max(365).optional().nullable(),
 });
 
 // ============================================================================

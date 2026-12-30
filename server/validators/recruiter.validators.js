@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { stringList, jsonString } = require('./platform.validators');
 
 const optionalUrl = z
   .string()
@@ -21,6 +22,10 @@ const companySchema = z.object({
   size: optionalText(20),
   foundedYear: z.coerce.number().int().min(1800).max(new Date().getFullYear()).optional().nullable(),
   headquartersId: z.string().uuid().optional().nullable(),
+  culture: optionalText(3000),
+  techStack: stringList(1000),
+  perks: stringList(3000),
+  socialLinks: jsonString,
 });
 
 const updateCompanySchema = companySchema

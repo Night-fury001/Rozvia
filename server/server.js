@@ -20,6 +20,9 @@ const recruiterRoutes = require('./routes/recruiter.routes');
 const adminRoutes = require('./routes/admin.routes');
 const taxonomyRoutes = require('./routes/taxonomy.routes');
 const notificationRoutes = require('./routes/notification.routes');
+const publicRoutes = require('./routes/public.routes');
+const messageRoutes = require('./routes/message.routes');
+const reportRoutes = require('./routes/report.routes');
 
 const REQUIRED_ENV_VARS = [
   'DATABASE_URL',
@@ -98,6 +101,9 @@ app.use('/api/recruiter', recruiterRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/taxonomy', taxonomyRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/public', publicRoutes);
+app.use('/api/messages', messageRoutes);
+app.use('/api/reports', reportRoutes);
 
 // ----------------------------------------------------------------------------
 // Production static hosting (single-service deployment)

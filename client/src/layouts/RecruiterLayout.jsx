@@ -2,16 +2,9 @@ import { useState, useRef, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  LayoutDashboard,
-  Briefcase,
-  Users,
-  Menu,
-  X,
-  LogOut,
-  ChevronDown,
-  CalendarClock,
-  Search,
-  Building2,
+  LayoutDashboard, Briefcase, Users, Menu, X, LogOut, ChevronDown,
+  CalendarClock, Search, Building2, MessageSquare, UserSearch,
+  BarChart3, CreditCard, Settings, Flag,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useAuth } from '../context/AuthContext';
@@ -23,16 +16,25 @@ import TalentMatchLogo from '../components/TalentMatchLogo';
 
 // Nav items — badges are now driven by real data passed as props
 const NAV_ITEM_DEFS = [
-  { to: '/recruiter/dashboard',    label: 'Dashboard',           icon: LayoutDashboard },
-  { to: '/recruiter/jobs',         label: 'Job Postings',        icon: Briefcase,      badgeKey: 'openJobs' },
-  { to: '/recruiter/applications', label: 'Applications',        icon: Users,          badgeKey: 'pendingApps' },
-  { to: '/recruiter/companies',    label: 'Companies',           icon: Building2 },
-  { to: '/recruiter/interviews',   label: 'Interviews & Events', icon: CalendarClock,  badgeKey: 'upcomingInterviews' },
+  { to: '/recruiter/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/recruiter/jobs', label: 'Job Postings', icon: Briefcase, badgeKey: 'openJobs' },
+  { to: '/recruiter/jobs/new', label: 'Post a Job', icon: Search },
+  { to: '/recruiter/applications', label: 'Applications', icon: Users, badgeKey: 'pendingApps' },
+  { to: '/recruiter/candidates', label: 'Talent Pool', icon: UserSearch },
+  { to: '/recruiter/interviews', label: 'Interviews & Events', icon: CalendarClock, badgeKey: 'upcomingInterviews' },
+  { to: '/recruiter/messages', label: 'Messages', icon: MessageSquare },
+  { to: '/recruiter/company-profile', label: 'Company Profile', icon: Building2 },
+  { to: '/recruiter/companies', label: 'Companies', icon: Building2 },
+  { to: '/recruiter/team', label: 'Team & Roles', icon: Users },
+  { to: '/recruiter/analytics', label: 'Analytics', icon: BarChart3 },
+  { to: '/recruiter/billing', label: 'Billing', icon: CreditCard },
+  { to: '/recruiter/settings', label: 'Settings', icon: Settings },
+  { to: '/recruiter/report', label: 'Report an Issue', icon: Flag },
 ];
 
 function SidebarContent({ onNavigate, badges = {} }) {
   return (
-    <nav className="flex-1 space-y-1 px-3 py-4">
+    <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
       {NAV_ITEM_DEFS.map((item, idx) => {
         const badgeValue = item.badgeKey ? badges[item.badgeKey] : null;
         const showBadge = badgeValue && badgeValue > 0;
