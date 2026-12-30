@@ -167,8 +167,8 @@ async function main() {
     const company = await prisma.company.create({
       data: {
         recruiterId: recruiterUser.recruiterProfile.id,
-        name: 'TalentMatch Technologies',
-        slug: slugify('TalentMatch Technologies'),
+        name: 'Rozvia Technologies',
+        slug: slugify('Rozvia Technologies'),
         website: 'https://northa.example.com',
         description: 'We build tools that help teams hire the right people, faster.',
         industry: 'Software',
@@ -186,7 +186,7 @@ async function main() {
       data: {
         companyId: company.id,
         title: 'Senior Full-Stack Engineer',
-        slug: slugify('Senior Full-Stack Engineer TalentMatch'),
+        slug: slugify('Senior Full-Stack Engineer Rozvia'),
         description:
           'We are looking for a Senior Full-Stack Engineer to help build the next generation of our AI-powered hiring platform. You will work across the stack, from React interfaces to Node.js services.',
         requirements:
@@ -213,7 +213,7 @@ async function main() {
         data: { jobId: job.id, skillId: skill.id, isRequired: true, weight: 1.0 },
       });
     }
-    console.log('  Created demo company "TalentMatch Technologies" with 1 open job.');
+    console.log('  Created demo company "Rozvia Technologies" with 1 open job.');
   } else {
     console.log('  Demo recruiter already exists, skipping demo company/job seed.');
   }
@@ -226,10 +226,10 @@ async function main() {
       key: 'faq',
       title: 'Frequently Asked Questions',
       body: [
-        '## How does TalentMatch AI work?',
+        '## How does Rozvia work?',
         'Create a free account as a job seeker or recruiter. Job seekers complete a profile and resume so our AI matching can score how well each open role fits their skills; recruiters post jobs and review ranked applications.',
         '',
-        '## Is TalentMatch AI free to use?',
+        '## Is Rozvia free to use?',
         'Yes. Job seekers can browse, save, and apply to jobs for free, and recruiters start on the free plan.',
         '',
         '## How are companies verified?',

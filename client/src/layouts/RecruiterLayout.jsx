@@ -12,7 +12,7 @@ import { recruiterDashboardService } from '../services/recruiterDashboardService
 import { notificationService } from '../services/notificationService';
 import NotificationBell from '../components/NotificationBell';
 import Avatar from '../components/ui/Avatar';
-import TalentMatchLogo from '../components/TalentMatchLogo';
+import RozviaLogo from '../components/TalentMatchLogo';
 
 // Nav items — badges are now driven by real data passed as props
 const NAV_ITEM_DEFS = [
@@ -47,7 +47,7 @@ function SidebarContent({ onNavigate, badges = {} }) {
               clsx(
                 'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
                 isActive
-                  ? 'bg-brand-50 text-brand-700 shadow-[inset_3px_0_0_#0b5cad]'
+                  ? 'bg-brand-50 text-brand-700 shadow-[inset_3px_0_0_#0b7268]'
                   : 'text-ink-600 hover:bg-ink-100 hover:text-ink-900'
               )
             }
@@ -125,8 +125,8 @@ export default function RecruiterLayout() {
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 flex-col border-r border-ink-200 bg-white">
         <div className="flex items-center gap-2 px-5 py-5 text-lg font-bold tracking-tight text-ink-900">
-          <TalentMatchLogo className="h-8 w-8" />
-          TalentMatch AI
+          <RozviaLogo className="h-8 w-8" />
+          Rozvia
           <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">
             Recruiter
           </span>
@@ -149,7 +149,7 @@ export default function RecruiterLayout() {
               className="relative flex h-full w-64 flex-col bg-white"
             >
               <div className="flex items-center justify-between px-5 py-5">
-                <span className="text-lg font-bold tracking-tight text-ink-900">TalentMatch AI</span>
+                <span className="text-lg font-bold tracking-tight text-ink-900">Rozvia</span>
                 <button onClick={() => setMobileOpen(false)} className="p-1.5 text-ink-500">
                   <X className="w-5 h-5" />
                 </button>

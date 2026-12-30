@@ -2,7 +2,7 @@
   "name": "talentmatch-ai",
   "version": "1.0.0",
   "private": true,
-  "description": "TalentMatch AI - AI-powered job portal (client + server; root deps mirror server/ for Vercel serverless bundling)",
+  "description": "Rozvia - AI-powered job portal (client + server; root deps mirror server/ for Vercel serverless bundling)",
   "engines": {
     "node": ">=18.0.0"
   },

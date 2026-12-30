@@ -9,6 +9,7 @@ const jobSearchQuerySchema = z.object({
   keyword: z.string().trim().max(200).optional(),
   categoryId: z.string().uuid().optional(),
   locationId: z.string().uuid().optional(),
+  location: z.string().trim().max(100).optional(),
   jobType: z.enum(['FULL_TIME', 'PART_TIME', 'CONTRACT', 'INTERNSHIP', 'FREELANCE']).optional(),
   workMode: z.enum(['ONSITE', 'REMOTE', 'HYBRID']).optional(),
   experienceLevel: z.enum(['ENTRY', 'MID', 'SENIOR', 'LEAD', 'EXECUTIVE']).optional(),

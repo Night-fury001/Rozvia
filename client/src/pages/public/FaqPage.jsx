@@ -9,7 +9,7 @@ import { PageHero, PageBody, toParagraphs } from './_shared';
 
 const FALLBACK_FAQS = [
   {
-    question: 'Is TalentMatch AI free for job seekers?',
+    question: 'Is Rozvia free for job seekers?',
     answer:
       'Yes. Creating a profile, uploading your resume, seeing match scores, applying to jobs, and tracking applications are all free. We never ask job seekers for payment or card details.',
   },

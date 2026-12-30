@@ -252,7 +252,7 @@ const googleCompleteProfile = asyncHandler(async (req, res) => {
   return new ApiResponse(
     200,
     { user: sanitizeUser(user), accessToken },
-    'Profile completed. Welcome to TalentMatch AI!'
+    'Profile completed. Welcome to Rozvia!'
   ).send(res);
 });
 

@@ -57,7 +57,7 @@ export default function JobCard({ job, index = 0, isSaved, onToggleSave, matchSc
         <button
           onClick={() => onToggleSave(job.id, isSaved)}
           disabled={saving}
-          className="absolute right-3 top-3 shrink-0 rounded-full p-2 text-ink-400 hover:bg-ink-100 hover:text-brand-600 focus-ring disabled:opacity-50"
+          className="absolute right-2 top-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full p-2 text-ink-400 hover:bg-ink-100 hover:text-brand-600 focus-ring disabled:opacity-50"
           aria-label={isSaved ? 'Unsave job' : 'Save job'}
         >
           {isSaved ? <BookmarkCheck className="w-5 h-5 text-brand-600" /> : <Bookmark className="w-5 h-5" />}
@@ -137,7 +137,7 @@ export default function JobCard({ job, index = 0, isSaved, onToggleSave, matchSc
             </span>
 
             {/* Match score badge */}
-            {profileSkills.length > 0 && displayScore !== null ? (
+            {displayScore !== null && (profileSkills.length > 0 || typeof matchScore === 'number') ? (
               <div className="flex items-center gap-2.5">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">
                   <Sparkles className="h-3.5 w-3.5" />
@@ -166,6 +166,27 @@ export default function JobCard({ job, index = 0, isSaved, onToggleSave, matchSc
               {' '}to improve this score.
             </p>
           )}
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link
+              to={`/jobs/${job.slug}`}
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring sm:flex-none"
+            >
+              Apply now
+            </Link>
+            {onToggleSave && (
+              <button
+                type="button"
+                onClick={() => onToggleSave(job.id, isSaved)}
+                disabled={saving}
+                aria-pressed={Boolean(isSaved)}
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-brand-600 px-5 py-2.5 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 focus-ring disabled:opacity-50"
+              >
+                {isSaved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+                {isSaved ? 'Saved' : 'Save'}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </motion.article>

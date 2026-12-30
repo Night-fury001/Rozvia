@@ -100,7 +100,7 @@ const register = asyncHandler(async (req, res) => {
     data: {
       userId: user.id,
       type: 'SYSTEM_ALERT',
-      title: 'Welcome to TalentMatch AI!',
+      title: 'Welcome to Rozvia!',
       message:
         role === 'RECRUITER'
           ? 'Your recruiter account is ready. Set up your company profile to start posting jobs.'

@@ -18,7 +18,7 @@ export default function MaintenancePage() {
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rust-500">Scheduled maintenance</p>
         <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">We&apos;ll be right back</h1>
         <p className="mt-2 text-sm leading-relaxed text-ink-500">
-          TalentMatch AI is briefly offline while we make improvements. Your account, profile, and
+          Rozvia is briefly offline while we make improvements. Your account, profile, and
           applications are safe. Please check back shortly — no action is needed from you.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">

@@ -7,9 +7,9 @@ import { SkeletonCard } from '../../components/ui/Skeleton';
 import { PageHero, PageBody, toParagraphs } from './_shared';
 
 const FALLBACK_PARAGRAPHS = [
-  'TalentMatch AI is a job portal built around one idea: a job search should show its working. Instead of sending applications into a black box, job seekers see an honest match score on every open role, based on the skills on their profile and the skills the role actually asks for.',
+  'Rozvia — from rozgaar (employment) and via (path) — is a job portal built around one idea: a job search should show its working. Instead of sending applications into a black box, job seekers see an honest match score on every open role, based on the skills on their profile and the skills the role actually asks for.',
   'Employers get the other half of the same picture — verified company profiles, a clear applicant pipeline from first application to offer, and interview scheduling in one place. Every company is checked by our admin team before its roles go public, so candidates can trust that the employers they apply to are real.',
-  'Whether you are hiring your first teammate or looking for your next step, TalentMatch AI keeps the process transparent: real salary ranges where employers disclose them, clear application statuses, and no fees for job seekers, ever.',
+  'Whether you are hiring your first teammate or looking for your next step, Rozvia keeps the process transparent: real salary ranges where employers disclose them, clear application statuses, and no fees for job seekers, ever.',
 ];
 
 const VALUES = [
@@ -63,7 +63,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About us"
         title={title || 'Hiring, with the working shown'}
-        subtitle="TalentMatch AI connects job seekers and verified employers with skill-based matching you can actually inspect."
+        subtitle="Rozvia connects job seekers and verified employers with skill-based matching you can actually inspect."
       />
 
       <PageBody>

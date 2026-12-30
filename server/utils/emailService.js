@@ -49,9 +49,9 @@ async function sendVerificationEmail(to, rawToken) {
   const verifyUrl = `${process.env.CLIENT_URL}/verify-email/${rawToken}`;
   return sendEmail({
     to,
-    subject: 'Verify your TalentMatch AI account',
-    text: `Welcome to TalentMatch AI! Verify your email by visiting: ${verifyUrl} (this link expires in 24 hours).`,
-    html: `<p>Welcome to TalentMatch AI!</p><p>Please verify your email by clicking the link below (expires in 24 hours):</p><p><a href="${verifyUrl}">${verifyUrl}</a></p>`,
+    subject: 'Verify your Rozvia account',
+    text: `Welcome to Rozvia! Verify your email by visiting: ${verifyUrl} (this link expires in 24 hours).`,
+    html: `<p>Welcome to Rozvia!</p><p>Please verify your email by clicking the link below (expires in 24 hours):</p><p><a href="${verifyUrl}">${verifyUrl}</a></p>`,
   });
 }
 
@@ -59,7 +59,7 @@ async function sendPasswordResetEmail(to, rawToken) {
   const resetUrl = `${process.env.CLIENT_URL}/reset-password/${rawToken}`;
   return sendEmail({
     to,
-    subject: 'Reset your TalentMatch AI password',
+    subject: 'Reset your Rozvia password',
     text: `We received a request to reset your password. Visit: ${resetUrl} (this link expires in 1 hour). If you didn't request this, you can safely ignore this email.`,
     html: `<p>We received a request to reset your password.</p><p><a href="${resetUrl}">${resetUrl}</a></p><p>This link expires in 1 hour. If you didn't request this, you can safely ignore this email.</p>`,
   });

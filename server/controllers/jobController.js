@@ -75,6 +75,7 @@ const searchJobs = asyncHandler(async (req, res) => {
     keyword,
     categoryId,
     locationId,
+    location,
     jobType,
     workMode,
     experienceLevel,
@@ -99,6 +100,15 @@ const searchJobs = asyncHandler(async (req, res) => {
   }
   if (categoryId) where.categoryId = categoryId;
   if (locationId) where.locationId = locationId;
+  if (location) {
+    where.location = {
+      OR: [
+        { city: { contains: location } },
+        { state: { contains: location } },
+        { country: { contains: location } },
+      ],
+    };
+  }
   if (jobType) where.jobType = jobType;
   if (workMode) where.workMode = workMode;
   if (experienceLevel) where.experienceLevel = experienceLevel;

@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Search, LayoutDashboard, UserRound, Bookmark, Briefcase, Building2,
-  Shapes, Wallet, ChevronRight, Sparkles, CalendarClock, Info,
+  Shapes, Wallet, ChevronRight, Sparkles, CalendarClock, Info, MapPin, UserSearch, Building,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { jobService } from '../services/jobService';
 import { publicService } from '../services/publicService';
 import JobCard from '../components/JobCard';
 import Avatar from '../components/ui/Avatar';
-import TalentMatchLogo from '../components/TalentMatchLogo';
+import RozviaLogo from '../components/TalentMatchLogo';
 import { formatSalaryRange, getInitials } from '../utils/formatters';
 import { categoryOpenJobs, companyLogo, companyLocation, companyOpenJobs } from './public/_shared';
 
@@ -56,7 +56,7 @@ function IdentityCard() {
       ];
 
   return (
-    <section className="surface overflow-hidden rounded-lg" aria-label={isAuthenticated ? 'Your profile' : 'Join TalentMatch AI'}>
+    <section className="surface overflow-hidden rounded-lg" aria-label={isAuthenticated ? 'Your profile' : 'Join Rozvia'}>
       {/* Cover strip with overlapping avatar */}
       <div className="h-14 bg-gradient-to-r from-brand-800 via-brand-600 to-brand-500" aria-hidden="true" />
       <div className="px-4 pb-4">
@@ -65,7 +65,7 @@ function IdentityCard() {
             <Avatar src={profile?.avatarUrl} name={name} size="lg" className="ring-4 ring-white" />
           ) : (
             <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white ring-4 ring-white">
-              <TalentMatchLogo className="h-10 w-10" />
+              <RozviaLogo className="h-10 w-10" />
             </span>
           )}
         </div>
@@ -77,7 +77,8 @@ function IdentityCard() {
           </div>
         ) : (
           <div className="text-center">
-            <h2 className="text-base font-bold text-ink-900">Welcome to TalentMatch AI</h2>
+            <h2 className="text-base font-bold text-ink-900">Welcome to Rozvia</h2>
+            <p className="mt-0.5 text-xs font-semibold text-brand-700">Find work that fits you.</p>
             <p className="mt-1 text-xs leading-relaxed text-ink-500">
               Build a profile once and see how well every open role matches your skills.
             </p>
@@ -121,24 +122,33 @@ function IdentityCard() {
 
 function SearchHeroCard({ categories }) {
   const navigate = useNavigate();
+  const { isAuthenticated, role } = useAuth();
   const [keyword, setKeyword] = useState('');
+  const [location, setLocation] = useState('');
   const [categoryId, setCategoryId] = useState('');
 
   const onSubmit = (e) => {
     e.preventDefault();
     const params = new URLSearchParams();
     if (keyword.trim()) params.set('keyword', keyword.trim());
+    if (location.trim()) params.set('location', location.trim());
     if (categoryId) params.set('categoryId', categoryId);
     navigate(`/jobs${params.toString() ? `?${params.toString()}` : ''}`);
   };
 
+  const hiringTo = !isAuthenticated
+    ? '/register?role=RECRUITER'
+    : role === 'RECRUITER'
+      ? '/recruiter/jobs/new'
+      : '/register?role=RECRUITER';
+
   return (
     <section className="surface rounded-lg p-5 sm:p-6" aria-label="Search jobs">
-      <h1 className="text-xl font-bold leading-snug text-ink-900 sm:text-2xl">
-        Find a role that fits your skills
+      <h1 className="text-2xl font-bold leading-snug text-ink-900 sm:text-3xl">
+        Find work that fits you.
       </h1>
-      <p className="mt-1.5 text-sm leading-relaxed text-ink-500">
-        Search open roles, compare companies, and see an AI match score for every job against your profile.
+      <p className="mt-1.5 text-sm leading-relaxed text-ink-500 sm:text-base">
+        Search by role and city, compare verified companies, and see an honest match score for every job against your profile.
       </p>
       <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-2.5 sm:flex-row">
         <div className="relative min-w-0 flex-1">
@@ -148,7 +158,17 @@ function SearchHeroCard({ categories }) {
             onChange={(e) => setKeyword(e.target.value)}
             placeholder="Job title, company, or keyword"
             aria-label="Search by job title, company, or keyword"
-            className="w-full rounded-full border border-ink-200 bg-white py-2.5 pl-10 pr-4 text-sm text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus-ring"
+            className="min-h-[48px] w-full rounded-full border border-ink-200 bg-white py-3 pl-10 pr-4 text-base text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus-ring sm:text-sm"
+          />
+        </div>
+        <div className="relative min-w-0 flex-1 sm:max-w-[190px]">
+          <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+          <input
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            placeholder="City or location"
+            aria-label="Search by city or location"
+            className="min-h-[48px] w-full rounded-full border border-ink-200 bg-white py-3 pl-10 pr-4 text-base text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus-ring sm:text-sm"
           />
         </div>
         {categories.length > 0 && (
@@ -156,7 +176,7 @@ function SearchHeroCard({ categories }) {
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
             aria-label="Job category"
-            className="w-full rounded-full border border-ink-200 bg-white px-4 py-2.5 text-sm text-ink-700 hover:border-ink-300 focus-ring sm:w-44"
+            className="min-h-[48px] w-full rounded-full border border-ink-200 bg-white px-4 py-3 text-sm text-ink-700 hover:border-ink-300 focus-ring sm:w-44"
           >
             <option value="">All categories</option>
             {categories.map((c) => (
@@ -166,11 +186,39 @@ function SearchHeroCard({ categories }) {
         )}
         <button
           type="submit"
-          className="shrink-0 rounded-full bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring"
+          className="min-h-[48px] shrink-0 rounded-full bg-brand-600 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring"
         >
-          Search
+          Search jobs
         </button>
       </form>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <Link
+          to="/jobs"
+          className="group flex min-h-[64px] items-center gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-left transition-colors hover:border-brand-300 hover:bg-brand-100 focus-ring"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white">
+            <UserSearch className="h-5 w-5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-bold text-ink-900">I&apos;m looking for a job</span>
+            <span className="block text-xs text-ink-500">Browse open roles and see your match</span>
+          </span>
+          <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-brand-600" />
+        </Link>
+        <Link
+          to={hiringTo}
+          className="group flex min-h-[64px] items-center gap-3 rounded-lg border border-rust-200 bg-rust-50 px-4 py-3 text-left transition-colors hover:border-rust-300 hover:bg-rust-100 focus-ring"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rust-500 text-white">
+            <Building className="h-5 w-5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-bold text-ink-900">I&apos;m hiring</span>
+            <span className="block text-xs text-ink-500">Post a role and review matched candidates</span>
+          </span>
+          <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-rust-500" />
+        </Link>
+      </div>
     </section>
   );
 }
@@ -204,7 +252,7 @@ function FeaturedJobs({ jobs, isLoading, error }) {
         <div className="surface rounded-lg p-5 text-sm text-ink-500">
           No open roles are listed yet. Check back soon, or{' '}
           <Link to="/companies" className="font-semibold text-brand-600 hover:underline">explore companies</Link>{' '}
-          hiring on TalentMatch AI.
+          hiring on Rozvia.
         </div>
       ) : (
         <div className="space-y-3">
@@ -288,7 +336,7 @@ function TopCompaniesCard({ companies, isLoading }) {
                       {company.name}
                     </span>
                     <span className="block truncate text-xs text-ink-500">
-                      {[company.industry, location].filter(Boolean).join(' · ') || 'Employer on TalentMatch AI'}
+                      {[company.industry, location].filter(Boolean).join(' · ') || 'Employer on Rozvia'}
                     </span>
                   </span>
                   {openJobs !== null && openJobs > 0 && (
@@ -360,10 +408,10 @@ function ExploreCard() {
     { to: '/companies', label: 'Companies', icon: Building2 },
     { to: '/categories', label: 'Categories', icon: Shapes },
     { to: '/salaries', label: 'Salary explorer', icon: Wallet },
-    { to: '/about', label: 'About TalentMatch AI', icon: Info },
+    { to: '/about', label: 'About Rozvia', icon: Info },
   ];
   return (
-    <section className="surface rounded-lg p-5" aria-label="Explore TalentMatch AI">
+    <section className="surface rounded-lg p-5" aria-label="Explore Rozvia">
       <h2 className="text-base font-bold text-ink-900">Explore</h2>
       <ul className="mt-2">
         {links.map(({ to, label, icon: Icon }) => (
@@ -465,8 +513,8 @@ export default function LandingPage() {
         </div>
 
         {/* How it works */}
-        <section id="how-it-works" className="mt-10 scroll-mt-24" aria-label="How TalentMatch AI works">
-          <h2 className="px-1 text-lg font-bold text-ink-900">How TalentMatch AI works</h2>
+        <section id="how-it-works" className="mt-10 scroll-mt-24" aria-label="How Rozvia works">
+          <h2 className="px-1 text-lg font-bold text-ink-900">How Rozvia works</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             {[
               {

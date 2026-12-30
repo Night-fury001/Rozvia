@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import TalentMatchLogo from './TalentMatchLogo';
+import RozviaLogo from './TalentMatchLogo';
 
 const COLUMNS = [
   ['Explore', [['Jobs', '/jobs'], ['Companies', '/companies'], ['Categories', '/categories'], ['Salaries', '/salaries']]],
@@ -14,13 +14,13 @@ export default function Footer() {
         <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
           <div>
             <Link to="/" className="flex items-center gap-2">
-              <TalentMatchLogo className="h-7 w-7" />
+              <RozviaLogo className="h-7 w-7" />
               <span className="text-[15px] font-bold tracking-tight text-brand-700">
-                TalentMatch <span className="text-ink-900">AI</span>
+                Rozvia
               </span>
             </Link>
             <p className="mt-2 text-[13px] leading-relaxed text-ink-500">
-              Find your next role, faster — with AI-matched jobs and verified companies.
+              Find work that fits you — AI-matched jobs, verified companies, honest match scores.
             </p>
           </div>
           {COLUMNS.map(([title, links]) => (
@@ -39,7 +39,7 @@ export default function Footer() {
           ))}
         </div>
         <p className="mt-8 border-t border-ink-200 pt-4 text-xs text-ink-400">
-          © {new Date().getFullYear()} TalentMatch AI. Built with care for job seekers and hiring teams alike.
+          © {new Date().getFullYear()} Rozvia. Built with care for job seekers and hiring teams alike.
         </p>
       </div>
     </footer>

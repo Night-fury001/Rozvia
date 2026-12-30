@@ -66,7 +66,7 @@ export default function SalariesPage() {
       <PageHero
         eyebrow="Salary explorer"
         title="What roles are paying right now"
-        subtitle="Live salary bands from open listings on TalentMatch AI that disclose pay, grouped by category. Use them as a negotiation starting point, not a promise."
+        subtitle="Live salary bands from open listings on Rozvia that disclose pay, grouped by category. Use them as a negotiation starting point, not a promise."
       >
         <div className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">

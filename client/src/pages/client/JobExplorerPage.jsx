@@ -34,6 +34,7 @@ export default function JobExplorerPage() {
   const [hasResume, setHasResume] = useState(false);
 
   const [keyword, setKeyword] = useState(searchParams.get('keyword') || '');
+  const [locationText, setLocationText] = useState(searchParams.get('location') || '');
   const [filters, setFilters] = useState({
     categoryId: searchParams.get('categoryId') || '',
     locationId: searchParams.get('locationId') || '',
@@ -71,6 +72,7 @@ export default function JobExplorerPage() {
       try {
         const params = { page, limit: 12 };
         if (keyword) params.keyword = keyword;
+        if (locationText.trim()) params.location = locationText.trim();
         Object.entries(filters).forEach(([key, value]) => {
           if (value) params[key] = value;
         });
@@ -84,7 +86,7 @@ export default function JobExplorerPage() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [keyword, JSON.stringify(filters)]
+    [keyword, locationText, JSON.stringify(filters)]
   );
 
   useEffect(() => {
@@ -103,6 +105,8 @@ export default function JobExplorerPage() {
 
   const clearFilters = () => {
     setFilters({ categoryId: '', locationId: '', jobType: '', workMode: '', experienceLevel: '', salaryMin: '' });
+    setLocationText('');
+    setKeyword('');
   };
 
   const handleToggleSave = async (jobId, isSaved) => {
@@ -248,19 +252,26 @@ export default function JobExplorerPage() {
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder="Search by title, company, or keyword…"
                 aria-label="Search jobs"
-                className="w-full rounded-full border border-ink-200 bg-white py-2.5 pl-10 pr-4 text-sm text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus-ring"
+                className="min-h-[48px] w-full rounded-full border border-ink-200 bg-white py-3 pl-10 pr-4 text-base text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus-ring sm:text-sm"
               />
             </div>
+            <input
+              value={locationText}
+              onChange={(e) => setLocationText(e.target.value)}
+              placeholder="City or location"
+              aria-label="Search by city or location"
+              className="min-h-[48px] w-full min-w-0 flex-1 basis-40 rounded-full border border-ink-200 bg-white px-4 py-3 text-base text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus-ring sm:text-sm"
+            />
             <button
               type="submit"
-              className="shrink-0 rounded-full bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring"
+              className="min-h-[48px] shrink-0 rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring"
             >
               Search
             </button>
             <button
               type="button"
               onClick={() => setFiltersOpen(true)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ink-300 bg-white px-5 py-2.5 text-sm font-semibold text-ink-700 transition-colors hover:bg-ink-50 focus-ring lg:hidden"
+              className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-full border border-ink-300 bg-white px-5 py-3 text-sm font-semibold text-ink-700 transition-colors hover:bg-ink-50 focus-ring lg:hidden"
             >
               <SlidersHorizontal className="h-4 w-4" />
               Filters{activeFilterCount > 0 && ` (${activeFilterCount})`}
@@ -275,7 +286,16 @@ export default function JobExplorerPage() {
                 <EmptyState
                   icon={Briefcase}
                   title="No jobs found"
-                  description="Try a different search term or broaden your filters."
+                  description="Try a different role or city, or clear your filters to see every open role."
+                  action={(
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="min-h-[44px] rounded-full bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring"
+                    >
+                      Clear search &amp; filters
+                    </button>
+                  )}
                 />
               </div>
             ) : (

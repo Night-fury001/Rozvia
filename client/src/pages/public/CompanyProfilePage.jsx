@@ -167,7 +167,7 @@ export default function CompanyProfilePage() {
             )}
           </div>
           <p className="mt-1 text-sm text-ink-500">
-            {[company.industry, location].filter(Boolean).join(' · ') || 'Employer on TalentMatch AI'}
+            {[company.industry, location].filter(Boolean).join(' · ') || 'Employer on Rozvia'}
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2.5">
             <a
@@ -253,7 +253,7 @@ export default function CompanyProfilePage() {
                 <EmptyState
                   icon={Briefcase}
                   title="No open roles right now"
-                  description={`${company.name} isn't hiring through TalentMatch AI at the moment. Explore similar roles from other employers.`}
+                  description={`${company.name} isn't hiring through Rozvia at the moment. Explore similar roles from other employers.`}
                   action={
                     <Link to="/jobs">
                       <Button variant="secondary">Browse all jobs</Button>
@@ -344,7 +344,7 @@ export default function CompanyProfilePage() {
           <section className="rounded-lg border border-brand-200 bg-brand-50 p-5 sm:p-6">
             <h2 className="text-base font-bold text-brand-800">Want a role like these?</h2>
             <p className="mt-1.5 text-sm leading-relaxed text-brand-700">
-              Create a free profile and TalentMatch AI will score every open role against your skills.
+              Create a free profile and Rozvia will score every open role against your skills.
             </p>
             <Link to="/register" className="mt-4 block">
               <Button className="w-full">Create free account</Button>

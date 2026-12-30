@@ -58,7 +58,7 @@ export default function PricingPage() {
       <PageHero
         eyebrow="Pricing"
         title="Start free. Upgrade when it helps."
-        subtitle="TalentMatch AI is free for job seekers and employers today. Paid employer plans are on the roadmap — here is exactly where things stand."
+        subtitle="Rozvia is free for job seekers and employers today. Paid employer plans are on the roadmap — here is exactly where things stand."
       />
 
       <PageBody>
@@ -115,7 +115,7 @@ export default function PricingPage() {
         <div className="mt-10 rounded-3xl bg-forest-700 px-6 py-8 text-center sm:px-10">
           <h2 className="font-display text-2xl font-bold text-white">Looking for your next role?</h2>
           <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-forest-100">
-            Job seekers never pay on TalentMatch AI. Create a profile, add your skills, and see a match
+            Job seekers never pay on Rozvia. Create a profile, add your skills, and see a match
             score on every open role.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">

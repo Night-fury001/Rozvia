@@ -90,7 +90,7 @@ export default function ContactPage() {
     <>
       <PageHero
         eyebrow="Contact"
-        title="Talk to the TalentMatch AI team"
+        title="Talk to the Rozvia team"
         subtitle="Questions about your account, hiring, pricing, or a listing that looks wrong — send us a message and we will reply by email."
       />
 

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Briefcase, Building2, ChevronDown, Home, MessageSquareText, Search } from 'lucide-react';
 import clsx from 'clsx';
 import { useAuth } from '../context/AuthContext';
-import TalentMatchLogo from './TalentMatchLogo';
+import RozviaLogo from './TalentMatchLogo';
 import NotificationBell from './NotificationBell';
 import Avatar from './ui/Avatar';
 
@@ -82,10 +82,10 @@ export default function Navbar() {
       <div className="mx-auto flex h-14 max-w-6xl items-stretch gap-1 px-3 sm:gap-2 sm:px-4">
         {/* Logo + search */}
         <div className="flex min-w-0 items-center gap-2 py-2">
-          <Link to="/" aria-label="TalentMatch AI home" className="flex shrink-0 items-center gap-2">
-            <TalentMatchLogo className="h-9 w-9" />
-            <span className="hidden text-[17px] font-bold tracking-tight text-brand-700 lg:block">
-              TalentMatch <span className="text-ink-900">AI</span>
+          <Link to="/" aria-label="Rozvia home" className="flex shrink-0 items-center gap-2">
+            <RozviaLogo className="h-9 w-9" />
+            <span className="text-lg font-bold tracking-tight text-brand-700">
+              Rozvia
             </span>
           </Link>
           <form onSubmit={handleSearch} role="search" className="relative hidden sm:block">
@@ -187,7 +187,7 @@ export default function Navbar() {
               </Link>
               <Link
                 to="/login"
-                className="whitespace-nowrap rounded-full border border-brand-600 px-4 py-1.5 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 hover:shadow-[inset_0_0_0_1px_#0b5cad]"
+                className="whitespace-nowrap rounded-full border border-brand-600 px-4 py-1.5 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 hover:shadow-[inset_0_0_0_1px_#0b7268]"
               >
                 Sign in
               </Link>

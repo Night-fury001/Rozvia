@@ -4,13 +4,13 @@
 // new look without class changes; only the values are remapped:
 //   cream  -> warm light greys (page background #f4f2ee)
 //   ink    -> neutral greys (text/borders)
-//   forest + brand -> TalentMatch blue scale (600 #0b5cad, 700 #084a8a)
-//   rust   -> muted amber/rust accent (eyebrows, unread dots, alerts)
-//   peach  -> light blue/grey (info surfaces)
-const blue = {
-  50: '#eaf2fa', 100: '#d3e5f5', 200: '#a8cbee', 300: '#76a9dd',
-  400: '#3d82c4', 500: '#1a6fbf', 600: '#0b5cad', 700: '#084a8a',
-  800: '#063a6d', 900: '#042b52',
+//   forest + brand -> Rozvia deep-teal scale (600 #0b7268, 700 #0b5e57)
+//   rust   -> coral accent scale (eyebrows, unread dots, alerts)
+//   peach  -> light teal/grey (info surfaces)
+const teal = {
+  50: '#e6f4f2', 100: '#c8e8e3', 200: '#93d1c8', 300: '#5cb3a7',
+  400: '#2e9487', 500: '#148275', 600: '#0b7268', 700: '#0b5e57',
+  800: '#094a45', 900: '#06332f',
 };
 const sans = ['Inter', '-apple-system', 'system-ui', 'BlinkMacSystemFont',
   '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'];
@@ -27,10 +27,10 @@ export default {
       },
       colors: {
         cream: { 50: '#f4f2ee', 100: '#eceae6', 200: '#dcd9d3', 300: '#c8c4bc', 400: '#a8a29a', 500: '#8a857c' },
-        forest: blue,
-        brand: blue,
-        rust: { 50: '#fbf3ec', 100: '#f6e3d3', 200: '#eec9ab', 300: '#e0a474', 400: '#cf7f45', 500: '#b85c26', 600: '#96491d' },
-        peach: { 50: '#eef4fb', 100: '#dcebf7', 200: '#bcd6ef', 300: '#93bde2', 400: '#5f97cc', 500: '#3573b3', 600: '#1f5c96' },
+        forest: teal,
+        brand: teal,
+        rust: { 50: '#fff1ec', 100: '#ffe0d4', 200: '#ffc2ab', 300: '#ffa07e', 400: '#ff7a59', 500: '#f45d3a', 600: '#d64524' },
+        peach: { 50: '#eef7f5', 100: '#d9ede9', 200: '#b3dcd4', 300: '#84c4b9', 400: '#54a699', 500: '#348a7d', 600: '#1f6f63' },
         ink: {
           50: '#f7f7f7', 100: '#efefef', 200: '#d9d9d9', 300: '#b3b3b3',
           400: '#737373', 500: '#666666', 600: '#4d4d4d', 700: '#383838',
@@ -45,8 +45,8 @@ export default {
       borderRadius: { xl: '0.5rem', '2xl': '0.5rem', '3xl': '0.5rem', '4xl': '0.75rem' },
       boxShadow: {
         soft: '0 1px 2px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.06)',
-        lift: '0 2px 6px rgba(11,92,173,0.25)',
-        glow: '0 0 0 1px rgba(11,92,173,0.25), 0 4px 16px -4px rgba(11,92,173,0.35)',
+        lift: '0 2px 6px rgba(11,114,104,0.25)',
+        glow: '0 0 0 1px rgba(11,114,104,0.25), 0 4px 16px -4px rgba(11,114,104,0.35)',
       },
       keyframes: {
         'fade-up': {

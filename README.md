@@ -1,4 +1,6 @@
-# TalentMatch AI — AI-Powered Job Portal
+# Rozvia — Find work that fits you
+
+Rozvia (from *rozgaar*, employment, + *via*, path) is an AI-powered job portal.
 
 A production-grade, tri-module job portal built around three experiences:
 
@@ -109,7 +111,7 @@ This creates:
 - An admin account: `admin@jobportal.dev` / `Admin@12345`
 - A demo recruiter: `recruiter@demo.dev` / `Recruiter@12345`
 - Base taxonomy: 10 categories, 10 locations, 33 skills
-- A demo company ("TalentMatch Technologies") with one open job posting
+- A demo company ("Rozvia Technologies") with one open job posting
 
 > ⚠️ These are development-only seed credentials. Rotate or remove them before any production
 > deployment.
@@ -274,7 +276,7 @@ module surfaces.
 
 ## AI Matching Engine (Phase 6)
 
-TalentMatch AI's matching combines two independent signals into a single 0–100 score:
+Rozvia's matching combines two independent signals into a single 0–100 score:
 
 1. **Skill overlap** (deterministic, always available) — the fraction of a job's required skills
    the candidate has listed on their profile.
@@ -629,7 +631,7 @@ frontend adds one, it is a client-side toggle only and does not gate API access.
 | 9 ✅ | Full Admin command-center UI |
 | 10 ✅ | Integration pass, production build, deployment guide |
 
-**All 10 phases complete.** TalentMatch AI is a fully functional, end-to-end AI-powered job portal: 47
+**All 10 phases complete.** Rozvia is a fully functional, end-to-end AI-powered job portal: 47
 backend files (auth, RBAC, file uploads, full CRUD across every domain, an AI matching pipeline with
 graceful degradation, and a complete audit trail) and 85 frontend files (every page, every button,
 every form wired to a real, verified endpoint) across the Client, Recruiter, and Admin experiences.

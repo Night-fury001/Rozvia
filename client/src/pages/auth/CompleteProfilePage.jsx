@@ -6,7 +6,7 @@ import clsx from 'clsx';
 import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
 import { getErrorMessage } from '../../utils/axiosInstance';
-import TalentMatchLogo from '../../components/TalentMatchLogo';
+import RozviaLogo from '../../components/TalentMatchLogo';
 
 /**
  * First-time Google users land here to pick a role before any session is
@@ -33,7 +33,7 @@ export default function CompleteProfilePage() {
         fullName: fullName.trim(),
       });
       applySession(user, accessToken);
-      toast.success('Welcome to TalentMatch AI!');
+      toast.success('Welcome to Rozvia!');
       navigate(role === 'RECRUITER' ? '/recruiter/dashboard' : '/client/dashboard', {
         replace: true,
       });
@@ -59,10 +59,10 @@ export default function CompleteProfilePage() {
         className="relative w-full max-w-md rounded-3xl border border-cream-200 bg-white p-8 shadow-soft"
       >
         <div className="mb-6 flex flex-col items-center text-center">
-          <TalentMatchLogo className="h-12 w-12" />
+          <RozviaLogo className="h-12 w-12" />
           <h1 className="mt-4 font-display text-2xl font-bold text-ink-900">Almost there</h1>
           <p className="mt-1 text-sm text-ink-500">
-            Tell us how you will use TalentMatch AI.
+            Tell us how you will use Rozvia.
           </p>
         </div>
 

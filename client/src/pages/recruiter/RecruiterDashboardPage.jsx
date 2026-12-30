@@ -15,7 +15,7 @@ import { formatRelativeTime, getInitials } from '../../utils/formatters';
 
 // Application status → pipeline stage label + style
 const PIPELINE_STAGES = [
-  { key: 'PENDING',      label: 'Applied',     style: { background: '#e1eef8', color: '#0b5cad', border: '1px solid #b9d4ec' } },
+  { key: 'PENDING',      label: 'Applied',     style: { background: '#e6f4f2', color: '#0b7268', border: '1px solid #93d1c8' } },
   { key: 'SHORTLISTED',  label: 'Shortlisted', style: { background: '#fdf0e0', color: '#b45309', border: '1px solid #fcd34d' } },
   { key: 'INTERVIEWING', label: 'Interview',   style: { background: '#fef3c7', color: '#92400e', border: '1px solid #fcd34d' } },
   { key: 'OFFERED',      label: 'Offered',     style: { background: '#ffedd5', color: '#c2410c', border: '1px solid #fed7aa' } },
@@ -24,11 +24,11 @@ const PIPELINE_STAGES = [
 
 // Status colour for application status badge
 const STATUS_STYLE = {
-  PENDING:     { background: '#e1eef8', color: '#0b5cad' },
+  PENDING:     { background: '#e6f4f2', color: '#0b7268' },
   SHORTLISTED: { background: '#fdf0e0', color: '#b45309' },
   INTERVIEWING:{ background: '#fef3c7', color: '#92400e' },
   OFFERED:     { background: '#ffedd5', color: '#c2410c' },
-  ACCEPTED:    { background: '#e1eef8', color: '#0b5cad' },
+  ACCEPTED:    { background: '#e6f4f2', color: '#0b7268' },
   REJECTED:    { background: '#fee2e2', color: '#b91c1c' },
   WITHDRAWN:   { background: '#f3f4f6', color: '#6b7280' },
 };
@@ -145,7 +145,7 @@ export default function RecruiterDashboardPage() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-ink-600">{data.jobsByStatus.OPEN} active job{data.jobsByStatus.OPEN > 1 ? 's' : ''}</span>
-                  <Link to="/recruiter/jobs" className="text-xs font-medium" style={{ color: '#0b5cad' }}>View all →</Link>
+                  <Link to="/recruiter/jobs" className="text-xs font-medium" style={{ color: '#0b7268' }}>View all →</Link>
                 </div>
                 {data.jobsByStatus?.DRAFT > 0 && (
                   <p className="text-xs text-ink-400">{data.jobsByStatus.DRAFT} draft{data.jobsByStatus.DRAFT > 1 ? 's' : ''} pending publish</p>
@@ -156,7 +156,7 @@ export default function RecruiterDashboardPage() {
                 <p className="text-xs text-ink-400 mb-2">No active jobs yet</p>
                 <Link to="/recruiter/jobs/new"
                   className="text-xs font-semibold rounded-full px-3 py-1.5 text-white"
-                  style={{ background: '#0b5cad' }}>
+                  style={{ background: '#0b7268' }}>
                   Post a job
                 </Link>
               </div>
@@ -218,7 +218,7 @@ export default function RecruiterDashboardPage() {
                       </div>
                       {app.matchScore != null && (
                         <p className="text-[10px] text-ink-500 mb-1.5">
-                          AI Match: <span className="font-semibold" style={{ color: '#0b5cad' }}>{Math.round(app.matchScore)}%</span>
+                          AI Match: <span className="font-semibold" style={{ color: '#0b7268' }}>{Math.round(app.matchScore)}%</span>
                         </p>
                       )}
                       <div className="flex gap-2">
@@ -256,7 +256,7 @@ export default function RecruiterDashboardPage() {
                 {notifications.map(n => (
                   <div key={n.id} className={`flex items-start gap-2.5 ${!n.isRead ? 'opacity-100' : 'opacity-65'}`}>
                     <div className="h-7 w-7 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0"
-                      style={{ background: n.type === 'APPLICATION_STATUS' ? '#0b5cad' : n.type === 'INTERVIEW_SCHEDULED' ? '#d97706' : '#7a9fa8' }}>
+                      style={{ background: n.type === 'APPLICATION_STATUS' ? '#0b7268' : n.type === 'INTERVIEW_SCHEDULED' ? '#d97706' : '#7a9fa8' }}>
                       {n.type === 'APPLICATION_STATUS' ? 'AP' : n.type === 'INTERVIEW_SCHEDULED' ? 'IV' : 'NT'}
                     </div>
                     <div className="min-w-0">
@@ -264,7 +264,7 @@ export default function RecruiterDashboardPage() {
                       <p className="text-[10px] text-ink-500 mt-0.5 leading-snug line-clamp-2">{n.message}</p>
                       <p className="text-[10px] text-ink-400 mt-0.5">{formatRelativeTime(n.createdAt)}</p>
                     </div>
-                    {!n.isRead && <span className="h-2 w-2 rounded-full shrink-0 mt-1" style={{ background: '#0b5cad' }} />}
+                    {!n.isRead && <span className="h-2 w-2 rounded-full shrink-0 mt-1" style={{ background: '#0b7268' }} />}
                   </div>
                 ))}
               </div>
@@ -333,11 +333,11 @@ export default function RecruiterDashboardPage() {
                   <AreaChart data={chartData}>
                     <defs>
                       <linearGradient id="rGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%"  stopColor="#0b5cad" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#0b5cad" stopOpacity={0} />
+                        <stop offset="5%"  stopColor="#0b7268" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#0b7268" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <Area type="monotone" dataKey="applications" stroke="#0b5cad" strokeWidth={1.5} fill="url(#rGrad)" />
+                    <Area type="monotone" dataKey="applications" stroke="#0b7268" strokeWidth={1.5} fill="url(#rGrad)" />
                     <XAxis dataKey="day" tick={{ fontSize: 9, fill: '#9a8060' }} axisLine={false} tickLine={false} />
                     <Tooltip contentStyle={{ background: '#fff', border: '1px solid #ede0cc', borderRadius: 8, fontSize: 11 }} />
                   </AreaChart>
@@ -354,7 +354,7 @@ export default function RecruiterDashboardPage() {
                 <div className="flex flex-wrap gap-1">
                   {skillTags.map(tag => (
                     <span key={tag} className="rounded-full px-2 py-0.5 text-[10px] font-medium"
-                      style={{ background: '#e1eef8', color: '#0b5cad', border: '1px solid #b9d4ec' }}>
+                      style={{ background: '#e6f4f2', color: '#0b7268', border: '1px solid #93d1c8' }}>
                       {tag}
                     </span>
                   ))}
@@ -374,7 +374,7 @@ export default function RecruiterDashboardPage() {
                 {data.jobsByStatus?.OPEN === 0 && (
                   <Link to="/recruiter/jobs/new"
                     className="mt-2 inline-block text-xs font-semibold"
-                    style={{ color: '#0b5cad' }}>
+                    style={{ color: '#0b7268' }}>
                     Post your first job →
                   </Link>
                 )}

@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { loginSchema } from '../../utils/schemas';
 import { getErrorMessage } from '../../utils/axiosInstance';
-import TalentMatchLogo from '../../components/TalentMatchLogo';
+import RozviaLogo from '../../components/TalentMatchLogo';
 import GoogleSignInButton from '../../components/GoogleSignInButton';
 
 const OAUTH_ERROR_MESSAGES = {
@@ -16,7 +16,7 @@ const OAUTH_ERROR_MESSAGES = {
   oauth_denied: 'Google sign-in was cancelled. You can continue with email/password instead.',
   oauth_token_invalid: 'Could not verify your Google account. Please try again.',
   oauth_no_email: 'Your Google account did not provide an email address. Please use email/password registration.',
-  oauth_account_conflict: 'This Google account is linked to a different TalentMatch AI account. Please sign in with the original account.',
+  oauth_account_conflict: 'This Google account is linked to a different Rozvia account. Please sign in with the original account.',
   oauth_no_token: 'Sign-in could not be completed. Please try again.',
   default: 'An unexpected sign-in error occurred. Please try again.',
 };
@@ -63,8 +63,8 @@ export default function LoginPage() {
         className="surface w-full max-w-md rounded-lg px-6 py-8 sm:px-8"
       >
         <div className="flex flex-col items-center text-center">
-          <TalentMatchLogo className="h-11 w-11" />
-          <span className="mt-2 text-lg font-bold text-ink-900">TalentMatch AI</span>
+          <RozviaLogo className="h-11 w-11" />
+          <span className="mt-2 text-lg font-bold text-ink-900">Rozvia</span>
         </div>
 
         <h1 className="mt-6 text-2xl font-bold text-ink-900">Welcome back</h1>
@@ -123,7 +123,7 @@ export default function LoginPage() {
         <GoogleSignInButton dividerLabel="or continue with" className="flex w-full items-center justify-center gap-2.5 rounded-full border border-ink-300 bg-white py-2.5 text-sm font-semibold text-ink-700 transition-colors hover:bg-ink-50 disabled:opacity-60" />
 
         <p className="mt-6 text-center text-sm text-ink-500">
-          New to TalentMatch AI?{' '}
+          New to Rozvia?{' '}
           <Link to="/register" className="font-semibold text-brand-600 hover:underline">
             Join now
           </Link>

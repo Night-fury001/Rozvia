@@ -59,7 +59,7 @@ export default function CandidateProfilePage() {
   const openInvite = () => {
     const first = name.split(' ')[0];
     setInviteText(
-      `Hi ${first}, I found your profile on TalentMatch AI and I think you could be a great fit for a role we are hiring for. ` +
+      `Hi ${first}, I found your profile on Rozvia and I think you could be a great fit for a role we are hiring for. ` +
       `Would you be open to applying? Happy to share the job details here. — ${user?.email || 'Recruiting team'}`
     );
     setInviteOpen(true);

@@ -20,7 +20,7 @@ const BUILT_IN = {
   privacy: {
     title: 'Privacy Policy',
     intro:
-      'This policy explains what personal information TalentMatch AI collects, why we collect it, and the choices you have. It applies to job seekers, recruiters, and visitors of this website.',
+      'This policy explains what personal information Rozvia collects, why we collect it, and the choices you have. It applies to job seekers, recruiters, and visitors of this website.',
     sections: [
       {
         heading: 'Information we collect',
@@ -62,25 +62,25 @@ const BUILT_IN = {
       },
       {
         heading: 'Changes to this policy',
-        body: 'We may update this policy as the service evolves. Material changes will be reflected on this page with a revised effective note, and continued use of TalentMatch AI after a change means you accept the updated policy.',
+        body: 'We may update this policy as the service evolves. Material changes will be reflected on this page with a revised effective note, and continued use of Rozvia after a change means you accept the updated policy.',
       },
     ],
   },
   terms: {
     title: 'Terms of Service',
     intro:
-      'These terms govern your use of TalentMatch AI. By creating an account or using the website, you agree to them. If you do not agree, please do not use the service.',
+      'These terms govern your use of Rozvia. By creating an account or using the website, you agree to them. If you do not agree, please do not use the service.',
     sections: [
       {
         heading: 'The service',
-        body: 'TalentMatch AI is a job portal that connects job seekers with employers. We provide profiles, job listings, skill-match scores, application tracking, and interview scheduling tools. We are not an employer, recruitment agency, or party to any employment relationship formed through the platform, and we do not guarantee that any application will result in an interview or a job.',
+        body: 'Rozvia is a job portal that connects job seekers with employers. We provide profiles, job listings, skill-match scores, application tracking, and interview scheduling tools. We are not an employer, recruitment agency, or party to any employment relationship formed through the platform, and we do not guarantee that any application will result in an interview or a job.',
       },
       {
         heading: 'Accounts',
         body: [
           'You must provide accurate information when registering and keep it up to date. One person may not maintain multiple accounts to evade moderation.',
           'You are responsible for activity under your account and for keeping your password confidential. Notify us promptly of any unauthorised use.',
-          'You must be old enough to enter a binding agreement in your jurisdiction to use TalentMatch AI.',
+          'You must be old enough to enter a binding agreement in your jurisdiction to use Rozvia.',
         ],
       },
       {
@@ -101,11 +101,11 @@ const BUILT_IN = {
       },
       {
         heading: 'Fees',
-        body: 'Job seekers use TalentMatch AI free of charge. Employer plans described as planned or “coming soon” on the pricing page are not yet purchasable, and no payment is taken through this website for them. If paid plans launch, their prices and terms will be published before any charge is made.',
+        body: 'Job seekers use Rozvia free of charge. Employer plans described as planned or “coming soon” on the pricing page are not yet purchasable, and no payment is taken through this website for them. If paid plans launch, their prices and terms will be published before any charge is made.',
       },
       {
         heading: 'Content and intellectual property',
-        body: 'You keep ownership of content you submit, such as your resume and company descriptions, and you grant us a licence to host and display it as needed to operate the service. The TalentMatch AI name, design, and software belong to us and may not be copied or reused without permission.',
+        body: 'You keep ownership of content you submit, such as your resume and company descriptions, and you grant us a licence to host and display it as needed to operate the service. The Rozvia name, design, and software belong to us and may not be copied or reused without permission.',
       },
       {
         heading: 'Disclaimers and liability',
@@ -120,7 +120,7 @@ const BUILT_IN = {
   cookies: {
     title: 'Cookie Policy',
     intro:
-      'This policy explains the cookies and similar browser storage TalentMatch AI uses, and how you can control them.',
+      'This policy explains the cookies and similar browser storage Rozvia uses, and how you can control them.',
     sections: [
       {
         heading: 'What cookies are',
@@ -140,7 +140,7 @@ const BUILT_IN = {
       },
       {
         heading: 'Managing cookies',
-        body: 'You can block or delete cookies in your browser settings. Blocking essential cookies will sign you out and may prevent parts of TalentMatch AI, such as applying for jobs, from working. Clearing cookies does not delete your account or profile data held on our servers.',
+        body: 'You can block or delete cookies in your browser settings. Blocking essential cookies will sign you out and may prevent parts of Rozvia, such as applying for jobs, from working. Clearing cookies does not delete your account or profile data held on our servers.',
       },
       {
         heading: 'Changes to this policy',

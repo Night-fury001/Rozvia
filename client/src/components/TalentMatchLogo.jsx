@@ -1,10 +1,13 @@
-export default function TalentMatchLogo({ className = 'h-8 w-8' }) {
+// Rozvia logo mark: a bold rounded "R" whose leg rises like a path/arrow,
+// in deep teal with a coral accent dot. (File name kept from the previous
+// brand so no import paths change.)
+export default function RozviaLogo({ className = 'h-8 w-8' }) {
   return (
-    <svg className={className} viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect width="40" height="40" rx="8" fill="#0b5cad"/>
-      <ellipse cx="22" cy="16" rx="9" ry="6" transform="rotate(-30 22 16)" fill="#ffffff" opacity="0.95"/>
-      <ellipse cx="18" cy="24" rx="9" ry="6" transform="rotate(-30 18 24)" fill="#a8cbee" opacity="0.9"/>
-      <circle cx="20" cy="20" r="2.5" fill="#cf7f45"/>
+    <svg className={className} viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rozvia logo">
+      <rect width="40" height="40" rx="9" fill="#0b5e57" />
+      <path d="M14.5 30V10.5h6.2a6 6 0 0 1 0 12h-6.2" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M20 22.5 27.5 30" stroke="#ff7a59" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="29.5" cy="10.5" r="2.6" fill="#ff7a59" />
     </svg>
   );
 }

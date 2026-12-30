@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import { User, Briefcase } from 'lucide-react';
@@ -10,14 +10,16 @@ import { useAuth } from '../../context/AuthContext';
 import { registerSchema } from '../../utils/schemas';
 import { getErrorMessage } from '../../utils/axiosInstance';
 import Input from '../../components/ui/Input';
-import TalentMatchLogo from '../../components/TalentMatchLogo';
+import RozviaLogo from '../../components/TalentMatchLogo';
 import GoogleSignInButton from '../../components/GoogleSignInButton';
 
 export default function RegisterPage() {
   const { register: registerUser } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialRole = searchParams.get('role') === 'RECRUITER' ? 'RECRUITER' : 'CLIENT';
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [role, setRole] = useState('CLIENT');
+  const [role, setRole] = useState(initialRole);
 
   const {
     register,
@@ -25,7 +27,7 @@ export default function RegisterPage() {
     setValue,
     watch,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(registerSchema), defaultValues: { role: 'CLIENT' } });
+  } = useForm({ resolver: zodResolver(registerSchema), defaultValues: { role: initialRole } });
 
   const watchedPassword = watch('password');
 
@@ -56,11 +58,11 @@ export default function RegisterPage() {
         className="surface w-full max-w-md rounded-lg px-6 py-8 sm:px-8"
       >
         <div className="flex flex-col items-center text-center">
-          <TalentMatchLogo className="h-11 w-11" />
-          <span className="mt-2 text-lg font-bold text-ink-900">TalentMatch AI</span>
+          <RozviaLogo className="h-11 w-11" />
+          <span className="mt-2 text-lg font-bold text-ink-900">Rozvia</span>
         </div>
 
-        <h1 className="mt-6 text-2xl font-bold text-ink-900">Join TalentMatch AI</h1>
+        <h1 className="mt-6 text-2xl font-bold text-ink-900">Join Rozvia</h1>
         <p className="mt-1 text-sm text-ink-500">Create your account to get matched with roles and talent.</p>
 
         {/* Role toggle */}

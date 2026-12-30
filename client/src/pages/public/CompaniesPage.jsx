@@ -60,7 +60,7 @@ export default function CompaniesPage() {
       <PageHero
         eyebrow="Companies"
         title="Meet the teams that are hiring"
-        subtitle="Browse verified employers on TalentMatch AI, see what they build, and jump straight to their open roles."
+        subtitle="Browse verified employers on Rozvia, see what they build, and jump straight to their open roles."
       >
         <div className="relative mt-6 max-w-xl">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
@@ -103,7 +103,7 @@ export default function CompaniesPage() {
               description={
                 search.trim()
                   ? 'Try a shorter name or a different industry keyword.'
-                  : 'Verified employers will appear here as soon as they start hiring on TalentMatch AI.'
+                  : 'Verified employers will appear here as soon as they start hiring on Rozvia.'
               }
               action={
                 search.trim() ? (
