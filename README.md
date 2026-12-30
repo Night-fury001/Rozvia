@@ -1,4 +1,4 @@
-# Northa — AI-Powered Job Portal
+# TalentMatch AI — AI-Powered Job Portal
 
 A production-grade, tri-module job portal built around three experiences:
 
@@ -109,7 +109,7 @@ This creates:
 - An admin account: `admin@jobportal.dev` / `Admin@12345`
 - A demo recruiter: `recruiter@demo.dev` / `Recruiter@12345`
 - Base taxonomy: 10 categories, 10 locations, 33 skills
-- A demo company ("Northa Technologies") with one open job posting
+- A demo company ("TalentMatch Technologies") with one open job posting
 
 > ⚠️ These are development-only seed credentials. Rotate or remove them before any production
 > deployment.
@@ -133,6 +133,9 @@ sent by the client as `Authorization: Bearer <token>`.
 | GET    | `/verify-email/:token`             | Public     | Confirm an account's email address              |
 | POST   | `/resend-verification`             | Required   | Resend the verification email                  |
 | GET    | `/me`                              | Required   | Fetch the current user + profile                |
+| GET    | `/google`                         | Public     | Start Google OAuth sign-in (if configured)      |
+| GET    | `/google/callback`                | Public     | Google OAuth callback                           |
+| POST   | `/google/complete-profile`        | Cookie     | Pick CLIENT/RECRUITER after first Google sign-in |
 
 Every response follows the same envelope: `{ success, statusCode, message, data }` on success, and
 `{ success: false, statusCode, message, errors? }` on failure. Validation errors (422) include a
@@ -271,7 +274,7 @@ module surfaces.
 
 ## AI Matching Engine (Phase 6)
 
-Northa's AI matching combines two independent signals into a single 0–100 score:
+TalentMatch AI's matching combines two independent signals into a single 0–100 score:
 
 1. **Skill overlap** (deterministic, always available) — the fraction of a job's required skills
    the candidate has listed on their profile.
@@ -489,6 +492,34 @@ to your static host per its own deploy process.
 6. As the recruiter: open the job's pipeline, drag the candidate to "Shortlisted", and confirm the
    candidate receives a notification.
 
+## Google sign-in (optional)
+
+"Continue with Google" is implemented server-side (Authorization Code flow,
+spec: `.kiro/specs/google-oauth-authentication/requirements.md`) but stays
+disabled until Google credentials are configured — the server logs
+`[oauth] GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET is not configured` and does
+not register the Google routes. To enable it:
+
+1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials),
+   create an **OAuth client ID** (Web application).
+2. Add the authorized redirect URI
+   `http://localhost:5000/api/auth/google/callback`
+   (use your real API domain in production).
+3. Put the values in `server/.env` (never commit them):
+
+   ```bash
+   GOOGLE_CLIENT_ID=<your client id>
+   GOOGLE_CLIENT_SECRET=<your client secret>
+   GOOGLE_REDIRECT_URI=http://localhost:5000/api/auth/google/callback
+   ```
+
+4. Apply the schema change (`googleId` column, nullable `passwordHash`):
+   `cd server && npm run prisma:migrate -- --name google_oauth`
+   (or `npx prisma db push --schema=../prisma/schema.prisma` for a dev DB).
+5. Restart the server. New Google users pick Candidate/Recruiter on first
+   sign-in; an existing email/password account with the same Gmail is linked
+   automatically.
+
 ## Roadmap
 
 | Phase | Scope |
@@ -504,7 +535,7 @@ to your static host per its own deploy process.
 | 9 ✅ | Full Admin command-center UI |
 | 10 ✅ | Integration pass, production build, deployment guide |
 
-**All 10 phases complete.** Northa is a fully functional, end-to-end AI-powered job portal: 47
+**All 10 phases complete.** TalentMatch AI is a fully functional, end-to-end AI-powered job portal: 47
 backend files (auth, RBAC, file uploads, full CRUD across every domain, an AI matching pipeline with
 graceful degradation, and a complete audit trail) and 85 frontend files (every page, every button,
 every form wired to a real, verified endpoint) across the Client, Recruiter, and Admin experiences.

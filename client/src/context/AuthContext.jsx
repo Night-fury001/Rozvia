@@ -57,6 +57,20 @@ export function AuthProvider({ children }) {
     return newUser;
   }, []);
 
+  // Used by the Google OAuth callback / complete-profile pages.
+  const applySession = useCallback((sessionUser, accessToken) => {
+    setAccessToken(accessToken);
+    setUser(sessionUser);
+    return sessionUser;
+  }, []);
+
+  const loginWithAccessToken = useCallback(async (accessToken) => {
+    setAccessToken(accessToken);
+    const { user: me } = await authService.getMe();
+    setUser(me);
+    return me;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await authService.logout();
@@ -85,6 +99,8 @@ export function AuthProvider({ children }) {
     role: user?.role || null,
     login,
     register,
+    applySession,
+    loginWithAccessToken,
     logout,
     refreshCurrentUser,
     setUser,

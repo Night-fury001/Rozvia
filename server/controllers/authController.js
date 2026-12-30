@@ -32,6 +32,7 @@ function sanitizeUser(user) {
     resetToken,
     resetTokenExpiry,
     refreshTokenHash,
+    googleId,
     ...safe
   } = user;
   return safe;
@@ -99,7 +100,7 @@ const register = asyncHandler(async (req, res) => {
     data: {
       userId: user.id,
       type: 'SYSTEM_ALERT',
-      title: 'Welcome to Northa!',
+      title: 'Welcome to TalentMatch AI!',
       message:
         role === 'RECRUITER'
           ? 'Your recruiter account is ready. Set up your company profile to start posting jobs.'
@@ -136,7 +137,7 @@ const login = asyncHandler(async (req, res) => {
     include: PROFILE_INCLUDE,
   });
 
-  if (!user || !(await comparePassword(password, user.passwordHash))) {
+  if (!user || !user.passwordHash || !(await comparePassword(password, user.passwordHash))) {
     throw ApiError.unauthorized('Invalid email or password.');
   }
 
@@ -293,6 +294,9 @@ const changePassword = asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
 
   const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+  if (user && !user.passwordHash) {
+    throw ApiError.badRequest('This account signs in with Google and has no password yet. Use "Forgot password" to set one.');
+  }
   if (!user || !(await comparePassword(currentPassword, user.passwordHash))) {
     throw ApiError.unauthorized('Current password is incorrect.');
   }
@@ -386,6 +390,9 @@ const getMe = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+  issueSession,
+  sanitizeUser,
+  PROFILE_INCLUDE,
   register,
   login,
   logout,

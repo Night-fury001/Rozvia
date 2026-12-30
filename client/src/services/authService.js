@@ -11,4 +11,5 @@ export const authService = {
   verifyEmail: (token) => unwrap(api.get(`/auth/verify-email/${token}`)),
   resendVerification: () => unwrap(api.post('/auth/resend-verification')),
   getMe: () => unwrap(api.get('/auth/me')),
+  completeGoogleProfile: (payload) => unwrap(api.post('/auth/google/complete-profile', payload)),
 };

@@ -71,7 +71,20 @@ const verifyEmailParamsSchema = z.object({
   token: z.string().min(1, 'Verification token is required'),
 });
 
+const completeGoogleProfileSchema = z.object({
+  role: z.enum(['CLIENT', 'RECRUITER'], {
+    errorMap: () => ({ message: 'role must be CLIENT or RECRUITER' }),
+  }),
+  fullName: z
+    .string({ required_error: 'fullName is required' })
+    .refine((v) => v.trim().length > 0, { message: 'fullName is required' })
+    .refine((v) => v.trim().length <= 100, {
+      message: 'fullName must not exceed 100 characters',
+    }),
+});
+
 module.exports = {
+  completeGoogleProfileSchema,
   registerSchema,
   loginSchema,
   forgotPasswordSchema,

@@ -11,6 +11,7 @@ import { registerSchema } from '../../utils/schemas';
 import { getErrorMessage } from '../../utils/axiosInstance';
 import Input from '../../components/ui/Input';
 import TalentMatchLogo from '../../components/TalentMatchLogo';
+import GoogleSignInButton from '../../components/GoogleSignInButton';
 
 export default function RegisterPage() {
   const { register: registerUser } = useAuth();
@@ -227,9 +228,7 @@ export default function RegisterPage() {
             <div className="flex-1 border-t border-cream-200"></div>
           </div>
 
-          <button type="button" className="w-full rounded-full border border-cream-300 py-2.5 text-sm font-medium text-ink-700 hover:bg-cream-50 transition-colors">
-            Continue with Google
-          </button>
+          <GoogleSignInButton className="w-full flex items-center justify-center gap-2.5 rounded-full border border-cream-300 py-2.5 text-sm font-medium text-ink-700 hover:bg-cream-50 transition-colors disabled:opacity-60" />
 
           <p className="text-center text-sm text-ink-500 mt-5">
             Already have an account?{' '}

@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Play } from 'lucide-react';
 import TalentMatchLogo from '../components/TalentMatchLogo';
@@ -200,7 +200,7 @@ function HeroIllustration() {
             ))}
           </div>
           <div className="flex flex-wrap gap-1 mt-1">
-            {['Coörating', 'Botesming'].map(t => (
+            {['Coordinating', 'Brainstorming'].map(t => (
               <span key={t} className="rounded-full px-2 py-0.5 text-[10px] text-ink-600 font-medium" style={{ background: '#f3ebe0', border: '1px solid #ddd0be' }}>{t}</span>
             ))}
           </div>
@@ -238,7 +238,7 @@ function HeroIllustration() {
           </div>
           <p className="text-[9px] font-medium text-ink-400 mb-1">Natural Skills:</p>
           <div className="flex flex-wrap gap-1">
-            <span className="rounded-full px-2 py-0.5 text-[10px] text-ink-600 font-medium" style={{ background: '#f3ebe0', border: '1px solid #ddd0be' }}>Coörpturating</span>
+            <span className="rounded-full px-2 py-0.5 text-[10px] text-ink-600 font-medium" style={{ background: '#f3ebe0', border: '1px solid #ddd0be' }}>Prototyping</span>
           </div>
         </div>
       </motion.div>
@@ -309,7 +309,8 @@ export default function LandingPage() {
                   Find Your Match
                 </button>
               </Link>
-              <button
+              <a
+                href="#how-it-works"
                 className="flex items-center gap-2.5 rounded-full border px-5 py-3 text-[14px] font-medium text-ink-700 transition-colors hover:bg-cream-100"
                 style={{ borderColor: '#c9b89a', background: 'rgba(255,255,255,0.6)' }}
               >
@@ -320,7 +321,7 @@ export default function LandingPage() {
                   <Play className="w-3 h-3 fill-ink-700 text-ink-700 ml-0.5" />
                 </span>
                 Watch How It Works
-              </button>
+              </a>
             </div>
 
             {/* Trust bar */}
@@ -350,6 +351,23 @@ export default function LandingPage() {
             </div>
           </motion.div>
 
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section id="how-it-works" className="mx-auto max-w-7xl scroll-mt-24 px-6 pb-16 pt-4">
+        <h2 className="font-display text-3xl font-bold text-ink-900">How TalentMatch AI works</h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {[
+            ['1. Build your profile', 'Add your skills, experience and resume — we extract what matters for matching.'],
+            ['2. Get AI-matched', 'Every role is scored 0–100 against your profile, with strengths and skill gaps explained.'],
+            ['3. Apply and interview', 'Track applications, save jobs, and get notified when recruiters schedule interviews.'],
+          ].map(([title, body]) => (
+            <div key={title} className="rounded-2xl border border-cream-200 bg-white/70 p-5">
+              <h3 className="font-display text-lg font-semibold text-ink-900">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-500">{body}</p>
+            </div>
+          ))}
         </div>
       </section>
 

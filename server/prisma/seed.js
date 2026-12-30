@@ -167,8 +167,8 @@ async function main() {
     const company = await prisma.company.create({
       data: {
         recruiterId: recruiterUser.recruiterProfile.id,
-        name: 'Northa Technologies',
-        slug: slugify('Northa Technologies'),
+        name: 'TalentMatch Technologies',
+        slug: slugify('TalentMatch Technologies'),
         website: 'https://northa.example.com',
         description: 'We build tools that help teams hire the right people, faster.',
         industry: 'Software',
@@ -186,7 +186,7 @@ async function main() {
       data: {
         companyId: company.id,
         title: 'Senior Full-Stack Engineer',
-        slug: slugify('Senior Full-Stack Engineer Northa'),
+        slug: slugify('Senior Full-Stack Engineer TalentMatch'),
         description:
           'We are looking for a Senior Full-Stack Engineer to help build the next generation of our AI-powered hiring platform. You will work across the stack, from React interfaces to Node.js services.',
         requirements:
@@ -213,7 +213,7 @@ async function main() {
         data: { jobId: job.id, skillId: skill.id, isRequired: true, weight: 1.0 },
       });
     }
-    console.log('  Created demo company "Northa Technologies" with 1 open job.');
+    console.log('  Created demo company "TalentMatch Technologies" with 1 open job.');
   } else {
     console.log('  Demo recruiter already exists, skipping demo company/job seed.');
   }

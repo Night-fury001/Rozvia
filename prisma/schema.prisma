@@ -22,7 +22,8 @@ datasource db {
 model User {
   id                String    @id @default(uuid())
   email             String    @unique
-  passwordHash      String
+  passwordHash      String? // nullable: Google-only accounts have no password
+  googleId          String?   @unique // Google OAuth subject (sub)
   role              String    @default("CLIENT")
   isVerified        Boolean   @default(false)
   isActive          Boolean   @default(true)
@@ -49,6 +50,7 @@ model User {
 
   @@index([role])
   @@index([isActive])
+  @@index([googleId])
   @@map("users")
 }
 

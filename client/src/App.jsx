@@ -14,6 +14,8 @@ import RegisterPage from './pages/auth/RegisterPage';
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
 import ResetPasswordPage from './pages/auth/ResetPasswordPage';
 import VerifyEmailPage from './pages/auth/VerifyEmailPage';
+import AuthCallbackPage from './pages/auth/AuthCallbackPage';
+import CompleteProfilePage from './pages/auth/CompleteProfilePage';
 
 import JobExplorerPage from './pages/client/JobExplorerPage';
 import JobDetailPage from './pages/client/JobDetailPage';
@@ -60,6 +62,8 @@ export default function App() {
           <Route path="/forgot-password" element={withTransition(<ForgotPasswordPage />)} />
           <Route path="/reset-password/:token" element={withTransition(<ResetPasswordPage />)} />
           <Route path="/verify-email/:token" element={withTransition(<VerifyEmailPage />)} />
+          <Route path="/auth/callback" element={withTransition(<AuthCallbackPage />)} />
+          <Route path="/auth/complete-profile" element={withTransition(<CompleteProfilePage />)} />
         </Route>
 
         {/* Client (job seeker) module */}
