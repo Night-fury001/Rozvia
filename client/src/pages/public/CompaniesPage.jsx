@@ -70,7 +70,7 @@ export default function CompaniesPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by company name or industry…"
             aria-label="Search companies"
-            className="w-full rounded-full border border-ink-200 bg-white py-3 pl-11 pr-11 text-sm text-ink-900 placeholder:text-ink-400 focus-ring hover:border-ink-300"
+            className="w-full rounded-full border border-ink-200 bg-[#fffaf0] py-3 pl-11 pr-11 text-sm text-ink-900 placeholder:text-ink-400 focus-ring hover:border-ink-300"
           />
           {search && (
             <button
@@ -96,7 +96,7 @@ export default function CompaniesPage() {
         ) : error ? (
           <ErrorPanel message={error} onRetry={() => fetchCompanies(search.trim(), pagination.page || 1)} />
         ) : companies.length === 0 ? (
-          <div className="surface rounded-lg">
+          <div className="surface rounded-2xl">
             <EmptyState
               icon={Building2}
               title={search.trim() ? `No companies match “${search.trim()}”` : 'No companies listed yet'}
@@ -133,13 +133,13 @@ export default function CompaniesPage() {
                   <Link
                     key={company.id || company.slug}
                     to={`/companies/${company.slug}`}
-                    className="surface group flex flex-col overflow-hidden rounded-lg transition-shadow hover:shadow-lift"
+                    className="surface group flex flex-col overflow-hidden rounded-2xl transition-shadow hover:shadow-lift"
                   >
                     {/* Cover strip with overlapping logo */}
                     <div className="h-14 shrink-0 bg-gradient-to-r from-brand-800 via-brand-600 to-brand-500" aria-hidden="true" />
                     <div className="flex flex-1 flex-col px-5 pb-5">
                       <div className="-mt-8 mb-3 flex items-end justify-between gap-3">
-                        <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-ink-200 bg-white text-lg font-bold text-brand-700 shadow-soft">
+                        <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-ink-200 bg-[#fffaf0] text-lg font-bold text-brand-700 shadow-soft">
                           {logo ? (
                             <img src={logo} alt="" className="h-full w-full object-cover" />
                           ) : (

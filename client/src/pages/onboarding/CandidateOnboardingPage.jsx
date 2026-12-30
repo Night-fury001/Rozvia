@@ -244,7 +244,7 @@ export default function CandidateOnboardingPage() {
                   ? 'border-brand-600 bg-brand-600 text-white'
                   : i < step
                     ? 'border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100'
-                    : 'border-ink-200 bg-white text-ink-400'
+                    : 'border-ink-200 bg-[#fffaf0] text-ink-400'
               }`}
             >
               {i < step ? <Check className="h-3.5 w-3.5" /> : <span>{i + 1}</span>}
@@ -362,7 +362,7 @@ export default function CandidateOnboardingPage() {
                 onChange={(e) => setSkillSearch(e.target.value)}
                 placeholder="Search skills…"
                 aria-label="Search skills"
-                className="w-full rounded-2xl border border-ink-200 bg-white py-2.5 pl-11 pr-4 text-sm text-ink-900 placeholder:text-ink-400 focus-ring hover:border-ink-300"
+                className="w-full rounded-2xl border border-ink-200 bg-[#fffaf0] py-2.5 pl-11 pr-4 text-sm text-ink-900 placeholder:text-ink-400 focus-ring hover:border-ink-300"
               />
             </div>
 
@@ -385,7 +385,7 @@ export default function CandidateOnboardingPage() {
                     key={skill.id || skill.name}
                     type="button"
                     onClick={() => addSkill(skill.name)}
-                    className="inline-flex items-center gap-1 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-sm text-ink-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus-ring"
+                    className="inline-flex items-center gap-1 rounded-full border border-ink-200 bg-[#fffaf0] px-3 py-1.5 text-sm text-ink-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus-ring"
                   >
                     <Plus className="h-3.5 w-3.5" /> {skill.name}
                   </button>
@@ -467,7 +467,7 @@ export default function CandidateOnboardingPage() {
                         key={name}
                         type="button"
                         onClick={() => addRole(name)}
-                        className="rounded-full border border-ink-200 bg-white px-2.5 py-1 text-xs text-ink-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus-ring"
+                        className="rounded-full border border-ink-200 bg-[#fffaf0] px-2.5 py-1 text-xs text-ink-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus-ring"
                       >
                         + {name}
                       </button>
@@ -522,7 +522,7 @@ export default function CandidateOnboardingPage() {
                   role="switch"
                   aria-checked={openToRemote}
                   onClick={() => setOpenToRemote((v) => !v)}
-                  className="flex w-full items-center justify-between rounded-2xl border border-ink-200 bg-white px-4 py-2.5 text-sm focus-ring hover:border-ink-300"
+                  className="flex w-full items-center justify-between rounded-2xl border border-ink-200 bg-[#fffaf0] px-4 py-2.5 text-sm focus-ring hover:border-ink-300"
                 >
                   <span className="text-ink-700">{openToRemote ? 'Yes, remote is fine' : 'No, on-site / hybrid only'}</span>
                   <span
@@ -530,7 +530,7 @@ export default function CandidateOnboardingPage() {
                     className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${openToRemote ? 'bg-brand-500' : 'bg-ink-200'}`}
                   >
                     <span
-                      className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${openToRemote ? 'left-[22px]' : 'left-0.5'}`}
+                      className={`absolute top-0.5 h-5 w-5 rounded-full bg-[#fffaf0] shadow transition-all ${openToRemote ? 'left-[22px]' : 'left-0.5'}`}
                     />
                   </span>
                 </button>

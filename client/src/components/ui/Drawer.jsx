@@ -23,9 +23,9 @@ export default function Drawer({ isOpen, onClose, title, children, side = 'right
             animate={{ x: 0 }}
             exit={{ x: offscreenX }}
             transition={{ type: 'spring', damping: 32, stiffness: 300 }}
-            className={`relative ml-auto ${side === 'left' ? 'mr-auto ml-0' : ''} h-full w-full ${widthClassName} bg-white shadow-xl overflow-y-auto`}
+            className={`relative ml-auto ${side === 'left' ? 'mr-auto ml-0' : ''} h-full w-full ${widthClassName} bg-[#fffaf0] shadow-xl overflow-y-auto`}
           >
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-ink-100 bg-white/95 backdrop-blur px-6 py-4">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-ink-100 bg-[#fffaf0]/95 backdrop-blur px-6 py-4">
               {title && <h3 className="text-lg font-semibold text-ink-900">{title}</h3>}
               <button
                 onClick={onClose}

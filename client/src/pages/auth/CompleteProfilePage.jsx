@@ -56,7 +56,7 @@ export default function CompleteProfilePage() {
     >
       <form
         onSubmit={onSubmit}
-        className="relative w-full max-w-md rounded-3xl border border-cream-200 bg-white p-8 shadow-soft"
+        className="relative w-full max-w-md rounded-3xl border border-cream-200 bg-[#fffaf0] p-8 shadow-soft"
       >
         <div className="mb-6 flex flex-col items-center text-center">
           <RozviaLogo className="h-12 w-12" />
@@ -108,7 +108,7 @@ export default function CompleteProfilePage() {
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           placeholder="Your full name"
-          className="w-full rounded-lg border border-cream-300 bg-cream-50 px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-forest-500"
+          className="w-full rounded-2xl border border-cream-300 bg-cream-50 px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-forest-500"
         />
 
         <button

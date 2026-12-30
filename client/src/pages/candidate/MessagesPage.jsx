@@ -156,7 +156,7 @@ export default function MessagesPage() {
                     const mine = m.senderId === user?.id || m.sender?.id === user?.id || m.isMine;
                     return (
                       <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-[80%] rounded-3xl px-4 py-2.5 text-sm ${mine ? 'bg-forest-600 text-white rounded-br-md' : 'bg-white border border-cream-200 text-ink-800 rounded-bl-md'}`}>
+                        <div className={`max-w-[80%] rounded-3xl px-4 py-2.5 text-sm ${mine ? 'bg-forest-600 text-white rounded-br-md' : 'bg-[#fffaf0] border border-cream-200 text-ink-800 rounded-bl-md'}`}>
                           <p className="whitespace-pre-wrap break-words">{m.body}</p>
                           {m.createdAt && (
                             <p className={`text-[11px] mt-1 ${mine ? 'text-forest-100' : 'text-ink-400'}`}>{formatDateTime(m.createdAt)}</p>
@@ -172,7 +172,7 @@ export default function MessagesPage() {
                 <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={2}
                   placeholder="Write a message…"
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(e); } }}
-                  className="flex-1 resize-none rounded-2xl border border-ink-200 bg-white px-4 py-2.5 text-sm focus-ring" />
+                  className="flex-1 resize-none rounded-2xl border border-ink-200 bg-[#fffaf0] px-4 py-2.5 text-sm focus-ring" />
                 <Button type="submit" icon={Send} isLoading={sending} disabled={!draft.trim()}>Send</Button>
               </form>
             </>

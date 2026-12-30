@@ -126,7 +126,7 @@ export default function LoginPage() {
 
       <GoogleSignInButton
         dividerLabel="or continue with"
-        className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full border border-ink-300 bg-white px-5 py-3 text-base font-semibold text-ink-800 shadow-sm transition hover:border-brand-600 hover:bg-brand-50 active:scale-[0.99] focus-ring disabled:opacity-60 sm:text-sm"
+        className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full border border-ink-300 bg-[#fffaf0] px-5 py-3 text-base font-semibold text-ink-800 shadow-soft transition hover:border-brand-600 hover:bg-brand-50 active:scale-[0.99] focus-ring disabled:opacity-60 sm:text-sm"
       />
 
       <p className="mt-5 flex items-start justify-center gap-1.5 text-center text-xs leading-relaxed text-ink-400">

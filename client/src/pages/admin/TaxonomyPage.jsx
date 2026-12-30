@@ -175,7 +175,7 @@ export default function TaxonomyPage() {
         </Button>
       </div>
 
-      <div className="inline-flex rounded-2xl border border-ink-200 bg-white p-1">
+      <div className="inline-flex rounded-2xl border border-ink-200 bg-[#fffaf0] p-1">
         {TABS.map((t) => (
           <button
             key={t.key}

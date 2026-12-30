@@ -27,7 +27,7 @@ const Input = forwardRef(
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : hint ? hintId : undefined}
             className={clsx(
-              'min-h-[48px] w-full rounded-[12px] border bg-white px-3.5 py-3 text-base text-ink-900 shadow-sm transition placeholder:text-ink-400 focus-ring sm:text-sm',
+              'min-h-[48px] w-full rounded-[12px] border bg-[#fffaf0] px-3.5 py-3 text-base text-ink-900 shadow-soft transition placeholder:text-ink-400 focus-ring sm:text-sm',
               error
                 ? 'border-rose-300 focus-visible:ring-rose-300'
                 : 'border-ink-300 hover:border-ink-400 focus:border-brand-600',

@@ -173,7 +173,7 @@ export default function RecruiterOnboardingPage() {
                   ? 'border-brand-600 bg-brand-600 text-white'
                   : i < step
                     ? 'border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100'
-                    : 'border-ink-200 bg-white text-ink-400'
+                    : 'border-ink-200 bg-[#fffaf0] text-ink-400'
               }`}
             >
               {i < step ? <Check className="h-3.5 w-3.5" /> : <span>{i + 1}</span>}

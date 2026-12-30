@@ -9,7 +9,7 @@ export default function EmptyState({ icon: Icon, title, description, action }) {
       className="flex flex-col items-center justify-center text-center py-12 px-6"
     >
       {Icon && (
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
           <Icon className="w-7 h-7" />
         </div>
       )}

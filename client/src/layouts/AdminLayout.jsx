@@ -34,8 +34,8 @@ function SidebarContent({ onNavigate }) {
           onClick={onNavigate}
           className={({ isActive }) =>
             clsx(
-              'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-              isActive ? 'bg-brand-50 text-brand-700 shadow-[inset_3px_0_0_#0b7268]' : 'text-ink-600 hover:bg-ink-100 hover:text-ink-900'
+              'flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-medium transition-colors',
+              isActive ? 'bg-brand-100 text-brand-700 ' : 'text-ink-600 hover:bg-ink-100 hover:text-ink-900'
             )
           }
         >
@@ -69,7 +69,7 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-cream-50">
-      <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 flex-col border-r border-ink-200 bg-white">
+      <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 flex-col border-r border-ink-200 bg-[#fffaf0]">
         <div className="flex items-center gap-2 px-5 py-5 text-lg font-bold tracking-tight text-ink-900">
           <RozviaLogo className="h-8 w-8" />
           Rozvia
@@ -95,7 +95,7 @@ export default function AdminLayout() {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="relative flex h-full w-64 flex-col bg-white"
+              className="relative flex h-full w-64 flex-col bg-[#fffaf0]"
             >
               <div className="flex items-center justify-between px-5 py-5">
                 <span className="text-lg font-bold tracking-tight text-ink-900">Rozvia</span>
@@ -110,7 +110,7 @@ export default function AdminLayout() {
       </AnimatePresence>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-ink-200 bg-white px-5 py-3.5">
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-ink-200 bg-[#fffaf0] px-5 py-3.5">
           <button
             onClick={() => setMobileOpen(true)}
             className="rounded-full p-2 text-ink-500 hover:bg-ink-100 lg:hidden"
@@ -137,14 +137,14 @@ export default function AdminLayout() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -6, scale: 0.97 }}
                     transition={{ duration: 0.16 }}
-                    className="absolute right-0 mt-2 w-52 rounded-lg border border-ink-200 bg-white p-1.5 shadow-lg"
+                    className="absolute right-0 mt-2 w-52 rounded-2xl border border-ink-200 bg-[#fffaf0] p-1.5 shadow-lg"
                   >
                     <div className="px-3 py-2 border-b border-ink-200 mb-1">
                       <p className="text-xs text-ink-400 truncate">{user?.email}</p>
                     </div>
                     <button
                       onClick={handleLogout}
-                      className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-rose-600 hover:bg-rose-50"
+                      className="flex w-full items-center gap-2 rounded-full px-3.5 py-2.5 text-sm text-rose-600 hover:bg-rose-50"
                     >
                       <LogOut className="w-4 h-4" />
                       Log out

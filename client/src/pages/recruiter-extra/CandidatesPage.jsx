@@ -65,7 +65,7 @@ export default function CandidatesPage() {
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" />
           <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             placeholder="Search by name, headline or keyword…"
-            className="w-full rounded-2xl border border-ink-200 bg-white py-2.5 pl-10 pr-4 text-sm focus-ring" />
+            className="w-full rounded-2xl border border-ink-200 bg-[#fffaf0] py-2.5 pl-10 pr-4 text-sm focus-ring" />
         </div>
         <Select placeholder="Any skill" containerClassName="w-48" value={skill}
           onChange={(e) => { setSkill(e.target.value); setPage(1); }}

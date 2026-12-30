@@ -55,7 +55,7 @@ export default function NotificationBell({ variant = 'icon' }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.18 }}
-            className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-1.5rem)] max-h-[26rem] overflow-y-auto rounded-lg border border-ink-200 bg-white shadow-lg z-40"
+            className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-1.5rem)] max-h-[26rem] overflow-y-auto rounded-2xl border border-ink-200 bg-[#fffaf0] shadow-lg z-40"
           >
             <div className="flex items-center justify-between border-b border-ink-100 px-4 py-3">
               <p className="text-sm font-semibold text-ink-900">Notifications</p>
@@ -76,7 +76,7 @@ export default function NotificationBell({ variant = 'icon' }) {
                 {notifications.map((n) => (
                   <li
                     key={n.id}
-                    className={`px-4 py-3 text-sm ${n.isRead ? 'bg-white' : 'bg-brand-50'}`}
+                    className={`px-4 py-3 text-sm ${n.isRead ? 'bg-[#fffaf0]' : 'bg-brand-50'}`}
                   >
                     <div className="flex items-start gap-2">
                       <div className="min-w-0 flex-1">

@@ -7,7 +7,7 @@ const VARIANTS = {
   primary:
     'bg-brand-600 text-white hover:bg-brand-700 hover:shadow-lift disabled:bg-ink-300 disabled:shadow-none',
   secondary:
-    'bg-white text-ink-600 border border-ink-500 hover:border-ink-900 hover:text-ink-900 hover:bg-ink-100 disabled:opacity-50',
+    'bg-[#fffaf0] text-ink-600 border border-ink-500 hover:border-ink-900 hover:text-ink-900 hover:bg-ink-100 disabled:opacity-50',
   ghost: 'bg-transparent text-ink-600 hover:bg-ink-100 hover:text-ink-900 disabled:opacity-50',
   danger: 'bg-rose-600 text-white hover:bg-rose-700 disabled:bg-rose-300',
   emerald: 'bg-glow-emerald text-white hover:bg-emerald-600 disabled:bg-emerald-200',

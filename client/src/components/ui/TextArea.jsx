@@ -13,7 +13,7 @@ const TextArea = forwardRef(({ label, error, hint, rows = 4, className, containe
         ref={ref}
         rows={rows}
         className={clsx(
-          'w-full rounded-md border bg-white px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400 transition-colors focus-ring resize-none',
+          'w-full rounded-md border bg-[#fffaf0] px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400 transition-colors focus-ring resize-none',
           error ? 'border-rose-300 focus-visible:ring-rose-300' : 'border-ink-500 hover:border-ink-900 focus:border-ink-900',
           className
         )}

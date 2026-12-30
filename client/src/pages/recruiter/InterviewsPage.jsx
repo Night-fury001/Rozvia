@@ -18,7 +18,7 @@ const MODE_ICON = { VIDEO: Video, PHONE: Phone, ONSITE: MapPin };
 const MODE_LABEL = { VIDEO: 'Video call', PHONE: 'Phone call', ONSITE: 'On-site' };
 
 const STATUS_STYLE = {
-  SCHEDULED:   { background: '#e6f4f2', color: '#0b7268' },
+  SCHEDULED:   { background: '#eef4ec', color: '#2f5d33' },
   COMPLETED:   { background: '#f3f4f6', color: '#374151' },
   CANCELLED:   { background: '#fee2e2', color: '#b91c1c' },
   RESCHEDULED: { background: '#fef3c7', color: '#92400e' },
@@ -52,7 +52,7 @@ function InterviewCard({ app, index }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.05 }}
-      className="bg-white border border-cream-200 rounded-2xl shadow-soft overflow-hidden"
+      className="bg-[#fffaf0] border border-cream-200 rounded-2xl shadow-soft overflow-hidden"
     >
       {/* Header row */}
       <div className="flex items-center gap-4 p-5">
@@ -71,7 +71,7 @@ function InterviewCard({ app, index }) {
         {/* Match score */}
         {app.matchScore != null && (
           <div className="shrink-0 text-center">
-            <p className="text-lg font-bold" style={{ color: '#0b7268' }}>
+            <p className="text-lg font-bold" style={{ color: '#2f5d33' }}>
               {Math.round(app.matchScore)}%
             </p>
             <p className="text-[10px] text-ink-400">match</p>
@@ -109,12 +109,12 @@ function InterviewCard({ app, index }) {
       {/* Action links */}
       <div className="px-5 pb-4 flex gap-2 border-t border-cream-100 pt-3">
         <Link to="/recruiter/applications"
-          className="rounded-lg border border-cream-300 px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-cream-50 transition-colors inline-flex items-center gap-1">
+          className="rounded-2xl border border-cream-300 px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-cream-50 transition-colors inline-flex items-center gap-1">
           <ExternalLink className="w-3 h-3" />
           View Application
         </Link>
         <button onClick={toggle}
-          className="rounded-lg border border-cream-300 px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-cream-50 transition-colors inline-flex items-center gap-1">
+          className="rounded-2xl border border-cream-300 px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-cream-50 transition-colors inline-flex items-center gap-1">
           <CalendarClock className="w-3 h-3" />
           {expanded ? 'Hide interviews' : 'View interviews'}
         </button>
@@ -136,7 +136,7 @@ function InterviewCard({ app, index }) {
                 const isPast = new Date(iv.scheduledAt) < new Date();
                 return (
                   <div key={iv.id}
-                    className="flex items-start gap-3 bg-white border border-cream-200 rounded-xl p-3">
+                    className="flex items-start gap-3 bg-[#fffaf0] border border-cream-200 rounded-xl p-3">
                     <div className="shrink-0 flex h-9 w-9 items-center justify-center rounded-xl bg-forest-50">
                       <Icon className="w-4 h-4 text-forest-600" />
                     </div>
@@ -165,7 +165,7 @@ function InterviewCard({ app, index }) {
                       {iv.meetingLink && (
                         <a href={iv.meetingLink} target="_blank" rel="noopener noreferrer"
                           className="text-xs font-medium mt-0.5 inline-flex items-center gap-1"
-                          style={{ color: '#0b7268' }}>
+                          style={{ color: '#2f5d33' }}>
                           <ExternalLink className="w-3 h-3" />
                           Join meeting
                         </a>
@@ -242,7 +242,7 @@ export default function InterviewsPage() {
             ].map(tab => (
               <button key={tab.key} onClick={() => setFilter(tab.key)}
                 className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                  filter === tab.key ? 'bg-white text-ink-900 shadow-soft' : 'text-ink-500 hover:text-ink-700'
+                  filter === tab.key ? 'bg-[#fffaf0] text-ink-900 shadow-soft' : 'text-ink-500 hover:text-ink-700'
                 }`}>
                 {tab.label}
               </button>
@@ -253,7 +253,7 @@ export default function InterviewsPage() {
 
       {/* Upcoming interviews summary bar */}
       {upcoming.length > 0 && (
-        <div className="bg-white border border-cream-200 rounded-2xl p-4 shadow-soft">
+        <div className="bg-[#fffaf0] border border-cream-200 rounded-2xl p-4 shadow-soft">
           <div className="flex items-center gap-2 mb-3">
             <CalendarClock className="w-4 h-4 text-forest-600" />
             <p className="text-sm font-semibold text-ink-800">
@@ -295,7 +295,7 @@ export default function InterviewsPage() {
           action={
             <Link to="/recruiter/applications"
               className="inline-block rounded-full px-5 py-2 text-sm font-semibold text-white"
-              style={{ background: '#0b7268' }}>
+              style={{ background: '#2f5d33' }}>
               View Applications
             </Link>
           }

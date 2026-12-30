@@ -8,6 +8,12 @@
   }
   body {
     @apply bg-cream-50 text-ink-900 antialiased;
+    background-image: radial-gradient(60rem 30rem at 110% -10%, rgba(244,217,176,.55), transparent 60%), radial-gradient(50rem 26rem at -10% 0%, rgba(219,232,216,.5), transparent 60%);
+    background-attachment: fixed;
+  }
+  h1, h2 {
+    font-family: Fraunces, Georgia, 'Times New Roman', serif;
+    letter-spacing: -0.01em;
   }
   ::selection {
     @apply bg-brand-100 text-brand-900;
@@ -31,7 +37,7 @@
   /* White card on the warm-grey page background: 8px radius, subtle
      border and shadow. */
   .surface {
-    @apply bg-white border border-ink-200/80 rounded-lg shadow-sm;
+    @apply bg-[#fffaf0] border border-ink-200/70 rounded-2xl shadow-soft;
   }
   .grain-overlay {
     @apply pointer-events-none absolute inset-0 bg-grain rounded-[inherit];
@@ -40,7 +46,7 @@
     @apply outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white;
   }
   .skeleton {
-    @apply relative overflow-hidden bg-ink-100 rounded-md;
+    @apply relative overflow-hidden bg-ink-100 rounded-2xl;
   }
   .skeleton::after {
     content: '';

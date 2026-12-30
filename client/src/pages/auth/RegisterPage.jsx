@@ -100,7 +100,7 @@ export default function RegisterPage() {
                   'relative min-h-[104px] rounded-[16px] border p-3.5 text-left transition focus-ring active:scale-[0.99]',
                   selected
                     ? 'border-brand-700 bg-brand-50 ring-1 ring-brand-700'
-                    : 'border-ink-300 bg-white hover:border-brand-600 hover:bg-brand-50/50'
+                    : 'border-ink-300 bg-[#fffaf0] hover:border-brand-600 hover:bg-brand-50/50'
                 )}
               >
                 {selected && (
@@ -198,7 +198,7 @@ export default function RegisterPage() {
 
       <GoogleSignInButton
         dividerLabel="or sign up with"
-        className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full border border-ink-300 bg-white px-5 py-3 text-base font-semibold text-ink-800 shadow-sm transition hover:border-brand-600 hover:bg-brand-50 active:scale-[0.99] focus-ring disabled:opacity-60 sm:text-sm"
+        className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full border border-ink-300 bg-[#fffaf0] px-5 py-3 text-base font-semibold text-ink-800 shadow-soft transition hover:border-brand-600 hover:bg-brand-50 active:scale-[0.99] focus-ring disabled:opacity-60 sm:text-sm"
       />
     </AuthShell>
   );

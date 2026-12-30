@@ -56,7 +56,7 @@ function IdentityCard() {
       ];
 
   return (
-    <section className="surface overflow-hidden rounded-lg" aria-label={isAuthenticated ? 'Your profile' : 'Join Rozvia'}>
+    <section className="surface overflow-hidden rounded-2xl" aria-label={isAuthenticated ? 'Your profile' : 'Join Rozvia'}>
       {/* Cover strip with overlapping avatar */}
       <div className="h-14 bg-gradient-to-r from-brand-800 via-brand-600 to-brand-500" aria-hidden="true" />
       <div className="px-4 pb-4">
@@ -64,7 +64,7 @@ function IdentityCard() {
           {isAuthenticated ? (
             <Avatar src={profile?.avatarUrl} name={name} size="lg" className="ring-4 ring-white" />
           ) : (
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white ring-4 ring-white">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#fffaf0] ring-4 ring-white">
               <RozviaLogo className="h-10 w-10" />
             </span>
           )}
@@ -143,14 +143,16 @@ function SearchHeroCard({ categories }) {
       : '/register?role=RECRUITER';
 
   return (
-    <section className="surface rounded-lg p-5 sm:p-6" aria-label="Search jobs">
-      <h1 className="text-2xl font-bold leading-snug text-ink-900 sm:text-3xl">
-        Find work that fits you.
+    <section className="surface relative overflow-hidden rounded-3xl p-5 sm:p-7" aria-label="Search jobs">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-peach-200/60 blur-2xl" />
+      <p className="relative text-xs font-bold uppercase tracking-[0.14em] text-rust-500">Rozvia · Human connections</p>
+      <h1 className="relative mt-2 font-display text-3xl font-semibold leading-tight text-ink-900 sm:text-4xl">
+        Your journey to the perfect fit starts here.
       </h1>
-      <p className="mt-1.5 text-sm leading-relaxed text-ink-500 sm:text-base">
-        Search by role and city, compare verified companies, and see an honest match score for every job against your profile.
+      <p className="relative mt-2 text-sm leading-relaxed text-ink-500 sm:text-base">
+        Where human connections meet intelligent insights. Search by role and city, compare verified companies, and see an honest match score for every job against your profile.
       </p>
-      <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+      <form onSubmit={onSubmit} className="relative mt-5 flex flex-col gap-2.5 sm:flex-row">
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
           <input
@@ -158,7 +160,7 @@ function SearchHeroCard({ categories }) {
             onChange={(e) => setKeyword(e.target.value)}
             placeholder="Job title, company, or keyword"
             aria-label="Search by job title, company, or keyword"
-            className="min-h-[48px] w-full rounded-full border border-ink-200 bg-white py-3 pl-10 pr-4 text-base text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus-ring sm:text-sm"
+            className="min-h-[48px] w-full rounded-full border border-ink-200 bg-[#fffaf0] py-3 pl-10 pr-4 text-base text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus-ring sm:text-sm"
           />
         </div>
         <div className="relative min-w-0 flex-1 sm:max-w-[190px]">
@@ -168,7 +170,7 @@ function SearchHeroCard({ categories }) {
             onChange={(e) => setLocation(e.target.value)}
             placeholder="City or location"
             aria-label="Search by city or location"
-            className="min-h-[48px] w-full rounded-full border border-ink-200 bg-white py-3 pl-10 pr-4 text-base text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus-ring sm:text-sm"
+            className="min-h-[48px] w-full rounded-full border border-ink-200 bg-[#fffaf0] py-3 pl-10 pr-4 text-base text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus-ring sm:text-sm"
           />
         </div>
         {categories.length > 0 && (
@@ -176,7 +178,7 @@ function SearchHeroCard({ categories }) {
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
             aria-label="Job category"
-            className="min-h-[48px] w-full rounded-full border border-ink-200 bg-white px-4 py-3 text-sm text-ink-700 hover:border-ink-300 focus-ring sm:w-44"
+            className="min-h-[48px] w-full rounded-full border border-ink-200 bg-[#fffaf0] px-4 py-3 text-sm text-ink-700 hover:border-ink-300 focus-ring sm:w-44"
           >
             <option value="">All categories</option>
             {categories.map((c) => (
@@ -191,10 +193,17 @@ function SearchHeroCard({ categories }) {
           Search jobs
         </button>
       </form>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div aria-hidden="true" className="relative mt-5 flex items-center">
+        {['AR','SK','MP','JT','NS'].map((ini,i)=>(
+          <span key={ini} className={`flex h-10 w-10 items-center justify-center rounded-full text-[11px] font-bold ring-4 ring-[#fffaf0] ${i%2?'bg-rust-200 text-rust-600':'bg-brand-200 text-brand-800'} ${i?'-ml-2.5':''}`}>{ini}</span>
+        ))}
+        <span className="ml-3 h-px flex-1 bg-ink-300/50" />
+        <span className="ml-3 hidden rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-700 sm:inline">Match cards, honest scores</span>
+      </div>
+      <div className="relative mt-4 grid gap-3 sm:grid-cols-2">
         <Link
           to="/jobs"
-          className="group flex min-h-[64px] items-center gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-left transition-colors hover:border-brand-300 hover:bg-brand-100 focus-ring"
+          className="group flex min-h-[64px] items-center gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-left transition-colors hover:border-brand-300 hover:bg-brand-100 focus-ring"
         >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white">
             <UserSearch className="h-5 w-5" />
@@ -207,7 +216,7 @@ function SearchHeroCard({ categories }) {
         </Link>
         <Link
           to={hiringTo}
-          className="group flex min-h-[64px] items-center gap-3 rounded-lg border border-rust-200 bg-rust-50 px-4 py-3 text-left transition-colors hover:border-rust-300 hover:bg-rust-100 focus-ring"
+          className="group flex min-h-[64px] items-center gap-3 rounded-2xl border border-rust-200 bg-rust-50 px-4 py-3 text-left transition-colors hover:border-rust-300 hover:bg-rust-100 focus-ring"
         >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rust-500 text-white">
             <Building className="h-5 w-5" />
@@ -235,7 +244,7 @@ function FeaturedJobs({ jobs, isLoading, error }) {
       {isLoading ? (
         <div className="space-y-3" aria-busy="true">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="surface rounded-lg p-5">
+            <div key={i} className="surface rounded-2xl p-5">
               <div className="skeleton h-4 w-2/3" />
               <div className="skeleton mt-2.5 h-3.5 w-1/3" />
               <div className="skeleton mt-4 h-3.5 w-1/2" />
@@ -243,13 +252,13 @@ function FeaturedJobs({ jobs, isLoading, error }) {
           ))}
         </div>
       ) : error ? (
-        <div className="surface rounded-lg p-5 text-sm text-ink-500">
+        <div className="surface rounded-2xl p-5 text-sm text-ink-500">
           We couldn&apos;t load featured jobs right now.{' '}
           <Link to="/jobs" className="font-semibold text-brand-600 hover:underline">Browse all open jobs</Link>{' '}
           instead.
         </div>
       ) : jobs.length === 0 ? (
-        <div className="surface rounded-lg p-5 text-sm text-ink-500">
+        <div className="surface rounded-2xl p-5 text-sm text-ink-500">
           No open roles are listed yet. Check back soon, or{' '}
           <Link to="/companies" className="font-semibold text-brand-600 hover:underline">explore companies</Link>{' '}
           hiring on Rozvia.
@@ -268,7 +277,7 @@ function FeaturedJobs({ jobs, isLoading, error }) {
 function CategoriesCard({ categories }) {
   if (categories.length === 0) return null;
   return (
-    <section className="surface rounded-lg p-5" aria-label="Browse by category">
+    <section className="surface rounded-2xl p-5" aria-label="Browse by category">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-base font-bold text-ink-900">Browse by category</h2>
         <Link to="/categories" className="shrink-0 text-sm font-semibold text-brand-600 hover:underline">
@@ -282,7 +291,7 @@ function CategoriesCard({ categories }) {
             <Link
               key={category.id}
               to={`/jobs?categoryId=${encodeURIComponent(category.id)}`}
-              className="rounded-full border border-ink-200 bg-white px-3.5 py-1.5 text-sm font-medium text-ink-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+              className="rounded-full border border-ink-200 bg-[#fffaf0] px-3.5 py-1.5 text-sm font-medium text-ink-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
             >
               {category.name}
               {open > 0 && <span className="ml-1.5 text-xs text-ink-400">{open}</span>}
@@ -296,7 +305,7 @@ function CategoriesCard({ categories }) {
 
 function TopCompaniesCard({ companies, isLoading }) {
   return (
-    <section className="surface rounded-lg p-5" aria-label="Companies hiring">
+    <section className="surface rounded-2xl p-5" aria-label="Companies hiring">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-base font-bold text-ink-900">Companies hiring</h2>
         <Link to="/companies" className="shrink-0 text-sm font-semibold text-brand-600 hover:underline">
@@ -368,7 +377,7 @@ function SalaryInsightsCard({ salaries, isLoading }) {
   if (!isLoading && rows.length === 0) return null;
 
   return (
-    <section className="surface rounded-lg p-5" aria-label="Salary insights">
+    <section className="surface rounded-2xl p-5" aria-label="Salary insights">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-base font-bold text-ink-900">Salary insights</h2>
         <Link to="/salaries" className="shrink-0 text-sm font-semibold text-brand-600 hover:underline">
@@ -411,7 +420,7 @@ function ExploreCard() {
     { to: '/about', label: 'About Rozvia', icon: Info },
   ];
   return (
-    <section className="surface rounded-lg p-5" aria-label="Explore Rozvia">
+    <section className="surface rounded-2xl p-5" aria-label="Explore Rozvia">
       <h2 className="text-base font-bold text-ink-900">Explore</h2>
       <ul className="mt-2">
         {links.map(({ to, label, icon: Icon }) => (
@@ -533,7 +542,7 @@ export default function LandingPage() {
                 body: 'Track applications, save jobs, and get notified when recruiters schedule interviews.',
               },
             ].map(({ icon: Icon, title, body }) => (
-              <div key={title} className="surface rounded-lg p-5">
+              <div key={title} className="surface rounded-2xl p-5">
                 <span className="flex h-9 w-9 items-center justify-center rounded-md bg-brand-50 text-brand-600">
                   <Icon className="h-5 w-5" />
                 </span>

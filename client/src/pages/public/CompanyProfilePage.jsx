@@ -19,7 +19,7 @@ import {
 
 function Section({ icon: Icon, title, children }) {
   return (
-    <section className="surface rounded-lg p-5 sm:p-6">
+    <section className="surface rounded-2xl p-5 sm:p-6">
       <h2 className="flex items-center gap-2 text-base font-bold text-ink-900">
         <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-50 text-brand-600">
           <Icon className="h-4 w-4" />
@@ -84,7 +84,7 @@ export default function CompanyProfilePage() {
   if (notFound) {
     return (
       <PageBody>
-        <div className="surface rounded-lg">
+        <div className="surface rounded-2xl">
           <EmptyState
             icon={Building2}
             title="Company not found"
@@ -144,14 +144,14 @@ export default function CompanyProfilePage() {
       </Link>
 
       {/* Cover banner header with overlapping logo */}
-      <header className="surface mt-4 overflow-hidden rounded-lg">
+      <header className="surface mt-4 overflow-hidden rounded-2xl">
         {company.banner ? (
           <img src={company.banner} alt="" className="h-28 w-full object-cover sm:h-36" />
         ) : (
           <div className="h-28 bg-gradient-to-r from-brand-800 via-brand-600 to-brand-500 sm:h-36" aria-hidden="true" />
         )}
         <div className="px-5 pb-6 sm:px-7">
-          <div className="-mt-12 mb-3 flex h-24 w-24 items-center justify-center overflow-hidden rounded-md border border-ink-200 bg-white text-2xl font-bold text-brand-700 shadow-soft">
+          <div className="-mt-12 mb-3 flex h-24 w-24 items-center justify-center overflow-hidden rounded-md border border-ink-200 bg-[#fffaf0] text-2xl font-bold text-brand-700 shadow-soft">
             {companyLogo(company) ? (
               <img src={companyLogo(company)} alt={company.name || ''} className="h-full w-full object-cover" />
             ) : (
@@ -182,7 +182,7 @@ export default function CompanyProfilePage() {
                 href={website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-brand-600 bg-white px-5 py-2 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 focus-ring"
+                className="inline-flex items-center gap-2 rounded-full border border-brand-600 bg-[#fffaf0] px-5 py-2 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 focus-ring"
               >
                 <ExternalLink className="h-4 w-4" />
                 Visit website
@@ -249,7 +249,7 @@ export default function CompanyProfilePage() {
               Open roles at {company.name}
             </h2>
             {openJobs.length === 0 ? (
-              <div className="surface mt-3 rounded-lg">
+              <div className="surface mt-3 rounded-2xl">
                 <EmptyState
                   icon={Briefcase}
                   title="No open roles right now"
@@ -267,7 +267,7 @@ export default function CompanyProfilePage() {
                   <li key={job.id || job.slug}>
                     <Link
                       to={`/jobs/${job.slug}`}
-                      className="surface group flex flex-col gap-2 rounded-lg p-5 transition-shadow hover:shadow-lift sm:flex-row sm:items-center sm:justify-between"
+                      className="surface group flex flex-col gap-2 rounded-2xl p-5 transition-shadow hover:shadow-lift sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0">
                         <h3 className="font-semibold text-ink-900 group-hover:text-brand-600 group-hover:underline">{job.title}</h3>
@@ -300,7 +300,7 @@ export default function CompanyProfilePage() {
         </div>
 
         <aside className="space-y-6">
-          <section className="surface rounded-lg p-5 sm:p-6">
+          <section className="surface rounded-2xl p-5 sm:p-6">
             <h2 className="text-base font-bold text-ink-900">Company facts</h2>
             <dl className="mt-4 space-y-3">
               {facts.map(({ icon: Icon, label, value }) => (
@@ -341,7 +341,7 @@ export default function CompanyProfilePage() {
             )}
           </section>
 
-          <section className="rounded-lg border border-brand-200 bg-brand-50 p-5 sm:p-6">
+          <section className="rounded-2xl border border-brand-200 bg-brand-50 p-5 sm:p-6">
             <h2 className="text-base font-bold text-brand-800">Want a role like these?</h2>
             <p className="mt-1.5 text-sm leading-relaxed text-brand-700">
               Create a free profile and Rozvia will score every open role against your skills.

@@ -15,7 +15,7 @@ import { formatRelativeTime, getInitials } from '../../utils/formatters';
 
 // Application status → pipeline stage label + style
 const PIPELINE_STAGES = [
-  { key: 'PENDING',      label: 'Applied',     style: { background: '#e6f4f2', color: '#0b7268', border: '1px solid #93d1c8' } },
+  { key: 'PENDING',      label: 'Applied',     style: { background: '#eef4ec', color: '#2f5d33', border: '1px solid #b7d0b2' } },
   { key: 'SHORTLISTED',  label: 'Shortlisted', style: { background: '#fdf0e0', color: '#b45309', border: '1px solid #fcd34d' } },
   { key: 'INTERVIEWING', label: 'Interview',   style: { background: '#fef3c7', color: '#92400e', border: '1px solid #fcd34d' } },
   { key: 'OFFERED',      label: 'Offered',     style: { background: '#ffedd5', color: '#c2410c', border: '1px solid #fed7aa' } },
@@ -24,11 +24,11 @@ const PIPELINE_STAGES = [
 
 // Status colour for application status badge
 const STATUS_STYLE = {
-  PENDING:     { background: '#e6f4f2', color: '#0b7268' },
+  PENDING:     { background: '#eef4ec', color: '#2f5d33' },
   SHORTLISTED: { background: '#fdf0e0', color: '#b45309' },
   INTERVIEWING:{ background: '#fef3c7', color: '#92400e' },
   OFFERED:     { background: '#ffedd5', color: '#c2410c' },
-  ACCEPTED:    { background: '#e6f4f2', color: '#0b7268' },
+  ACCEPTED:    { background: '#eef4ec', color: '#2f5d33' },
   REJECTED:    { background: '#fee2e2', color: '#b91c1c' },
   WITHDRAWN:   { background: '#f3f4f6', color: '#6b7280' },
 };
@@ -115,7 +115,7 @@ export default function RecruiterDashboardPage() {
           <motion.div key={stat.label}
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="bg-white border border-cream-200 rounded-xl p-4 shadow-soft text-center"
+            className="bg-[#fffaf0] border border-cream-200 rounded-xl p-4 shadow-soft text-center"
           >
             <p className="text-2xl font-display font-bold text-ink-900">{stat.value}</p>
             <p className="text-xs text-ink-500 mt-1">{stat.label}</p>
@@ -139,13 +139,13 @@ export default function RecruiterDashboardPage() {
           </div>
 
           {/* Job sourcing focus — real open jobs */}
-          <div className="bg-white border border-cream-200 rounded-xl p-4 shadow-soft">
+          <div className="bg-[#fffaf0] border border-cream-200 rounded-xl p-4 shadow-soft">
             <p className="text-sm font-semibold text-ink-800 mb-2">Job Sourcing Focus</p>
             {data.jobsByStatus?.OPEN > 0 ? (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-ink-600">{data.jobsByStatus.OPEN} active job{data.jobsByStatus.OPEN > 1 ? 's' : ''}</span>
-                  <Link to="/recruiter/jobs" className="text-xs font-medium" style={{ color: '#0b7268' }}>View all →</Link>
+                  <Link to="/recruiter/jobs" className="text-xs font-medium" style={{ color: '#2f5d33' }}>View all →</Link>
                 </div>
                 {data.jobsByStatus?.DRAFT > 0 && (
                   <p className="text-xs text-ink-400">{data.jobsByStatus.DRAFT} draft{data.jobsByStatus.DRAFT > 1 ? 's' : ''} pending publish</p>
@@ -156,7 +156,7 @@ export default function RecruiterDashboardPage() {
                 <p className="text-xs text-ink-400 mb-2">No active jobs yet</p>
                 <Link to="/recruiter/jobs/new"
                   className="text-xs font-semibold rounded-full px-3 py-1.5 text-white"
-                  style={{ background: '#0b7268' }}>
+                  style={{ background: '#2f5d33' }}>
                   Post a job
                 </Link>
               </div>
@@ -164,7 +164,7 @@ export default function RecruiterDashboardPage() {
           </div>
 
           {/* AI Pipeline Feed — real counts */}
-          <div className="bg-white border border-cream-200 rounded-xl p-4 shadow-soft">
+          <div className="bg-[#fffaf0] border border-cream-200 rounded-xl p-4 shadow-soft">
             <p className="text-sm font-semibold text-ink-800 mb-3">Application Pipeline</p>
             {data.totalApplications === 0 ? (
               <p className="text-xs text-ink-400 text-center py-3">No applications yet. Post a job to start receiving candidates.</p>
@@ -218,12 +218,12 @@ export default function RecruiterDashboardPage() {
                       </div>
                       {app.matchScore != null && (
                         <p className="text-[10px] text-ink-500 mb-1.5">
-                          AI Match: <span className="font-semibold" style={{ color: '#0b7268' }}>{Math.round(app.matchScore)}%</span>
+                          AI Match: <span className="font-semibold" style={{ color: '#2f5d33' }}>{Math.round(app.matchScore)}%</span>
                         </p>
                       )}
                       <div className="flex gap-2">
                         <Link to="/recruiter/applications"
-                          className="rounded-lg border border-cream-300 px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-cream-100 transition-colors">
+                          className="rounded-2xl border border-cream-300 px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-cream-100 transition-colors">
                           Review
                         </Link>
                       </div>
@@ -239,7 +239,7 @@ export default function RecruiterDashboardPage() {
         <div className="space-y-4">
 
           {/* Real notifications */}
-          <div className="bg-white border border-cream-200 rounded-xl p-4 shadow-soft">
+          <div className="bg-[#fffaf0] border border-cream-200 rounded-xl p-4 shadow-soft">
             <div className="flex items-center justify-between mb-3">
               <p className="text-sm font-semibold text-ink-800">Recent Activity</p>
               {notifications.filter(n => !n.isRead).length > 0 && (
@@ -256,7 +256,7 @@ export default function RecruiterDashboardPage() {
                 {notifications.map(n => (
                   <div key={n.id} className={`flex items-start gap-2.5 ${!n.isRead ? 'opacity-100' : 'opacity-65'}`}>
                     <div className="h-7 w-7 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0"
-                      style={{ background: n.type === 'APPLICATION_STATUS' ? '#0b7268' : n.type === 'INTERVIEW_SCHEDULED' ? '#d97706' : '#7a9fa8' }}>
+                      style={{ background: n.type === 'APPLICATION_STATUS' ? '#2f5d33' : n.type === 'INTERVIEW_SCHEDULED' ? '#d97706' : '#7a9fa8' }}>
                       {n.type === 'APPLICATION_STATUS' ? 'AP' : n.type === 'INTERVIEW_SCHEDULED' ? 'IV' : 'NT'}
                     </div>
                     <div className="min-w-0">
@@ -264,7 +264,7 @@ export default function RecruiterDashboardPage() {
                       <p className="text-[10px] text-ink-500 mt-0.5 leading-snug line-clamp-2">{n.message}</p>
                       <p className="text-[10px] text-ink-400 mt-0.5">{formatRelativeTime(n.createdAt)}</p>
                     </div>
-                    {!n.isRead && <span className="h-2 w-2 rounded-full shrink-0 mt-1" style={{ background: '#0b7268' }} />}
+                    {!n.isRead && <span className="h-2 w-2 rounded-full shrink-0 mt-1" style={{ background: '#2f5d33' }} />}
                   </div>
                 ))}
               </div>
@@ -272,7 +272,7 @@ export default function RecruiterDashboardPage() {
           </div>
 
           {/* Upcoming interviews — real data */}
-          <div className="bg-white border border-cream-200 rounded-xl p-4 shadow-soft">
+          <div className="bg-[#fffaf0] border border-cream-200 rounded-xl p-4 shadow-soft">
             <div className="flex items-center justify-between mb-3">
               <p className="text-sm font-semibold text-ink-800">Upcoming Interviews</p>
               <CalendarClock className="w-4 h-4 text-ink-400" />
@@ -308,13 +308,13 @@ export default function RecruiterDashboardPage() {
         <div className="space-y-4">
 
           {/* Application activity chart — real data */}
-          <div className="bg-white border border-cream-200 rounded-xl p-4 shadow-soft">
+          <div className="bg-[#fffaf0] border border-cream-200 rounded-xl p-4 shadow-soft">
             <p className="text-sm font-semibold text-ink-800 mb-3">Application Activity</p>
 
             {/* Real status breakdown */}
             <div className="grid grid-cols-2 gap-1.5 mb-3">
               {PIPELINE_STAGES.map(stage => (
-                <div key={stage.key} className="flex items-center justify-between rounded-lg px-2 py-1.5"
+                <div key={stage.key} className="flex items-center justify-between rounded-2xl px-2 py-1.5"
                   style={stage.style}>
                   <span className="text-[10px] font-medium">{stage.label}</span>
                   <span className="text-[11px] font-bold">{data.applicationsByStatus?.[stage.key] ?? 0}</span>
@@ -333,11 +333,11 @@ export default function RecruiterDashboardPage() {
                   <AreaChart data={chartData}>
                     <defs>
                       <linearGradient id="rGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%"  stopColor="#0b7268" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#0b7268" stopOpacity={0} />
+                        <stop offset="5%"  stopColor="#2f5d33" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#2f5d33" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <Area type="monotone" dataKey="applications" stroke="#0b7268" strokeWidth={1.5} fill="url(#rGrad)" />
+                    <Area type="monotone" dataKey="applications" stroke="#2f5d33" strokeWidth={1.5} fill="url(#rGrad)" />
                     <XAxis dataKey="day" tick={{ fontSize: 9, fill: '#9a8060' }} axisLine={false} tickLine={false} />
                     <Tooltip contentStyle={{ background: '#fff', border: '1px solid #ede0cc', borderRadius: 8, fontSize: 11 }} />
                   </AreaChart>
@@ -354,7 +354,7 @@ export default function RecruiterDashboardPage() {
                 <div className="flex flex-wrap gap-1">
                   {skillTags.map(tag => (
                     <span key={tag} className="rounded-full px-2 py-0.5 text-[10px] font-medium"
-                      style={{ background: '#e6f4f2', color: '#0b7268', border: '1px solid #93d1c8' }}>
+                      style={{ background: '#eef4ec', color: '#2f5d33', border: '1px solid #b7d0b2' }}>
                       {tag}
                     </span>
                   ))}
@@ -374,7 +374,7 @@ export default function RecruiterDashboardPage() {
                 {data.jobsByStatus?.OPEN === 0 && (
                   <Link to="/recruiter/jobs/new"
                     className="mt-2 inline-block text-xs font-semibold"
-                    style={{ color: '#0b7268' }}>
+                    style={{ color: '#2f5d33' }}>
                     Post your first job →
                   </Link>
                 )}

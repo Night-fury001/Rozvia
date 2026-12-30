@@ -152,7 +152,7 @@ function SkillsPicker({ skillCatalog, setSkillCatalog, selectedSkillIds, setValu
           {selectedSkills.map(skill => (
             <span key={skill.id}
               className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-white"
-              style={{ background: '#0b7268' }}>
+              style={{ background: '#2f5d33' }}>
               {skill.name}
               <button type="button" onClick={() => toggle(skill.id)} className="ml-0.5 hover:opacity-70">
                 <X className="w-3 h-3" />
@@ -178,7 +178,7 @@ function SkillsPicker({ skillCatalog, setSkillCatalog, selectedSkillIds, setValu
         <button type="button" onClick={addCustomSkill}
           disabled={isCreating || !customInput.trim()}
           className="shrink-0 rounded-full px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 transition-colors"
-          style={{ background: '#0b7268' }}>
+          style={{ background: '#2f5d33' }}>
           {isCreating ? '…' : 'Add'}
         </button>
       </div>
@@ -201,7 +201,7 @@ function SkillsPicker({ skillCatalog, setSkillCatalog, selectedSkillIds, setValu
               className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                 active
                   ? 'bg-forest-500 border-forest-500 text-white'
-                  : 'bg-white border-cream-200 text-ink-600 hover:border-forest-400 hover:text-forest-600'
+                  : 'bg-[#fffaf0] border-cream-200 text-ink-600 hover:border-forest-400 hover:text-forest-600'
               }`}>
               {skill.name}
               {active && <X className="w-3 h-3 inline ml-1" />}

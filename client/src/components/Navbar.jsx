@@ -78,7 +78,7 @@ export default function Navbar() {
     'block rounded-md px-3 py-2 text-sm text-ink-700 hover:bg-ink-100 hover:text-ink-900';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-200 bg-white">
+    <header className="sticky top-0 z-40 border-b border-ink-200/70 bg-cream-50/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-stretch gap-1 px-3 sm:gap-2 sm:px-4">
         {/* Logo + search */}
         <div className="flex min-w-0 items-center gap-2 py-2">
@@ -96,7 +96,7 @@ export default function Navbar() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search jobs"
               aria-label="Search jobs"
-              className="h-9 w-40 rounded-md border border-transparent bg-cream-100 pl-8 pr-3 text-sm text-ink-900 placeholder:text-ink-500 transition-all focus:w-56 focus:border-ink-300 focus:bg-white focus:outline-none lg:w-52 lg:focus:w-64"
+              className="h-9 w-40 rounded-full border border-ink-200 bg-[#fffaf0] pl-8 pr-3 text-sm text-ink-900 placeholder:text-ink-500 transition-all focus:w-56 focus:border-ink-300 focus:bg-white focus:outline-none lg:w-52 lg:focus:w-64"
             />
           </form>
         </div>
@@ -136,7 +136,7 @@ export default function Navbar() {
                     exit={{ opacity: 0, y: -6, scale: 0.98 }}
                     transition={{ duration: 0.16 }}
                     role="menu"
-                    className="absolute right-0 top-full mt-1 w-64 max-w-[calc(100vw-1.5rem)] rounded-lg border border-ink-200 bg-white p-1.5 shadow-lg"
+                    className="absolute right-0 top-full mt-1 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-ink-200 bg-[#fffaf0] p-1.5 shadow-lg"
                   >
                     <div className="flex items-center gap-3 border-b border-ink-100 px-3 py-2.5">
                       <Avatar src={profile?.avatarUrl} name={displayName} size="md" />
@@ -187,7 +187,7 @@ export default function Navbar() {
               </Link>
               <Link
                 to="/login"
-                className="whitespace-nowrap rounded-full border border-brand-600 px-4 py-1.5 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 hover:shadow-[inset_0_0_0_1px_#0b7268]"
+                className="whitespace-nowrap rounded-full border border-brand-600 px-4 py-1.5 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 hover:shadow-[inset_0_0_0_1px_#2f5d33]"
               >
                 Sign in
               </Link>

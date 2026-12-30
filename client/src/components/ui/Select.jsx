@@ -15,7 +15,7 @@ const Select = forwardRef(
           <select
             ref={ref}
             className={clsx(
-              'w-full appearance-none rounded-md border bg-white px-3 py-2 pr-10 text-sm text-ink-900 transition-colors focus-ring',
+              'w-full appearance-none rounded-md border bg-[#fffaf0] px-3 py-2 pr-10 text-sm text-ink-900 transition-colors focus-ring',
               error ? 'border-rose-300 focus-visible:ring-rose-300' : 'border-ink-500 hover:border-ink-900 focus:border-ink-900',
               className
             )}

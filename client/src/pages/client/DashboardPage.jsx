@@ -10,7 +10,7 @@ import { SkeletonList } from '../../components/ui/Skeleton';
 import { formatRelativeTime, getInitials } from '../../utils/formatters';
 
 // ── Colour pool for avatar initials ──────────────────────────────────────────
-const AVATAR_COLORS = ['#b45309', '#0b7268', '#d97706', '#2e9487', '#7a5c9a', '#7a9fa8'];
+const AVATAR_COLORS = ['#b45309', '#2f5d33', '#d97706', '#2e9487', '#7a5c9a', '#7a9fa8'];
 function colorFor(str) {
   let h = 0;
   for (let i = 0; i < (str || '').length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
@@ -20,7 +20,7 @@ function colorFor(str) {
 // ── Notification-type → icon initials + colour ────────────────────────────────
 function notifMeta(type) {
   switch (type) {
-    case 'APPLICATION_STATUS': return { label: 'AP', color: '#0b7268' };
+    case 'APPLICATION_STATUS': return { label: 'AP', color: '#2f5d33' };
     case 'INTERVIEW_SCHEDULED': return { label: 'IV', color: '#d97706' };
     case 'JOB_MATCH':           return { label: 'AI', color: '#b45309' };
     case 'SYSTEM_ALERT':        return { label: 'SY', color: '#7a9fa8' };
@@ -40,12 +40,12 @@ const STATUS_LABEL = {
   WITHDRAWN:   'Withdrawn',
 };
 const STATUS_COLOR = {
-  PENDING:     { background: '#e6f4f2', color: '#0b7268' },
+  PENDING:     { background: '#eef4ec', color: '#2f5d33' },
   REVIEWING:   { background: '#fdf0e0', color: '#b45309' },
   SHORTLISTED: { background: '#fef3c7', color: '#92400e' },
   INTERVIEWING:{ background: '#dbeafe', color: '#1d4ed8' },
   OFFERED:     { background: '#ede9fe', color: '#6d28d9' },
-  ACCEPTED:    { background: '#e6f4f2', color: '#0b7268' },
+  ACCEPTED:    { background: '#eef4ec', color: '#2f5d33' },
   REJECTED:    { background: '#fee2e2', color: '#b91c1c' },
   WITHDRAWN:   { background: '#f3f4f6', color: '#6b7280' },
 };
@@ -58,10 +58,10 @@ function CircularGauge({ value = 0 }) {
   return (
     <svg width="128" height="128" viewBox="0 0 128 128" aria-label={`${value}% profile completeness`}>
       <circle cx={cx} cy={cy} r={r} fill="none" stroke="#ede0cc" strokeWidth="12" />
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke="#0b7268" strokeWidth="12"
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="#2f5d33" strokeWidth="12"
         strokeDasharray={`${dash} ${circ - dash}`} strokeLinecap="round"
         transform={`rotate(-90 ${cx} ${cy})`} />
-      <text x={cx} y={cy - 6} textAnchor="middle" fill="#0b7268" fontSize="24"
+      <text x={cx} y={cy - 6} textAnchor="middle" fill="#2f5d33" fontSize="24"
         fontWeight="700" fontFamily="system-ui">{value}%</text>
       <text x={cx} y={cy + 12} textAnchor="middle" fill="#5a4030" fontSize="11"
         fontFamily="system-ui">Overall Fit</text>
@@ -154,7 +154,7 @@ export default function DashboardPage() {
           <h2 className="text-base font-semibold text-ink-800">Insights &amp; Analytics</h2>
 
           {/* AI Matching Hub — real profileCompleteness */}
-          <div className="bg-white border border-cream-200 rounded-2xl p-5 shadow-soft">
+          <div className="bg-[#fffaf0] border border-cream-200 rounded-2xl p-5 shadow-soft">
             <p className="text-sm font-semibold text-ink-800 mb-3">Your AI Matching Hub</p>
             <div className="flex justify-center mb-2">
               <CircularGauge value={data.profileCompleteness || 0} />
@@ -166,7 +166,7 @@ export default function DashboardPage() {
               <Link
                 to="/client/profile"
                 className="block text-center text-xs font-semibold mb-3"
-                style={{ color: '#0b7268' }}
+                style={{ color: '#2f5d33' }}
               >
                 Complete your profile →
               </Link>
@@ -175,7 +175,7 @@ export default function DashboardPage() {
             {/* Real status breakdown */}
             <div className="border-t border-cream-100 pt-3 grid grid-cols-2 gap-2">
               {Object.entries(data.applicationsByStatus || {}).map(([status, count]) => (
-                <div key={status} className="flex items-center justify-between rounded-lg px-2 py-1.5"
+                <div key={status} className="flex items-center justify-between rounded-2xl px-2 py-1.5"
                   style={{ background: STATUS_COLOR[status]?.background || '#f3f4f6' }}>
                   <span className="text-[10px] font-medium" style={{ color: STATUS_COLOR[status]?.color || '#374151' }}>
                     {STATUS_LABEL[status] || status}
@@ -186,7 +186,7 @@ export default function DashboardPage() {
                 </div>
               ))}
               {data.savedJobsCount > 0 && (
-                <div className="flex items-center justify-between rounded-lg px-2 py-1.5"
+                <div className="flex items-center justify-between rounded-2xl px-2 py-1.5"
                   style={{ background: '#fdf6ef' }}>
                   <span className="text-[10px] font-medium text-ink-600">Saved Jobs</span>
                   <span className="text-[11px] font-bold text-ink-700">{data.savedJobsCount}</span>
@@ -196,10 +196,10 @@ export default function DashboardPage() {
           </div>
 
           {/* Application Activity — real data distributed across 7 days */}
-          <div className="bg-white border border-cream-200 rounded-2xl p-5 shadow-soft">
+          <div className="bg-[#fffaf0] border border-cream-200 rounded-2xl p-5 shadow-soft">
             <p className="text-sm font-semibold text-ink-800 mb-1">Application Activity</p>
             <div className="flex items-center gap-3 mb-3 flex-wrap">
-              {[['Applied','#0b7268'],['Reviewing','#d97706'],['Shortlisted','#b45309'],['Interview','#94a3b8']].map(([l,c]) => (
+              {[['Applied','#2f5d33'],['Reviewing','#d97706'],['Shortlisted','#b45309'],['Interview','#94a3b8']].map(([l,c]) => (
                 <div key={l} className="flex items-center gap-1">
                   <span className="h-2 w-2 rounded-full" style={{ background: c }} />
                   <span className="text-[10px] text-ink-500">{l}</span>
@@ -212,14 +212,14 @@ export default function DashboardPage() {
               <ResponsiveContainer width="100%" height={120}>
                 <AreaChart data={chartData}>
                   <defs>
-                    {[['g1','#0b7268'],['g2','#d97706'],['g3','#b45309'],['g4','#94a3b8']].map(([id,c]) => (
+                    {[['g1','#2f5d33'],['g2','#d97706'],['g3','#b45309'],['g4','#94a3b8']].map(([id,c]) => (
                       <linearGradient key={id} id={id} x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor={c} stopOpacity={0.35} />
                         <stop offset="95%" stopColor={c} stopOpacity={0} />
                       </linearGradient>
                     ))}
                   </defs>
-                  <Area type="monotone" dataKey="applied"     stroke="#0b7268" strokeWidth={1.5} fill="url(#g1)" />
+                  <Area type="monotone" dataKey="applied"     stroke="#2f5d33" strokeWidth={1.5} fill="url(#g1)" />
                   <Area type="monotone" dataKey="screened"    stroke="#d97706" strokeWidth={1.5} fill="url(#g2)" />
                   <Area type="monotone" dataKey="shortlisted" stroke="#b45309" strokeWidth={1.5} fill="url(#g3)" />
                   <Area type="monotone" dataKey="interview"   stroke="#94a3b8" strokeWidth={1.5} fill="url(#g4)" />
@@ -242,12 +242,12 @@ export default function DashboardPage() {
           </div>
 
           {recentApps.length === 0 ? (
-            <div className="bg-white border border-cream-200 rounded-2xl p-8 shadow-soft text-center">
+            <div className="bg-[#fffaf0] border border-cream-200 rounded-2xl p-8 shadow-soft text-center">
               <p className="text-ink-400 text-sm mb-3">You haven't applied to any jobs yet.</p>
               <Link
                 to="/jobs"
                 className="inline-block rounded-full px-5 py-2 text-sm font-semibold text-white"
-                style={{ background: '#0b7268' }}
+                style={{ background: '#2f5d33' }}
               >
                 Browse Jobs
               </Link>
@@ -258,7 +258,7 @@ export default function DashboardPage() {
               const companyName = app.job?.company?.name || 'Company';
               const statusStyle = STATUS_COLOR[app.status] || STATUS_COLOR.PENDING;
               return (
-                <div key={app.id} className="bg-white border border-cream-200 rounded-2xl p-5 shadow-soft">
+                <div key={app.id} className="bg-[#fffaf0] border border-cream-200 rounded-2xl p-5 shadow-soft">
                   <div className="flex items-start gap-3 mb-3">
                     {/* Company logo or initials */}
                     {app.job?.company?.logo ? (
@@ -290,7 +290,7 @@ export default function DashboardPage() {
                   {app.matchScore != null && (
                     <div className="flex items-center gap-1.5 mb-2">
                       <span className="text-[10px] text-ink-500">AI Match:</span>
-                      <span className="text-[11px] font-semibold" style={{ color: '#0b7268' }}>
+                      <span className="text-[11px] font-semibold" style={{ color: '#2f5d33' }}>
                         {Math.round(app.matchScore)}%
                       </span>
                     </div>
@@ -313,13 +313,13 @@ export default function DashboardPage() {
                   <div className="flex gap-2">
                     <Link
                       to={`/jobs/${app.job?.slug}`}
-                      className="flex-1 rounded-lg border border-cream-300 py-2 text-xs font-medium text-ink-700 hover:bg-cream-50 transition-colors text-center"
+                      className="flex-1 rounded-2xl border border-cream-300 py-2 text-xs font-medium text-ink-700 hover:bg-cream-50 transition-colors text-center"
                     >
                       View Job
                     </Link>
                     <Link
                       to="/client/applications"
-                      className="flex-1 rounded-lg border border-cream-300 py-2 text-xs font-medium text-ink-700 hover:bg-cream-50 transition-colors text-center"
+                      className="flex-1 rounded-2xl border border-cream-300 py-2 text-xs font-medium text-ink-700 hover:bg-cream-50 transition-colors text-center"
                     >
                       All Applications
                     </Link>
@@ -333,7 +333,7 @@ export default function DashboardPage() {
             <Link
               to="/client/applications"
               className="block text-center text-sm font-medium py-2"
-              style={{ color: '#0b7268' }}
+              style={{ color: '#2f5d33' }}
             >
               View all {data.totalApplications} applications →
             </Link>
@@ -347,7 +347,7 @@ export default function DashboardPage() {
           </h2>
 
           {/* Quick Highlights — real notifications */}
-          <div className="bg-white border border-cream-200 rounded-2xl p-5 shadow-soft">
+          <div className="bg-[#fffaf0] border border-cream-200 rounded-2xl p-5 shadow-soft">
             <div className="flex items-center justify-between mb-3">
               <p className="text-sm font-semibold text-ink-800">Quick Highlights</p>
               {data.unreadNotifications > 0 && (
@@ -398,7 +398,7 @@ export default function DashboardPage() {
               </p>
               <Link
                 to="/client/profile"
-                className="block w-full rounded-lg border border-cream-300 bg-white py-2 text-xs font-medium text-ink-700 hover:bg-cream-50 transition-colors text-center"
+                className="block w-full rounded-2xl border border-cream-300 bg-[#fffaf0] py-2 text-xs font-medium text-ink-700 hover:bg-cream-50 transition-colors text-center"
               >
                 Improve Profile
               </Link>
@@ -407,11 +407,11 @@ export default function DashboardPage() {
 
           {/* Quick stat cards */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-white border border-cream-200 rounded-xl p-4 shadow-soft text-center">
+            <div className="bg-[#fffaf0] border border-cream-200 rounded-xl p-4 shadow-soft text-center">
               <p className="text-2xl font-display font-bold text-ink-900">{data.totalApplications || 0}</p>
               <p className="text-[10px] text-ink-500 mt-1">Total Applied</p>
             </div>
-            <div className="bg-white border border-cream-200 rounded-xl p-4 shadow-soft text-center">
+            <div className="bg-[#fffaf0] border border-cream-200 rounded-xl p-4 shadow-soft text-center">
               <p className="text-2xl font-display font-bold text-ink-900">{data.savedJobsCount || 0}</p>
               <p className="text-[10px] text-ink-500 mt-1">Saved Jobs</p>
             </div>

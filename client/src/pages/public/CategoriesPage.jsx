@@ -82,7 +82,7 @@ export default function CategoriesPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter categories…"
             aria-label="Filter categories"
-            className="w-full rounded-2xl border border-ink-200 bg-white py-3 pl-11 pr-11 text-sm text-ink-900 shadow-soft placeholder:text-ink-400 focus-ring hover:border-ink-300"
+            className="w-full rounded-2xl border border-ink-200 bg-[#fffaf0] py-3 pl-11 pr-11 text-sm text-ink-900 shadow-soft placeholder:text-ink-400 focus-ring hover:border-ink-300"
           />
           {search && (
             <button

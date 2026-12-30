@@ -77,7 +77,7 @@ export default function ActivityLogPage() {
                   key={i}
                   onClick={() => fetchLogs(i + 1)}
                   className={`h-9 w-9 rounded-xl text-sm font-medium transition-colors ${
-                    pagination.page === i + 1 ? 'bg-brand-600 text-white' : 'bg-white border border-ink-200 text-ink-600 hover:bg-ink-100'
+                    pagination.page === i + 1 ? 'bg-brand-600 text-white' : 'bg-[#fffaf0] border border-ink-200 text-ink-600 hover:bg-ink-100'
                   }`}
                 >
                   {i + 1}

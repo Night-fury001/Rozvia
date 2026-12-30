@@ -9,7 +9,7 @@ const COLUMNS = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-ink-200 bg-cream-50">
+    <footer className="border-t border-ink-200 bg-cream-100/60">
       <div className="mx-auto max-w-6xl px-4 py-8">
         <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
           <div>
@@ -20,7 +20,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="mt-2 text-[13px] leading-relaxed text-ink-500">
-              Find work that fits you — AI-matched jobs, verified companies, honest match scores.
+              Human connections, powered by intelligent insights — find work that fits you.
             </p>
           </div>
           {COLUMNS.map(([title, links]) => (

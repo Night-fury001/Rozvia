@@ -25,7 +25,7 @@ function CandidateCard({ application, onOpen, isDragging }) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       className={clsx(
-        'w-full rounded-2xl border border-ink-100 bg-white p-3.5 text-left shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all cursor-grab active:cursor-grabbing',
+        'w-full rounded-2xl border border-ink-100 bg-[#fffaf0] p-3.5 text-left shadow-soft hover:shadow-md hover:-translate-y-0.5 transition-all cursor-grab active:cursor-grabbing',
         isDragging && 'opacity-40'
       )}
     >
@@ -126,7 +126,7 @@ export default function JobPipelinePage() {
             <Sparkles className="w-3.5 h-3.5 text-brand-500" /> ranked by AI match
           </p>
         </div>
-        <div className="inline-flex rounded-2xl border border-ink-200 bg-white p-1">
+        <div className="inline-flex rounded-2xl border border-ink-200 bg-[#fffaf0] p-1">
           <button
             onClick={() => setView('kanban')}
             className={clsx(

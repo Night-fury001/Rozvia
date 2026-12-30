@@ -90,7 +90,7 @@ export default function UsersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by email…"
-            className="w-full rounded-2xl border border-ink-200 bg-white py-2.5 pl-10 pr-4 text-sm focus-ring"
+            className="w-full rounded-2xl border border-ink-200 bg-[#fffaf0] py-2.5 pl-10 pr-4 text-sm focus-ring"
           />
         </div>
         <Select placeholder="All roles" options={ROLE_OPTIONS} value={role} onChange={(e) => setRole(e.target.value)} containerClassName="w-40" />

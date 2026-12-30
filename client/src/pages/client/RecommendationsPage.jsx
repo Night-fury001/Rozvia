@@ -75,7 +75,7 @@ export default function RecommendationsPage() {
 
           <div className="grid sm:grid-cols-2 gap-3">
             {/* Skills status */}
-            <div className={`flex items-start gap-3 rounded-xl p-3 ${hasSkills ? 'bg-green-50 border border-green-200' : 'bg-white border border-amber-200'}`}>
+            <div className={`flex items-start gap-3 rounded-xl p-3 ${hasSkills ? 'bg-green-50 border border-green-200' : 'bg-[#fffaf0] border border-amber-200'}`}>
               {hasSkills
                 ? <CheckCircle className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
                 : <XCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />}
@@ -86,7 +86,7 @@ export default function RecommendationsPage() {
                 {!hasSkills && (
                   <>
                     <p className="text-xs text-ink-500 mt-0.5">Add the skills you know to enable skill-match scoring (40% of total score).</p>
-                    <Link to="/client/profile" className="text-xs font-semibold mt-1 inline-block" style={{ color: '#0b7268' }}>
+                    <Link to="/client/profile" className="text-xs font-semibold mt-1 inline-block" style={{ color: '#2f5d33' }}>
                       Add skills →
                     </Link>
                   </>
@@ -103,7 +103,7 @@ export default function RecommendationsPage() {
             </div>
 
             {/* Resume status */}
-            <div className={`flex items-start gap-3 rounded-xl p-3 ${hasResume ? 'bg-green-50 border border-green-200' : 'bg-white border border-amber-200'}`}>
+            <div className={`flex items-start gap-3 rounded-xl p-3 ${hasResume ? 'bg-green-50 border border-green-200' : 'bg-[#fffaf0] border border-amber-200'}`}>
               {hasResume
                 ? <CheckCircle className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
                 : <Upload className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />}
@@ -114,7 +114,7 @@ export default function RecommendationsPage() {
                 {!hasResume && (
                   <>
                     <p className="text-xs text-ink-500 mt-0.5">Upload your resume (PDF/DOCX) to enable semantic AI matching (60% of total score).</p>
-                    <Link to="/client/profile" className="text-xs font-semibold mt-1 inline-block" style={{ color: '#0b7268' }}>
+                    <Link to="/client/profile" className="text-xs font-semibold mt-1 inline-block" style={{ color: '#2f5d33' }}>
                       Upload resume →
                     </Link>
                   </>
@@ -182,7 +182,7 @@ export default function RecommendationsPage() {
                         {matchedSkills.map(skill => (
                           <span key={skill}
                             className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium"
-                            style={{ background: '#e6f4f2', color: '#0b7268', border: '1px solid #93d1c8' }}>
+                            style={{ background: '#eef4ec', color: '#2f5d33', border: '1px solid #b7d0b2' }}>
                             ✓ {skill}
                           </span>
                         ))}
@@ -240,7 +240,7 @@ export default function RecommendationsPage() {
 
                     <Link
                       to={`/jobs/${rec.job.slug}`}
-                      className="mt-3 block text-center rounded-lg border border-cream-300 py-1.5 text-xs font-medium text-ink-700 hover:bg-cream-50 transition-colors"
+                      className="mt-3 block text-center rounded-2xl border border-cream-300 py-1.5 text-xs font-medium text-ink-700 hover:bg-cream-50 transition-colors"
                     >
                       View & Apply
                     </Link>

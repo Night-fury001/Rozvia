@@ -123,7 +123,7 @@ export default function PricingPage() {
               <Button variant="secondary">Create free account</Button>
             </Link>
             <Link to="/jobs">
-              <Button variant="ghost" className="text-white hover:bg-white/10">Browse jobs first</Button>
+              <Button variant="ghost" className="text-white hover:bg-[#fffaf0]/10">Browse jobs first</Button>
             </Link>
           </div>
         </div>

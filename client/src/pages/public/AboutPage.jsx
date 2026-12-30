@@ -120,12 +120,12 @@ export default function AboutPage() {
               <Button variant="secondary">Create free account</Button>
             </Link>
             <Link to="/jobs">
-              <Button variant="ghost" className="text-white hover:bg-white/10" icon={Briefcase}>
+              <Button variant="ghost" className="text-white hover:bg-[#fffaf0]/10" icon={Briefcase}>
                 Browse jobs
               </Button>
             </Link>
             <Link to="/companies">
-              <Button variant="ghost" className="text-white hover:bg-white/10" icon={Building2}>
+              <Button variant="ghost" className="text-white hover:bg-[#fffaf0]/10" icon={Building2}>
                 Explore companies
               </Button>
             </Link>

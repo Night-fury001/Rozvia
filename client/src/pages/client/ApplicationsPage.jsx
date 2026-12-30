@@ -121,7 +121,7 @@ export default function ApplicationsPage() {
               'shrink-0 rounded-full px-4 py-1.5 text-sm font-medium border transition-colors',
               statusFilter === tab.value
                 ? 'bg-brand-600 text-white border-brand-600'
-                : 'bg-white text-ink-600 border-ink-200 hover:border-ink-300'
+                : 'bg-[#fffaf0] text-ink-600 border-ink-200 hover:border-ink-300'
             )}
           >
             {tab.label}

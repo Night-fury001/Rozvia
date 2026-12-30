@@ -51,7 +51,7 @@ export default function JobCard({ job, index = 0, isSaved, onToggleSave, matchSc
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.4), ease: [0.16, 1, 0.3, 1] }}
-      className="surface relative rounded-lg p-4 sm:p-5"
+      className="surface relative rounded-3xl p-4 transition-shadow hover:shadow-glow sm:p-5"
     >
       {onToggleSave && (
         <button
@@ -70,7 +70,7 @@ export default function JobCard({ job, index = 0, isSaved, onToggleSave, matchSc
           to={`/jobs/${job.slug}`}
           aria-hidden="true"
           tabIndex={-1}
-          className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-ink-200 bg-brand-50 text-sm font-bold text-brand-700"
+          className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-ink-200 bg-brand-100 text-sm font-bold text-brand-700"
         >
           {job.company?.logo ? (
             <img src={job.company.logo} alt="" className="h-full w-full object-cover" />
@@ -118,7 +118,7 @@ export default function JobCard({ job, index = 0, isSaved, onToggleSave, matchSc
               {missingSkills.slice(0, 4).map(skill => (
                 <span
                   key={skill}
-                  className="rounded-full border border-ink-200 bg-cream-50 px-2.5 py-0.5 text-[11px] font-medium text-ink-500"
+                  className="rounded-full border border-peach-200 bg-peach-100 px-2.5 py-0.5 text-[11px] font-medium text-ink-600"
                 >
                   {skill}
                 </span>

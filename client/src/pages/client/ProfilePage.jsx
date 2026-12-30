@@ -60,7 +60,7 @@ export default function ProfilePage() {
   return (
     <div className="space-y-5">
       {/* Cover + avatar profile header card */}
-      <header className="surface overflow-hidden rounded-lg">
+      <header className="surface overflow-hidden rounded-2xl">
         <div className="h-20 bg-gradient-to-r from-brand-800 via-brand-600 to-brand-500 sm:h-24" aria-hidden="true" />
         <div className="px-5 pb-5 sm:px-7">
           <div className="-mt-12 mb-3">
@@ -89,7 +89,7 @@ export default function ProfilePage() {
       </header>
 
       {/* Section tabs */}
-      <div className="surface flex gap-2 overflow-x-auto rounded-lg p-2" role="tablist" aria-label="Profile sections">
+      <div className="surface flex gap-2 overflow-x-auto rounded-2xl p-2" role="tablist" aria-label="Profile sections">
         {TABS.map((tab) => (
           <button
             key={tab.key}
@@ -100,7 +100,7 @@ export default function ProfilePage() {
               'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-ring',
               activeTab === tab.key
                 ? 'border-brand-600 bg-brand-600 text-white'
-                : 'border-transparent bg-white text-ink-600 hover:bg-cream-50 hover:text-ink-900'
+                : 'border-transparent bg-[#fffaf0] text-ink-600 hover:bg-cream-50 hover:text-ink-900'
             )}
           >
             <tab.icon className="h-3.5 w-3.5" />
@@ -110,7 +110,7 @@ export default function ProfilePage() {
       </div>
 
       {/* Active section card (tabs render their own surface cards) */}
-      <div className="[&_.surface]:rounded-lg">
+      <div className="[&_.surface]:rounded-2xl">
         <ActiveComponent profile={profile} onRefresh={fetchProfile} />
       </div>
     </div>

@@ -34,7 +34,7 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-3 bottom-3 z-40 rounded-full border border-ink-200 bg-[#fffaf0]/95 shadow-soft backdrop-blur md:hidden"
     >
       <ul className="mx-auto flex max-w-lg items-stretch">
         {items.map(({ to, label, icon: Icon, end }) => (
@@ -44,8 +44,8 @@ export default function MobileBottomNav() {
               end={end}
               className={({ isActive }) =>
                 clsx(
-                  'flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition-colors',
-                  isActive ? 'text-brand-700' : 'text-ink-500 hover:text-ink-900'
+                  'mx-1 my-1.5 flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[11px] font-medium transition-colors',
+                  isActive ? 'bg-brand-100 text-brand-700' : 'text-ink-500 hover:text-ink-900'
                 )
               }
             >

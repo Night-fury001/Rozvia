@@ -199,11 +199,11 @@ export default function JobDetailPage() {
       <motion.header
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="surface overflow-hidden rounded-lg"
+        className="surface overflow-hidden rounded-2xl"
       >
         <div className="h-20 bg-gradient-to-r from-brand-800 via-brand-600 to-brand-500 sm:h-24" aria-hidden="true" />
         <div className="px-5 pb-6 sm:px-7">
-          <div className="-mt-10 mb-3 flex h-20 w-20 items-center justify-center overflow-hidden rounded-md border border-ink-200 bg-white text-xl font-bold text-brand-700 shadow-soft">
+          <div className="-mt-10 mb-3 flex h-20 w-20 items-center justify-center overflow-hidden rounded-md border border-ink-200 bg-[#fffaf0] text-xl font-bold text-brand-700 shadow-soft">
             {job.company?.logo ? (
               <img src={job.company.logo} alt={job.company.name || ''} className="h-full w-full object-cover" />
             ) : job.company?.name ? (
@@ -262,7 +262,7 @@ export default function JobDetailPage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05 }}
-              className="surface rounded-lg p-5 sm:p-6"
+              className="surface rounded-2xl p-5 sm:p-6"
               aria-label="Your AI match"
             >
               <div className="mb-4 flex items-center gap-2">
@@ -316,7 +316,7 @@ export default function JobDetailPage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="surface space-y-6 rounded-lg p-5 sm:p-6"
+            className="surface space-y-6 rounded-2xl p-5 sm:p-6"
             aria-label="Job description"
           >
             <section>
@@ -354,7 +354,7 @@ export default function JobDetailPage() {
           </motion.section>
 
           {similarJobs.length > 0 && (
-            <section className="surface rounded-lg p-5 sm:p-6" aria-label="Similar jobs">
+            <section className="surface rounded-2xl p-5 sm:p-6" aria-label="Similar jobs">
               <h2 className="text-base font-bold text-ink-900">Similar jobs</h2>
               <ul className="mt-2 divide-y divide-ink-100">
                 {similarJobs.map((similar) => (
@@ -394,7 +394,7 @@ export default function JobDetailPage() {
 
         {/* Sticky action card */}
         <aside className="order-1 min-w-0 lg:order-2 lg:sticky lg:top-20" aria-label="Apply for this job">
-          <div className="surface rounded-lg p-5">
+          <div className="surface rounded-2xl p-5">
             <p className="text-lg font-bold text-ink-900">
               {formatSalaryRange(job.salaryMin, job.salaryMax, job.currency)}
             </p>
@@ -419,7 +419,7 @@ export default function JobDetailPage() {
                 type="button"
                 onClick={handleToggleSave}
                 disabled={isSaving}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-brand-600 bg-white px-5 py-2.5 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 focus-ring disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-brand-600 bg-[#fffaf0] px-5 py-2.5 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 focus-ring disabled:opacity-50"
               >
                 {job.isSaved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
                 {job.isSaved ? 'Saved' : 'Save job'}

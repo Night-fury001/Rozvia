@@ -183,7 +183,7 @@ export default function JobExplorerPage() {
         <button
           type="button"
           onClick={clearFilters}
-          className="flex-1 rounded-full border border-ink-300 bg-white px-4 py-2 text-sm font-semibold text-ink-700 transition-colors hover:bg-ink-50 focus-ring"
+          className="flex-1 rounded-full border border-ink-300 bg-[#fffaf0] px-4 py-2 text-sm font-semibold text-ink-700 transition-colors hover:bg-ink-50 focus-ring"
         >
           Clear
         </button>
@@ -200,7 +200,7 @@ export default function JobExplorerPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
-      <div className="surface rounded-lg px-5 py-5 sm:px-6">
+      <div className="surface rounded-2xl px-5 py-5 sm:px-6">
         <h1 className="text-xl font-bold text-ink-900 sm:text-2xl">Explore open roles</h1>
         <p className="mt-1 text-sm text-ink-500">
           {pagination.total} open position{pagination.total === 1 ? '' : 's'} waiting to be found.
@@ -209,7 +209,7 @@ export default function JobExplorerPage() {
 
       {/* Profile completion nudge — shown only to authenticated job seekers with incomplete profiles */}
       {isAuthenticated && role === 'CLIENT' && (userSkills.length === 0 || !hasResume) && (
-        <div className="mt-5 flex items-start gap-3 rounded-lg border border-brand-200 bg-brand-50 px-5 py-4">
+        <div className="mt-5 flex items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-5 py-4">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-ink-900">
@@ -229,7 +229,7 @@ export default function JobExplorerPage() {
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         {/* Left filters card (desktop) */}
-        <aside className="surface sticky top-20 hidden rounded-lg p-5 lg:block" aria-label="Filter jobs">
+        <aside className="surface sticky top-20 hidden rounded-2xl p-5 lg:block" aria-label="Filter jobs">
           <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-ink-900">
             <SlidersHorizontal className="h-4 w-4 text-ink-500" />
             Filters
@@ -252,7 +252,7 @@ export default function JobExplorerPage() {
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder="Search by title, company, or keyword…"
                 aria-label="Search jobs"
-                className="min-h-[48px] w-full rounded-full border border-ink-200 bg-white py-3 pl-10 pr-4 text-base text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus-ring sm:text-sm"
+                className="min-h-[48px] w-full rounded-full border border-ink-200 bg-[#fffaf0] py-3 pl-10 pr-4 text-base text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus-ring sm:text-sm"
               />
             </div>
             <input
@@ -260,7 +260,7 @@ export default function JobExplorerPage() {
               onChange={(e) => setLocationText(e.target.value)}
               placeholder="City or location"
               aria-label="Search by city or location"
-              className="min-h-[48px] w-full min-w-0 flex-1 basis-40 rounded-full border border-ink-200 bg-white px-4 py-3 text-base text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus-ring sm:text-sm"
+              className="min-h-[48px] w-full min-w-0 flex-1 basis-40 rounded-full border border-ink-200 bg-[#fffaf0] px-4 py-3 text-base text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus-ring sm:text-sm"
             />
             <button
               type="submit"
@@ -271,7 +271,7 @@ export default function JobExplorerPage() {
             <button
               type="button"
               onClick={() => setFiltersOpen(true)}
-              className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-full border border-ink-300 bg-white px-5 py-3 text-sm font-semibold text-ink-700 transition-colors hover:bg-ink-50 focus-ring lg:hidden"
+              className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-full border border-ink-300 bg-[#fffaf0] px-5 py-3 text-sm font-semibold text-ink-700 transition-colors hover:bg-ink-50 focus-ring lg:hidden"
             >
               <SlidersHorizontal className="h-4 w-4" />
               Filters{activeFilterCount > 0 && ` (${activeFilterCount})`}
@@ -282,7 +282,7 @@ export default function JobExplorerPage() {
             {isLoading ? (
               <SkeletonList count={4} />
             ) : jobs.length === 0 ? (
-              <div className="surface rounded-lg">
+              <div className="surface rounded-2xl">
                 <EmptyState
                   icon={Briefcase}
                   title="No jobs found"
