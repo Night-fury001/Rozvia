@@ -1,5 +1,12 @@
 const { z } = require('zod');
 
+// Query strings arrive as text: z.coerce.boolean() would turn "false" into
+// true (Boolean("false") === true), breaking the Pending/Inactive filters.
+const queryBoolean = z
+  .enum(['true', 'false'])
+  .transform((value) => value === 'true')
+  .optional();
+
 const optionalText = (max) => z.string().trim().max(max).optional().or(z.literal('').transform(() => undefined));
 
 // ============================================================================
@@ -59,7 +66,7 @@ const updateSkillSchema = z
 // ============================================================================
 const listUsersQuerySchema = z.object({
   role: z.enum(['ADMIN', 'RECRUITER', 'CLIENT']).optional(),
-  isActive: z.coerce.boolean().optional(),
+  isActive: queryBoolean,
   search: z.string().trim().max(150).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
@@ -73,7 +80,7 @@ const toggleUserActiveSchema = z.object({
 // COMPANY VERIFICATION
 // ============================================================================
 const listCompaniesQuerySchema = z.object({
-  verified: z.coerce.boolean().optional(),
+  verified: queryBoolean,
   search: z.string().trim().max(150).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),

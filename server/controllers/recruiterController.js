@@ -97,7 +97,7 @@ const createCompany = asyncHandler(async (req, res) => {
   const slug = await generateUniqueSlug(prisma.company, req.body.name);
 
   const company = await prisma.company.create({
-    data: { ...req.body, slug, recruiterId: recruiterProfile.id, verifiedByAdmin: true },
+    data: { ...req.body, slug, recruiterId: recruiterProfile.id },
     include: COMPANY_INCLUDE,
   });
 
@@ -106,7 +106,7 @@ const createCompany = asyncHandler(async (req, res) => {
     action: 'COMPANY_CREATED',
     entityType: 'Company',
     entityId: company.id,
-    description: `Company "${company.name}" created by ${req.user.email}.`,
+    description: `Company "${company.name}" created by ${req.user.email}. Pending admin verification.`,
     req,
   });
 

@@ -684,7 +684,7 @@ const getRecommendedJobs = asyncHandler(async (req, res) => {
   const POOL_SIZE = 15;
 
   const candidateJobs = await prisma.job.findMany({
-    where: { status: 'OPEN' },
+    where: { status: 'OPEN', company: { verifiedByAdmin: true } },
     orderBy: { createdAt: 'desc' },
     take: POOL_SIZE,
     include: {

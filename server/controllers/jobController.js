@@ -87,7 +87,7 @@ const searchJobs = asyncHandler(async (req, res) => {
 
   const where = {
     status: 'OPEN',
-    company: {},
+    company: { verifiedByAdmin: true },
   };
 
   if (keyword) {
