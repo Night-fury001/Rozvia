@@ -108,8 +108,7 @@ npm run prisma:seed
 ```
 
 This creates:
-- An admin account: `admin@jobportal.dev` / `Admin@12345`
-- A demo recruiter: `recruiter@demo.dev` / `Recruiter@12345`
+- Admin/demo accounts are created only when `SEED_ADMIN_PASSWORD` / `SEED_DEMO_PASSWORD` are set in the seed environment. There are no default passwords. Demo accounts are blocked from logging in on production/Vercel unless `ALLOW_DEMO_LOGIN=true` (never set this on a public deployment).
 - Base taxonomy: 10 categories, 10 locations, 33 skills
 - A demo company ("Rozvia Technologies") with one open job posting
 
@@ -693,3 +692,36 @@ python3 -c "import gzip,base64;open('server/prisma/demo.db.gz.base64','w').write
 free tier), run `prisma migrate deploy`/`db push` + seed once, and move
 uploads to object storage. The API code needs no other changes; the
 cold-start restore only activates for `/tmp` SQLite paths.
+
+
+## Security & production architecture roadmap
+
+Current live deployment is demo-grade: SQLite in Vercel `/tmp` (resets on cold
+start, not shared across instances), uploads in `/tmp` (ephemeral), in-memory
+rate limits (per instance), no SMTP by default, Google OAuth app in Testing.
+
+Production path, in priority order:
+1. **Postgres** (Neon/Supabase free tier to start): create DB, set pooled
+   `DATABASE_URL` (e.g. Neon `-pooler` host, `?pgbouncer=true&connection_limit=1`
+   for serverless) + direct URL for migrations, change Prisma provider to
+   `postgresql`, run `prisma migrate dev` locally once to create migrations,
+   commit them, deploy with `prisma migrate deploy`. Enable provider backups /
+   point-in-time restore and test a restore.
+2. **Object storage** for resumes/avatars (S3/R2/Supabase Storage) with private
+   bucket + signed URLs; keep the authenticated download check.
+3. **Real admin account** with a strong unique password (seed via
+   `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`), 2FA when available; keep demo
+   login blocked.
+4. **SMTP** (Resend/Brevo/Gmail app password) with SPF/DKIM on a custom domain
+   so verification/reset email actually sends.
+5. **Publish Google OAuth app** (branding homepage/privacy/terms + authorized
+   domain) so any Google user can sign in, not only test users.
+6. **Abuse controls**: Cloudflare/Turnstile captcha on register/contact if spam
+   appears, shared rate-limit store (Upstash Redis), Vercel Firewall rules.
+7. **Monitoring**: Sentry (errors), uptime check on `/api/health`, log drain;
+   never log tokens/passwords/resume text.
+8. **Dependencies**: monthly `npm audit` + updates (multer, nodemailer, vite
+   first), Dependabot on GitHub, branch protection + preview deployments with
+   separate preview env vars/DB (never production secrets in previews).
+9. **Privacy**: data-retention policy, resume deletion/export for users,
+   consent text at signup, breach-response contact in legal pages.

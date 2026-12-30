@@ -12,7 +12,10 @@ const MAX_EXTRACTED_CHARS = 50000;
 async function deleteFileIfExists(relativeUrl) {
   if (!relativeUrl) return;
   try {
-    const absolutePath = path.join(__dirname, '..', relativeUrl.replace(/^\//, ''));
+    const root = process.env.UPLOAD_ROOT || (process.env.VERCEL ? '/tmp/uploads' : path.join(__dirname, '..', 'uploads'));
+    const rel = relativeUrl.replace(/^\/uploads\//, '');
+    const absolutePath = path.resolve(root, rel);
+    if (!absolutePath.startsWith(path.resolve(root) + path.sep)) return; // traversal guard
     await fs.unlink(absolutePath);
   } catch (err) {
     if (err.code !== 'ENOENT') {

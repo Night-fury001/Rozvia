@@ -5,6 +5,7 @@ const accountController = require('../controllers/accountController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorize } = require('../middleware/rbacMiddleware');
 const { imageUpload } = require('../middleware/uploadMiddleware');
+const { uploadLimiter } = require('../middleware/rateLimiters');
 const validate = require('../middleware/validateMiddleware');
 const {
   idParamSchema,
@@ -54,7 +55,7 @@ router.put(
 router.post(
   '/companies/:id/logo',
   validate(idParamSchema, 'params'),
-  imageUpload.single('logo'),
+  uploadLimiter, imageUpload.single('logo'),
   recruiterController.uploadCompanyLogo
 );
 

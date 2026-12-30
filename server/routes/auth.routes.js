@@ -2,7 +2,7 @@ const express = require('express');
 const authController = require('../controllers/authController');
 const googleAuthController = require('../controllers/googleAuthController');
 const { protect } = require('../middleware/authMiddleware');
-const { authLimiter } = require('../middleware/rateLimiters');
+const { authLimiter, loginLimiter, registerLimiter } = require('../middleware/rateLimiters');
 const validate = require('../middleware/validateMiddleware');
 const {
   registerSchema,
@@ -30,9 +30,9 @@ const googleConfigured = Boolean(
 router.get('/providers', (req, res) =>
   new ApiResponse(200, { google: googleConfigured }, 'Auth providers').send(res)
 );
-router.post('/register', authLimiter, validate(registerSchema), authController.register);
-router.post('/login', authLimiter, validate(loginSchema), authController.login);
-router.post('/refresh-token', authController.refreshToken);
+router.post('/register', registerLimiter, validate(registerSchema), authController.register);
+router.post('/login', loginLimiter, validate(loginSchema), authController.login);
+router.post('/refresh-token', authLimiter, authController.refreshToken);
 router.post(
   '/forgot-password',
   authLimiter,
@@ -48,6 +48,7 @@ router.post(
 );
 router.get(
   '/verify-email/:token',
+  authLimiter,
   validate(verifyEmailParamsSchema, 'params'),
   authController.verifyEmail
 );
@@ -69,9 +70,10 @@ router.post(
 
 // --- Protected routes ---
 router.post('/logout', protect, authController.logout);
-router.post('/resend-verification', protect, authController.resendVerificationEmail);
+router.post('/resend-verification', authLimiter, protect, authController.resendVerificationEmail);
 router.post(
   '/change-password',
+  authLimiter,
   protect,
   validate(changePasswordSchema),
   authController.changePassword

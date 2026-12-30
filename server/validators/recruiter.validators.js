@@ -6,6 +6,7 @@ const optionalUrl = z
   .trim()
   .url('Must be a valid URL')
   .max(300)
+  .refine((v) => /^https?:\/\//i.test(v), 'URL must start with http:// or https://')
   .optional()
   .or(z.literal('').transform(() => undefined));
 

@@ -9,7 +9,7 @@ const ApiError = require('../utils/ApiError');
  * structured 404 instead of Express's default HTML error page.
  */
 function notFound(req, res, next) {
-  next(ApiError.notFound(`Route not found: ${req.method} ${req.originalUrl}`));
+  next(ApiError.notFound('Route not found.'));
 }
 
 /**
@@ -23,7 +23,7 @@ function fromPrismaError(err) {
       return ApiError.conflict(`A record with this ${target || 'value'} already exists.`);
     }
     case 'P2025':
-      return ApiError.notFound(err.meta?.cause || 'The requested record could not be found.');
+      return ApiError.notFound('The requested record could not be found.');
     case 'P2003':
       return ApiError.badRequest('This operation references a record that does not exist.');
     case 'P2014':
@@ -60,7 +60,7 @@ function errorHandler(err, req, res, next) {
       error = ApiError.badRequest('Malformed JSON in request body.');
     } else {
       const statusCode = error.statusCode && error.statusCode >= 400 ? error.statusCode : 500;
-      error = new ApiError(statusCode, error.message || 'Internal server error', [], error.stack);
+      error = new ApiError(statusCode, statusCode >= 500 && process.env.NODE_ENV !== 'development' ? 'Internal server error' : (error.message || 'Internal server error'), [], error.stack);
     }
   }
 

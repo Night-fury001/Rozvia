@@ -240,7 +240,9 @@ const getPublicSalaries = asyncHandler(async (req, res) => {
 
 // POST /api/public/contact
 const submitContact = asyncHandler(async (req, res) => {
-  const contact = await prisma.contactMessage.create({ data: req.body });
+  const { website_hp, ...body } = req.body;
+  if (website_hp) return new ApiResponse(201, { contact: null }, 'Message received. We will get back to you soon.').send(res);
+  const contact = await prisma.contactMessage.create({ data: body });
 
   // Best-effort inbox notification; the saved message is the source of truth
   // and a missing/failing mail setup must never fail the request.

@@ -6,6 +6,7 @@ const jobController = require('../controllers/jobController');
 const { protect, optionalAuth } = require('../middleware/authMiddleware');
 const { authorize } = require('../middleware/rbacMiddleware');
 const { resumeUpload, imageUpload } = require('../middleware/uploadMiddleware');
+const { uploadLimiter } = require('../middleware/rateLimiters');
 const validate = require('../middleware/validateMiddleware');
 const { idParamSchema, jobIdParamSchema, paginationQuerySchema } = require('../validators/common.validators');
 const { jobSearchQuerySchema } = require('../validators/job.validators');
@@ -50,11 +51,11 @@ router.get('/profile', clientController.getMyProfile);
 router.put('/profile', validate(updateProfileSchema), clientController.updateMyProfile);
 
 // --- Resume upload ---
-router.post('/profile/resume', resumeUpload.single('resume'), clientController.uploadResume);
+router.post('/profile/resume', uploadLimiter, resumeUpload.single('resume'), clientController.uploadResume);
 router.delete('/profile/resume', clientController.deleteResume);
 
 // --- Avatar upload ---
-router.post('/profile/avatar', imageUpload.single('avatar'), clientController.uploadAvatar);
+router.post('/profile/avatar', uploadLimiter, imageUpload.single('avatar'), clientController.uploadAvatar);
 router.delete('/profile/avatar', clientController.deleteAvatar);
 
 // --- Education ---
@@ -163,7 +164,7 @@ router.get('/interviews', candidateExtras.listMyInterviews);
 
 // --- Multi-resume (default mirrors onto profile resumeUrl/resumeText) ---
 router.get('/resumes', candidateExtras.listResumes);
-router.post('/resumes', resumeUpload.single('resume'), candidateExtras.createResume);
+router.post('/resumes', uploadLimiter, resumeUpload.single('resume'), candidateExtras.createResume);
 router.post('/resumes/extract-skills', candidateExtras.extractSkillsFromMyResume);
 router.patch('/resumes/:id/default', validate(idParamSchema, 'params'), candidateExtras.setDefaultResume);
 router.delete('/resumes/:id', validate(idParamSchema, 'params'), candidateExtras.deleteResumeById);

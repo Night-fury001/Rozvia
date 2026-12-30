@@ -20,6 +20,7 @@ const optionalUrl = z
   .trim()
   .url('Must be a valid URL')
   .max(500)
+  .refine((v) => /^https?:\/\//i.test(v), 'URL must start with http:// or https://')
   .optional()
   .nullable()
   .or(z.literal('').transform(() => null));
@@ -77,6 +78,7 @@ const contactSchema = z.object({
   email: z.string().trim().toLowerCase().email('Please provide a valid email address'),
   subject: z.string().trim().min(2).max(200),
   message: z.string().trim().min(5).max(5000),
+  website_hp: z.string().max(200).optional(), // honeypot: humans leave blank
 });
 
 // ============================================================================
@@ -194,7 +196,7 @@ const recruiterOnboardingSchema = z.object({
 const createTeamInviteSchema = z.object({
   companyId: z.string().uuid('Select a company for this invite'),
   email: z.string().trim().toLowerCase().email('Please provide a valid email address'),
-  role: z.enum(['RECRUITER', 'ADMIN']).default('RECRUITER'),
+  role: z.enum(['RECRUITER']).default('RECRUITER'),
 });
 
 const teamInvitesQuerySchema = z.object({

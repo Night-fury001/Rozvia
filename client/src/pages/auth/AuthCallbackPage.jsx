@@ -18,7 +18,7 @@ export default function AuthCallbackPage() {
     if (handled.current) return;
     handled.current = true;
 
-    const token = searchParams.get('token');
+    const token = new URLSearchParams(window.location.hash.slice(1)).get('token') || searchParams.get('token');
     window.history.replaceState({}, '', '/auth/callback');
 
     if (!token) {

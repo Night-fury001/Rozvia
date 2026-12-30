@@ -42,6 +42,7 @@ export default function ContactPage() {
     name: user?.fullName || user?.name || '',
     email: user?.email || '',
     subject: SUBJECT_OPTIONS.some((o) => o.value === presetSubject) ? presetSubject : '',
+    website_hp: '',
     message: presetSubject && !SUBJECT_OPTIONS.some((o) => o.value === presetSubject)
       ? `Regarding: ${presetSubject}\n\n`
       : '',
@@ -68,6 +69,7 @@ export default function ContactPage() {
         email: values.email.trim(),
         subject: values.subject.trim(),
         message: values.message.trim(),
+        website_hp: values.website_hp,
       });
       setSent(true);
       toast.success('Message sent. We will get back to you by email.');
@@ -116,6 +118,7 @@ export default function ContactPage() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                <input type="text" name="website_hp" value={values.website_hp} onChange={setField('website_hp')} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Input
                     id="contact-name"

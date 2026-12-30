@@ -19,7 +19,7 @@ function generateAccessToken(user) {
   return jwt.sign(
     { sub: user.id, email: user.email, role: user.role, type: 'access' },
     ACCESS_SECRET,
-    { expiresIn: ACCESS_EXPIRES_IN }
+    { expiresIn: ACCESS_EXPIRES_IN, algorithm: 'HS256', issuer: 'rozvia', audience: 'rozvia-web' }
   );
 }
 
@@ -29,16 +29,16 @@ function generateAccessToken(user) {
  */
 function generateRefreshToken(user) {
   return jwt.sign({ sub: user.id, type: 'refresh' }, REFRESH_SECRET, {
-    expiresIn: REFRESH_EXPIRES_IN,
+    expiresIn: REFRESH_EXPIRES_IN, algorithm: 'HS256', issuer: 'rozvia', audience: 'rozvia-web',
   });
 }
 
 function verifyAccessToken(token) {
-  return jwt.verify(token, ACCESS_SECRET);
+  return jwt.verify(token, ACCESS_SECRET, { algorithms: ['HS256'], issuer: 'rozvia', audience: 'rozvia-web' });
 }
 
 function verifyRefreshToken(token) {
-  return jwt.verify(token, REFRESH_SECRET);
+  return jwt.verify(token, REFRESH_SECRET, { algorithms: ['HS256'], issuer: 'rozvia', audience: 'rozvia-web' });
 }
 
 /**
@@ -60,8 +60,8 @@ function durationToMs(duration) {
 function refreshCookieOptions() {
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
+    secure: process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL),
+    sameSite: 'strict',
     path: '/api/auth',
     maxAge: durationToMs(REFRESH_EXPIRES_IN),
     signed: true,
@@ -74,5 +74,6 @@ module.exports = {
   verifyAccessToken,
   verifyRefreshToken,
   refreshCookieOptions,
+  clearRefreshCookieOptions: () => ({ ...refreshCookieOptions(), maxAge: undefined }),
   durationToMs,
 };

@@ -88,10 +88,11 @@ async function main() {
   console.log('Seeding database...');
 
   // --- Admin user ---
-  const adminEmail = 'admin@jobportal.dev';
+  const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@jobportal.dev';
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
   const existingAdmin = await prisma.user.findUnique({ where: { email: adminEmail } });
-  if (!existingAdmin) {
-    const passwordHash = await bcrypt.hash('Admin@12345', SALT_ROUNDS);
+  if (!existingAdmin && adminPassword) {
+    const passwordHash = await bcrypt.hash(adminPassword, SALT_ROUNDS);
     await prisma.user.create({
       data: {
         email: adminEmail,
@@ -101,7 +102,9 @@ async function main() {
         isActive: true,
       },
     });
-    console.log(`  Created admin user: ${adminEmail} / Admin@12345`);
+    console.log(`  Created admin user: ${adminEmail} (password from SEED_ADMIN_PASSWORD)`);
+  } else if (!existingAdmin) {
+    console.log('  SEED_ADMIN_PASSWORD not set — skipping admin creation (no default password).');
   } else {
     console.log('  Admin user already exists, skipping.');
   }
@@ -139,9 +142,10 @@ async function main() {
 
   // --- Demo recruiter + company + job (idempotent) ---
   const recruiterEmail = 'recruiter@demo.dev';
+  const demoPassword = process.env.SEED_DEMO_PASSWORD;
   let recruiterUser = await prisma.user.findUnique({ where: { email: recruiterEmail } });
-  if (!recruiterUser) {
-    const passwordHash = await bcrypt.hash('Recruiter@12345', SALT_ROUNDS);
+  if (!recruiterUser && demoPassword) {
+    const passwordHash = await bcrypt.hash(demoPassword, SALT_ROUNDS);
     recruiterUser = await prisma.user.create({
       data: {
         email: recruiterEmail,
@@ -158,7 +162,7 @@ async function main() {
       },
       include: { recruiterProfile: true },
     });
-    console.log(`  Created demo recruiter: ${recruiterEmail} / Recruiter@12345`);
+    console.log(`  Created demo recruiter: ${recruiterEmail} (password from SEED_DEMO_PASSWORD)`);
 
     const sfLocation = await prisma.location.findFirst({ where: { city: 'San Francisco' } });
     const remoteLocation = await prisma.location.findFirst({ where: { city: 'Remote' } });

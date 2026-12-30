@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { openResume } from '../../utils/resumeDownload';
 import toast from 'react-hot-toast';
 import { FileText, Upload, Trash2, Star, ExternalLink, AlertCircle, Sparkles } from 'lucide-react';
 import { candidateExtraService } from '../../services/candidateExtraService';
@@ -149,10 +150,10 @@ export default function ResumesPage() {
                   </p>
                   <div className="flex flex-wrap gap-2 pt-1">
                     {url && (
-                      <a href={url} target="_blank" rel="noreferrer"
+                      <button type="button" onClick={() => openResume(url)}
                         className="inline-flex items-center gap-1.5 rounded-xl border border-ink-200 px-3 py-1.5 text-sm font-medium text-ink-700 hover:bg-cream-50">
                         <ExternalLink className="w-3.5 h-3.5" /> View
-                      </a>
+                      </button>
                     )}
                     {!r.isDefault && (
                       <Button size="sm" variant="secondary" icon={Star} isLoading={busyId === r.id} onClick={() => setDefault(r)}>

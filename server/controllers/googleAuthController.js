@@ -120,7 +120,7 @@ const googleCallback = asyncHandler(async (req, res) => {
   const googleId = payload.sub;
   const email = payload.email;
   const name = payload.name || '';
-  if (!email || !email.includes('@')) {
+  if (!email || !email.includes('@') || payload.email_verified !== true) {
     return loginError(res, 'oauth_no_email');
   }
 
@@ -192,7 +192,7 @@ const googleCallback = asyncHandler(async (req, res) => {
   }
 
   const accessToken = await issueSession(res, user);
-  return res.redirect(`${CLIENT_URL()}/auth/callback?token=${accessToken}`);
+  return res.redirect(`${CLIENT_URL()}/auth/callback#token=${encodeURIComponent(accessToken)}`);
 });
 
 // ============================================================================

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { openResume } from '../../utils/resumeDownload';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
@@ -162,14 +163,13 @@ export default function CandidateDrawer({ applicationId, isOpen, onClose, onStat
           </div>
 
           {detail.resumeUrl && (
-            <a
-              href={detail.resumeUrl}
-              target="_blank"
-              rel="noreferrer"
+            <button
+              type="button"
+              onClick={() => openResume(detail.resumeUrl)}
               className="inline-flex items-center gap-2 rounded-2xl border border-ink-200 px-4 py-2.5 text-sm font-medium text-ink-700 hover:bg-ink-50"
             >
               <FileText className="w-4 h-4" /> View resume
-            </a>
+            </button>
           )}
 
           {/* AI Match Analysis */}

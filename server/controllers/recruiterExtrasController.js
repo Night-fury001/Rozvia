@@ -46,7 +46,7 @@ const CANDIDATE_SUMMARY_SELECT = {
   noticePeriodDays: true,
   updatedAt: true,
   location: { select: { id: true, city: true, state: true, country: true } },
-  user: { select: { id: true, email: true } },
+  user: { select: { id: true } },
   skills: {
     select: {
       id: true,
@@ -110,7 +110,7 @@ const getCandidateById = asyncHandler(async (req, res) => {
     where: { id: req.params.id, ...VISIBLE_CANDIDATE },
     include: {
       location: true,
-      user: { select: { id: true, email: true, createdAt: true } },
+      user: { select: { id: true, createdAt: true } },
       skills: { include: { skill: true }, orderBy: { createdAt: 'asc' } },
       educations: { orderBy: { startDate: 'desc' } },
       experiences: { orderBy: { startDate: 'desc' } },
@@ -124,7 +124,7 @@ const getCandidateById = asyncHandler(async (req, res) => {
   }
 
   // resumeText is bulk AI-matching input, not recruiter-facing content.
-  const { resumeText, ...rest } = candidate;
+  const { resumeText, phone, ...rest } = candidate; // contact details only after application/message
   return new ApiResponse(200, { candidate: rest }, 'Candidate retrieved.').send(res);
 });
 

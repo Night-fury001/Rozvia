@@ -3,6 +3,7 @@ const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
 const { prisma } = require('../utils/prismaClient');
 const { comparePassword } = require('../utils/password');
+const { deleteFileIfExists } = require('../utils/fileUtils');
 
 /**
  * Shared account endpoints mounted under both /api/client and
@@ -57,8 +58,20 @@ const deleteAccount = asyncHandler(async (req, res) => {
     }
   }
 
+  // Delete uploaded PII files too, not just DB rows.
+  const seeker = await prisma.jobSeekerProfile.findUnique({ where: { userId: user.id }, include: { resumes: true } });
+  if (seeker) {
+    await deleteFileIfExists(seeker.resumeUrl);
+    await deleteFileIfExists(seeker.avatarUrl);
+    for (const r of seeker.resumes) await deleteFileIfExists(r.fileUrl);
+  }
+  const recruiter = await prisma.recruiterProfile.findUnique({ where: { userId: user.id }, include: { companies: true } });
+  if (recruiter) {
+    await deleteFileIfExists(recruiter.avatarUrl);
+    for (const c of recruiter.companies) await deleteFileIfExists(c.logo);
+  }
   await prisma.user.delete({ where: { id: user.id } });
-  res.clearCookie('refreshToken', { path: '/api/auth' });
+  res.clearCookie('refreshToken', require('../utils/tokenUtils').clearRefreshCookieOptions());
 
   return new ApiResponse(200, { deleted: true }, 'Your account has been deleted.').send(res);
 });

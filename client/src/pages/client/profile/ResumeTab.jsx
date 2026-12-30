@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { openResume } from '../../../utils/resumeDownload';
 import toast from 'react-hot-toast';
 import { FileText, Upload, Trash2, Camera, Sparkles } from 'lucide-react';
 import { profileService } from '../../../services/profileService';
@@ -103,9 +104,9 @@ export default function ResumeTab({ profile, onRefresh }) {
         {profile.resumeUrl ? (
           <div className="flex items-center gap-3 rounded-2xl border border-ink-100 p-4 mb-4">
             <FileText className="w-6 h-6 text-brand-500 shrink-0" />
-            <a href={profile.resumeUrl} target="_blank" rel="noreferrer" className="text-sm font-medium text-brand-600 hover:text-brand-700 truncate">
+            <button type="button" onClick={() => openResume(profile.resumeUrl)} className="text-sm font-medium text-brand-600 hover:text-brand-700 truncate">
               View current resume
-            </a>
+            </button>
             <button onClick={handleDeleteResume} className="ml-auto text-ink-400 hover:text-rose-600">
               <Trash2 className="w-4 h-4" />
             </button>

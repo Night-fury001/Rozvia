@@ -469,6 +469,7 @@ const getApplicationDetail = asyncHandler(async (req, res) => {
     interviews: { orderBy: { scheduledAt: 'asc' } },
     aiAnalysis: true,
   });
+  if (application.applicant) delete application.applicant.resumeText;
   return new ApiResponse(200, { application }, 'Application retrieved.').send(res);
 });
 

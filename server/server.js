@@ -23,6 +23,7 @@ const notificationRoutes = require('./routes/notification.routes');
 const publicRoutes = require('./routes/public.routes');
 const messageRoutes = require('./routes/message.routes');
 const reportRoutes = require('./routes/report.routes');
+const fileRoutes = require('./routes/file.routes');
 
 const REQUIRED_ENV_VARS = [
   'DATABASE_URL',
@@ -54,15 +55,24 @@ app.set('trust proxy', 1);
 // ----------------------------------------------------------------------------
 // Security & core middleware
 // ----------------------------------------------------------------------------
-app.use(
-  helmet({
-    crossOriginResourcePolicy: { policy: 'cross-origin' },
-  })
-);
+app.disable('x-powered-by');
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'same-origin' },
+  contentSecurityPolicy: { directives: {
+    defaultSrc: ["'self'"], baseUri: ["'self'"], objectSrc: ["'none'"],
+    frameAncestors: ["'none'"], formAction: ["'self'"], scriptSrc: ["'self'"],
+    styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+    fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+    imgSrc: ["'self'", 'data:', 'blob:', 'https:'], connectSrc: ["'self'"],
+  } },
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  xFrameOptions: { action: 'deny' },
+}));
 
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((o) => o.trim()).filter(Boolean);
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin(origin, cb) { cb(null, !origin || allowedOrigins.includes(origin)); },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
@@ -71,14 +81,19 @@ app.use(
 
 app.use(compression());
 app.use(morgan(isProduction ? 'combined' : 'dev'));
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 app.use(cookieParser(process.env.COOKIE_SECRET));
 
 // Static file serving for uploaded resumes/avatars/logos.
 const uploadsRoot =
   process.env.UPLOAD_ROOT || (process.env.VERCEL ? '/tmp/uploads' : path.join(__dirname, 'uploads'));
-app.use('/uploads', express.static(uploadsRoot));
+// Only profile images/logos are public. Resumes go through /api/files/resume (auth + ownership).
+app.use('/uploads/profiles', express.static(path.join(uploadsRoot, 'profiles'), {
+  index: false, dotfiles: 'deny', maxAge: '1d',
+  setHeaders(res) { res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox"); },
+}));
+app.use('/api', (req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
 
 // General API rate limiting (auth routes carry their own stricter limiter).
 app.use('/api', apiLimiter);
@@ -87,11 +102,7 @@ app.use('/api', apiLimiter);
 // Health check
 // ----------------------------------------------------------------------------
 app.get('/api/health', (req, res) => {
-  return new ApiResponse(200, {
-    uptime: process.uptime(),
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development',
-  }, 'Job Portal API is healthy.').send(res);
+  return new ApiResponse(200, { status: 'ok' }, 'Job Portal API is healthy.').send(res);
 });
 
 // ----------------------------------------------------------------------------
@@ -106,6 +117,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/public', publicRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/files', fileRoutes);
 
 // ----------------------------------------------------------------------------
 // Production static hosting (single-service deployment)

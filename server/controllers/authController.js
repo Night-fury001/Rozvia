@@ -9,9 +9,12 @@ const {
   generateRefreshToken,
   verifyRefreshToken,
   refreshCookieOptions,
+  clearRefreshCookieOptions,
 } = require('../utils/tokenUtils');
 const { sendVerificationEmail, sendPasswordResetEmail } = require('../utils/emailService');
 const { logActivity } = require('../utils/activityLogger');
+const { isDemoAccountBlocked } = require('../utils/demoGuard');
+const DUMMY_HASH = '$2a$12$krSX5nS6dII7W3J8q3L0AOu0GUa3DWYmNDtlYv8ZACEMkFrLY.7jK';
 
 const VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
@@ -137,7 +140,8 @@ const login = asyncHandler(async (req, res) => {
     include: PROFILE_INCLUDE,
   });
 
-  if (!user || !user.passwordHash || !(await comparePassword(password, user.passwordHash))) {
+  const passwordOk = await comparePassword(password, user?.passwordHash || DUMMY_HASH).catch(() => false);
+  if (!user || !user.passwordHash || !passwordOk || isDemoAccountBlocked(user.email)) {
     throw ApiError.unauthorized('Invalid email or password.');
   }
 
@@ -175,7 +179,7 @@ const logout = asyncHandler(async (req, res) => {
     });
   }
 
-  res.clearCookie('refreshToken', { path: '/api/auth' });
+  res.clearCookie('refreshToken', clearRefreshCookieOptions());
   return new ApiResponse(200, null, 'Logged out successfully.').send(res);
 });
 
@@ -307,7 +311,7 @@ const changePassword = asyncHandler(async (req, res) => {
     data: { passwordHash, refreshTokenHash: null },
   });
 
-  res.clearCookie('refreshToken', { path: '/api/auth' });
+  res.clearCookie('refreshToken', clearRefreshCookieOptions());
 
   return new ApiResponse(200, null, 'Password changed successfully. Please log in again.').send(res);
 });

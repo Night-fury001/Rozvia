@@ -1,6 +1,6 @@
 const express = require('express');
 const publicController = require('../controllers/publicController');
-const { authLimiter } = require('../middleware/rateLimiters');
+const { contactLimiter } = require('../middleware/rateLimiters');
 const validate = require('../middleware/validateMiddleware');
 const {
   publicCompaniesQuerySchema,
@@ -16,7 +16,7 @@ router.get('/companies', validate(publicCompaniesQuerySchema, 'query'), publicCo
 router.get('/companies/:slug', validate(slugParamSchema, 'params'), publicController.getPublicCompany);
 router.get('/categories', publicController.listPublicCategories);
 router.get('/salaries', publicController.getPublicSalaries);
-router.post('/contact', authLimiter, validate(contactSchema), publicController.submitContact);
+router.post('/contact', contactLimiter, validate(contactSchema), publicController.submitContact);
 router.get('/content/:key', validate(contentKeyParamSchema, 'params'), publicController.getPublicContent);
 
 module.exports = router;

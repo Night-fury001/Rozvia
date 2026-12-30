@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { openResume } from '../../utils/resumeDownload';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
@@ -109,10 +110,10 @@ export default function CandidateProfilePage() {
             <Button icon={MessageSquare} onClick={() => navigate(`/recruiter/messages?userId=${candidateUserId}`)}>Message</Button>
             <Button variant="secondary" icon={SendHorizonal} onClick={openInvite}>Invite to apply</Button>
             {resumeUrl && (
-              <a href={resumeUrl} target="_blank" rel="noreferrer"
+              <button type="button" onClick={() => openResume(resumeUrl)}
                 className="inline-flex items-center justify-center gap-2 rounded-2xl border border-ink-200 px-4 py-2.5 text-sm font-medium text-ink-700 hover:bg-cream-50">
                 <FileText className="w-4 h-4" /> View resume
-              </a>
+              </button>
             )}
           </div>
         </div>

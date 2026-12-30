@@ -3,6 +3,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const { verifyAccessToken } = require('../utils/tokenUtils');
 const { prisma } = require('../utils/prismaClient');
+const { isDemoAccountBlocked } = require('../utils/demoGuard');
 
 /**
  * Extracts the bearer token from the Authorization header, falling back to
@@ -61,7 +62,7 @@ const protect = asyncHandler(async (req, res, next) => {
     throw ApiError.unauthorized('Account no longer exists.');
   }
 
-  if (!user.isActive) {
+  if (!user.isActive || isDemoAccountBlocked(user.email)) {
     throw ApiError.forbidden('Your account has been deactivated. Contact support for assistance.');
   }
 
@@ -88,7 +89,7 @@ const optionalAuth = asyncHandler(async (req, res, next) => {
       where: { id: payload.sub },
       select: { id: true, email: true, role: true, isActive: true, isVerified: true },
     });
-    if (user && user.isActive) {
+    if (user && user.isActive && !isDemoAccountBlocked(user.email)) {
       req.user = user;
     }
   } catch (err) {

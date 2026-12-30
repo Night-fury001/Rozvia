@@ -25,13 +25,13 @@ if (isSmtpConfigured) {
  */
 async function sendEmail({ to, subject, html, text }) {
   if (!isSmtpConfigured) {
-    // eslint-disable-next-line no-console
-    console.log('\n────────────────────────────────────────────');
+    if (process.env.NODE_ENV === 'production' || process.env.VERCEL) {
+      // Never log verification/reset links (bearer tokens) in production logs.
+      console.error('[emailService] SMTP not configured — email not sent.');
+      return { delivered: false, mode: 'disabled' };
+    }
     console.log('[emailService] SMTP not configured — logging email instead of sending it.');
-    console.log(`To:      ${to}`);
-    console.log(`Subject: ${subject}`);
-    console.log(`Body:\n${text || html}`);
-    console.log('────────────────────────────────────────────\n');
+    console.log(`To: ${to}\nSubject: ${subject}\nBody:\n${text || html}`);
     return { delivered: false, mode: 'console' };
   }
 
