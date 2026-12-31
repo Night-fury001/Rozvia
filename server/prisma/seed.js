@@ -1,9 +1,8 @@
 /**
  * Database Seed Script
  * Seeds: super admin (from SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD env,
- * no defaults), base taxonomy (categories, locations, skills), and the
- * Rozvia Technologies demo company + job (owned by a locked system
- * account with an unusable random password — no demo login exists).
+ * no defaults) and base taxonomy (categories, locations, skills).
+ * No demo company or artificial job is created.
  *
  * Run with: npm run prisma:seed   (from /server)
  * After seeding production, REMOVE SUPER_ADMIN_PASSWORD from the
@@ -11,7 +10,6 @@
  */
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
-const crypto = require('crypto');
 
 const prisma = new PrismaClient();
 
@@ -157,93 +155,6 @@ async function main() {
     });
   }
   console.log(`  Upserted ${SKILLS.length} skills.`);
-
-  // --- Demo company + job (idempotent, no demo login) ---
-  // Company rows require a recruiter owner, so use a locked system account:
-  // inactive, with a bcrypt hash of a random secret that is never stored or
-  // printed. Nobody can log in as this user.
-  const systemEmail = 'system@rozvia.invalid';
-  let systemUser = await prisma.user.findUnique({
-    where: { email: systemEmail },
-    include: { recruiterProfile: true },
-  });
-  if (!systemUser) {
-    const unusableHash = await bcrypt.hash(crypto.randomBytes(48).toString('hex'), SALT_ROUNDS);
-    systemUser = await prisma.user.create({
-      data: {
-        email: systemEmail,
-        passwordHash: unusableHash,
-        role: 'RECRUITER',
-        isVerified: false,
-        isActive: false,
-        recruiterProfile: {
-          create: { fullName: 'Rozvia', jobTitle: 'Platform' },
-        },
-      },
-      include: { recruiterProfile: true },
-    });
-    console.log('  Created locked system owner for demo company (no login possible).');
-  }
-
-  const existingCompany = await prisma.company.findUnique({ where: { slug: 'rozvia-technologies' } });
-  if (!existingCompany) {
-    const sfLocation = await prisma.location.findFirst({ where: { city: 'San Francisco' } });
-    const remoteLocation = await prisma.location.findFirst({ where: { city: 'Remote' } });
-    const engCategory = await prisma.category.findUnique({ where: { name: 'Software Engineering' } });
-
-    const company = await prisma.company.create({
-      data: {
-        recruiterId: systemUser.recruiterProfile.id,
-        name: 'Rozvia Technologies',
-        slug: slugify('Rozvia Technologies'),
-        website: 'https://talentmatch-ai-khaki.vercel.app',
-        description: 'We build tools that help teams hire the right people, faster.',
-        industry: 'Software',
-        size: '51-200',
-        headquartersId: sfLocation ? sfLocation.id : null,
-        verifiedByAdmin: true,
-      },
-    });
-
-    const reactSkill = await prisma.skill.findUnique({ where: { name: 'React' } });
-    const nodeSkill = await prisma.skill.findUnique({ where: { name: 'Node.js' } });
-    const tsSkill = await prisma.skill.findUnique({ where: { name: 'TypeScript' } });
-
-    const job = await prisma.job.create({
-      data: {
-        companyId: company.id,
-        title: 'Senior Full-Stack Engineer',
-        slug: slugify('Senior Full-Stack Engineer Rozvia'),
-        description:
-          'We are looking for a Senior Full-Stack Engineer to help build the next generation of our AI-powered hiring platform. You will work across the stack, from React interfaces to Node.js services.',
-        requirements:
-          '5+ years of professional experience building web applications. Strong command of React, Node.js, and TypeScript. Experience with relational databases and REST API design.',
-        responsibilities:
-          'Design and ship end-to-end features. Collaborate closely with product and design. Mentor junior engineers and participate in code reviews.',
-        benefits: 'Competitive salary, equity, remote-friendly culture, health coverage, annual learning budget.',
-        categoryId: engCategory.id,
-        locationId: remoteLocation ? remoteLocation.id : sfLocation.id,
-        jobType: 'FULL_TIME',
-        workMode: 'REMOTE',
-        experienceLevel: 'SENIOR',
-        salaryMin: 130000,
-        salaryMax: 170000,
-        currency: 'USD',
-        status: 'OPEN',
-        vacancies: 2,
-      },
-    });
-
-    const skillLinks = [reactSkill, nodeSkill, tsSkill].filter(Boolean);
-    for (const skill of skillLinks) {
-      await prisma.jobSkill.create({
-        data: { jobId: job.id, skillId: skill.id, isRequired: true, weight: 1.0 },
-      });
-    }
-    console.log('  Created demo company "Rozvia Technologies" with 1 open job.');
-  } else {
-    console.log('  Demo company already exists, skipping.');
-  }
 
   // --- Site content (CMS) — FAQ starter; admins edit via PUT /api/admin/cms/:key ---
   await prisma.siteContent.upsert({
