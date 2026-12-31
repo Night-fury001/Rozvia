@@ -76,6 +76,10 @@ const toggleUserActiveSchema = z.object({
   isActive: z.boolean(),
 });
 
+const updateUserRoleSchema = z.object({
+  role: z.enum(['ADMIN', 'RECRUITER', 'CLIENT']),
+});
+
 // ============================================================================
 // COMPANY VERIFICATION
 // ============================================================================
@@ -121,6 +125,7 @@ const listActivityLogsQuerySchema = z.object({
       'USER_ACTIVATED',
       'USER_DEACTIVATED',
       'USER_DELETED',
+      'USER_ROLE_CHANGED',
       'COMPANY_CREATED',
       'COMPANY_VERIFIED',
       'COMPANY_REJECTED',
@@ -150,6 +155,7 @@ module.exports = {
   updateSkillSchema,
   listUsersQuerySchema,
   toggleUserActiveSchema,
+  updateUserRoleSchema,
   listCompaniesQuerySchema,
   rejectCompanySchema,
   flagJobSchema,

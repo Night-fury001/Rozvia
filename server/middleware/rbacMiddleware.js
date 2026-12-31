@@ -13,7 +13,9 @@ function authorize(...allowedRoles) {
     if (!req.user) {
       return next(ApiError.unauthorized('Authentication required.'));
     }
-    if (!allowedRoles.includes(req.user.role)) {
+    // Super admin (ADMIN + isSuperAdmin) passes every ADMIN gate.
+    const isSuperAdmin = req.user.isSuperAdmin === true;
+    if (!allowedRoles.includes(req.user.role) && !(isSuperAdmin && allowedRoles.includes('ADMIN'))) {
       return next(
         ApiError.forbidden(
           `Access denied. This action requires one of the following roles: ${allowedRoles.join(', ')}.`
@@ -39,4 +41,15 @@ function requireVerified(req, res, next) {
   next();
 }
 
-module.exports = { authorize, requireVerified };
+/** requireSuperAdmin — only the seeded super admin (admin management). */
+function requireSuperAdmin(req, res, next) {
+  if (!req.user) {
+    return next(ApiError.unauthorized('Authentication required.'));
+  }
+  if (req.user.isSuperAdmin !== true) {
+    return next(ApiError.forbidden('Only the super admin can manage admin accounts.'));
+  }
+  next();
+}
+
+module.exports = { authorize, requireVerified, requireSuperAdmin };

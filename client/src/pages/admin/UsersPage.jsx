@@ -1,7 +1,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
-import { Users, Search, Ban, CheckCircle2, Trash2 } from 'lucide-react';
+import { Users, Search, Ban, CheckCircle2, Trash2, ShieldCheck, ShieldOff } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { adminUserService } from '../../services/adminUserService';
 import { getErrorMessage } from '../../utils/axiosInstance';
 import Select from '../../components/ui/Select';
@@ -19,6 +20,8 @@ const STATUS_OPTIONS = [
 ];
 
 export default function UsersPage() {
+  const { user: currentUser } = useAuth();
+  const isSuperAdmin = currentUser?.isSuperAdmin === true;
   const [users, setUsers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -69,6 +72,21 @@ export default function UsersPage() {
       setUsers((prev) => prev.filter((u) => u.id !== user.id));
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not delete this user.'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleRole = async (user, role) => {
+    const verb = role === 'ADMIN' ? 'Make admin' : 'Remove admin access from';
+    if (!window.confirm(`${verb} ${user.email}?`)) return;
+    setBusyId(user.id);
+    try {
+      await adminUserService.updateUserRole(user.id, role);
+      toast.success(role === 'ADMIN' ? 'User is now an admin.' : 'Admin access removed.');
+      setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, role } : u)));
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not change this role.'));
     } finally {
       setBusyId(null);
     }
@@ -137,15 +155,26 @@ export default function UsersPage() {
                     </div>
                   </td>
                   <td className="px-5 py-3.5">
-                    <Badge className={ROLE_COLORS[user.role]}>{ROLE_LABELS[user.role]}</Badge>
+                    <Badge className={ROLE_COLORS[user.role]}>{user.isSuperAdmin ? 'Super Admin' : ROLE_LABELS[user.role]}</Badge>
                   </td>
                   <td className="px-5 py-3.5">
                     {user.isActive ? <Badge variant="emerald">Active</Badge> : <Badge variant="rose">Deactivated</Badge>}
                   </td>
                   <td className="px-5 py-3.5 text-ink-500">{formatDate(user.createdAt)}</td>
                   <td className="px-5 py-3.5">
-                    {user.role !== 'ADMIN' && (
+                    {!user.isSuperAdmin && (user.role !== 'ADMIN' || isSuperAdmin) && (
                       <div className="flex items-center justify-end gap-1.5">
+                        {isSuperAdmin && user.id !== currentUser?.id && (
+                          <button
+                            onClick={() => handleRole(user, user.role === 'ADMIN' ? 'CLIENT' : 'ADMIN')}
+                            disabled={busyId === user.id}
+                            className="rounded-full p-2 text-ink-400 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-50"
+                            aria-label={user.role === 'ADMIN' ? 'Remove admin access' : 'Make admin'}
+                            title={user.role === 'ADMIN' ? 'Remove admin access' : 'Make admin'}
+                          >
+                            {user.role === 'ADMIN' ? <ShieldOff className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
+                          </button>
+                        )}
                         <button
                           onClick={() => handleToggle(user)}
                           disabled={busyId === user.id}

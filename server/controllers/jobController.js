@@ -93,9 +93,9 @@ const searchJobs = asyncHandler(async (req, res) => {
 
   if (keyword) {
     where.OR = [
-      { title: { contains: keyword } },
-      { description: { contains: keyword } },
-      { company: { name: { contains: keyword } } },
+      { title: { contains: keyword, mode: 'insensitive' } },
+      { description: { contains: keyword, mode: 'insensitive' } },
+      { company: { name: { contains: keyword, mode: 'insensitive' } } },
     ];
   }
   if (categoryId) where.categoryId = categoryId;
@@ -103,9 +103,9 @@ const searchJobs = asyncHandler(async (req, res) => {
   if (location) {
     where.location = {
       OR: [
-        { city: { contains: location } },
-        { state: { contains: location } },
-        { country: { contains: location } },
+        { city: { contains: location, mode: 'insensitive' } },
+        { state: { contains: location, mode: 'insensitive' } },
+        { country: { contains: location, mode: 'insensitive' } },
       ],
     };
   }

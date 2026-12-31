@@ -1,12 +1,17 @@
 /**
  * Database Seed Script
- * Seeds: platform admin, base taxonomy (categories, locations, skills),
- * and a demo recruiter + company + job posting for local development.
+ * Seeds: super admin (from SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD env,
+ * no defaults), base taxonomy (categories, locations, skills), and the
+ * Rozvia Technologies demo company + job (owned by a locked system
+ * account with an unusable random password — no demo login exists).
  *
  * Run with: npm run prisma:seed   (from /server)
+ * After seeding production, REMOVE SUPER_ADMIN_PASSWORD from the
+ * environment (Vercel) so the password does not sit in env vars.
  */
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 
 const prisma = new PrismaClient();
 
@@ -87,26 +92,39 @@ const SKILLS = [
 async function main() {
   console.log('Seeding database...');
 
-  // --- Admin user ---
-  const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@jobportal.dev';
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
-  const existingAdmin = await prisma.user.findUnique({ where: { email: adminEmail } });
-  if (!existingAdmin && adminPassword) {
-    const passwordHash = await bcrypt.hash(adminPassword, SALT_ROUNDS);
-    await prisma.user.create({
-      data: {
-        email: adminEmail,
+  // --- Super admin (env only, no default credentials) ---
+  const superEmail = (process.env.SUPER_ADMIN_EMAIL || '').trim().toLowerCase();
+  const superPassword = process.env.SUPER_ADMIN_PASSWORD;
+  if (superEmail && superPassword) {
+    if (superPassword.length < 12) {
+      throw new Error('SUPER_ADMIN_PASSWORD must be at least 12 characters.');
+    }
+    const passwordHash = await bcrypt.hash(superPassword, SALT_ROUNDS);
+    await prisma.user.upsert({
+      where: { email: superEmail },
+      update: {
         passwordHash,
         role: 'ADMIN',
+        isSuperAdmin: true,
+        isVerified: true,
+        isActive: true,
+        refreshTokenHash: null,
+      },
+      create: {
+        email: superEmail,
+        passwordHash,
+        role: 'ADMIN',
+        isSuperAdmin: true,
         isVerified: true,
         isActive: true,
       },
     });
-    console.log(`  Created admin user: ${adminEmail} (password from SEED_ADMIN_PASSWORD)`);
-  } else if (!existingAdmin) {
-    console.log('  SEED_ADMIN_PASSWORD not set — skipping admin creation (no default password).');
+    console.log('  Super admin ready (email/password from env, not logged).');
+    console.log('  IMPORTANT: remove SUPER_ADMIN_PASSWORD from the environment now.');
+  } else if (superEmail || superPassword) {
+    throw new Error('Set BOTH SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD, or neither.');
   } else {
-    console.log('  Admin user already exists, skipping.');
+    console.log('  SUPER_ADMIN_EMAIL/PASSWORD not set — skipping super admin creation.');
   }
 
   // --- Categories ---
@@ -140,40 +158,45 @@ async function main() {
   }
   console.log(`  Upserted ${SKILLS.length} skills.`);
 
-  // --- Demo recruiter + company + job (idempotent) ---
-  const recruiterEmail = 'recruiter@demo.dev';
-  const demoPassword = process.env.SEED_DEMO_PASSWORD;
-  let recruiterUser = await prisma.user.findUnique({ where: { email: recruiterEmail } });
-  if (!recruiterUser && demoPassword) {
-    const passwordHash = await bcrypt.hash(demoPassword, SALT_ROUNDS);
-    recruiterUser = await prisma.user.create({
+  // --- Demo company + job (idempotent, no demo login) ---
+  // Company rows require a recruiter owner, so use a locked system account:
+  // inactive, with a bcrypt hash of a random secret that is never stored or
+  // printed. Nobody can log in as this user.
+  const systemEmail = 'system@rozvia.invalid';
+  let systemUser = await prisma.user.findUnique({
+    where: { email: systemEmail },
+    include: { recruiterProfile: true },
+  });
+  if (!systemUser) {
+    const unusableHash = await bcrypt.hash(crypto.randomBytes(48).toString('hex'), SALT_ROUNDS);
+    systemUser = await prisma.user.create({
       data: {
-        email: recruiterEmail,
-        passwordHash,
+        email: systemEmail,
+        passwordHash: unusableHash,
         role: 'RECRUITER',
-        isVerified: true,
-        isActive: true,
+        isVerified: false,
+        isActive: false,
         recruiterProfile: {
-          create: {
-            fullName: 'Demo Recruiter',
-            jobTitle: 'Talent Acquisition Lead',
-          },
+          create: { fullName: 'Rozvia', jobTitle: 'Platform' },
         },
       },
       include: { recruiterProfile: true },
     });
-    console.log(`  Created demo recruiter: ${recruiterEmail} (password from SEED_DEMO_PASSWORD)`);
+    console.log('  Created locked system owner for demo company (no login possible).');
+  }
 
+  const existingCompany = await prisma.company.findUnique({ where: { slug: 'rozvia-technologies' } });
+  if (!existingCompany) {
     const sfLocation = await prisma.location.findFirst({ where: { city: 'San Francisco' } });
     const remoteLocation = await prisma.location.findFirst({ where: { city: 'Remote' } });
     const engCategory = await prisma.category.findUnique({ where: { name: 'Software Engineering' } });
 
     const company = await prisma.company.create({
       data: {
-        recruiterId: recruiterUser.recruiterProfile.id,
+        recruiterId: systemUser.recruiterProfile.id,
         name: 'Rozvia Technologies',
         slug: slugify('Rozvia Technologies'),
-        website: 'https://northa.example.com',
+        website: 'https://talentmatch-ai-khaki.vercel.app',
         description: 'We build tools that help teams hire the right people, faster.',
         industry: 'Software',
         size: '51-200',
@@ -219,7 +242,7 @@ async function main() {
     }
     console.log('  Created demo company "Rozvia Technologies" with 1 open job.');
   } else {
-    console.log('  Demo recruiter already exists, skipping demo company/job seed.');
+    console.log('  Demo company already exists, skipping.');
   }
 
   // --- Site content (CMS) — FAQ starter; admins edit via PUT /api/admin/cms/:key ---

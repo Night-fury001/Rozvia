@@ -48,9 +48,9 @@ const listPublicCompanies = asyncHandler(async (req, res) => {
   const where = { verifiedByAdmin: true };
   if (search) {
     where.OR = [
-      { name: { contains: search } },
-      { industry: { contains: search } },
-      { description: { contains: search } },
+      { name: { contains: search, mode: 'insensitive' } },
+      { industry: { contains: search, mode: 'insensitive' } },
+      { description: { contains: search, mode: 'insensitive' } },
     ];
   }
 

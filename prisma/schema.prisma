@@ -1,7 +1,7 @@
 // ============================================================================
 // AI-POWERED JOB PORTAL — PRISMA SCHEMA
 // Tri-Module Architecture: Client (Job Seeker) · Recruiter (ATS) · Admin
-// Database: SQLite (dev) — swap provider to "postgresql" for production scale
+// Database: PostgreSQL (Neon in production; see README "Postgres + super admin")
 // ============================================================================
 
 generator client {
@@ -10,11 +10,12 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-// Note: SQLite connector in Prisma represents enums as Strings in schema
+// Note: role/status fields are plain Strings validated by Zod in the API layer.
+// Super admin = role "ADMIN" + isSuperAdmin true (seeded from env, see seed.js).
 
 // ============================================================================
 // CORE IDENTITY
@@ -26,6 +27,7 @@ model User {
   passwordHash      String? // nullable: Google-only accounts have no password
   googleId          String?   @unique // Google OAuth subject (sub)
   role              String    @default("CLIENT")
+  isSuperAdmin      Boolean   @default(false) // ADMIN + this flag = super admin (seed-only)
   isVerified        Boolean   @default(false)
   isActive          Boolean   @default(true)
 
@@ -56,6 +58,7 @@ model User {
   teamInvitesSent   TeamInvite[]    @relation("TeamInviteInviter")
 
   @@index([role])
+  @@index([isSuperAdmin])
   @@index([isActive])
   @@index([googleId])
   @@map("users")

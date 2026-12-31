@@ -174,7 +174,7 @@ const getMyJobs = asyncHandler(async (req, res) => {
   const where = { company: { recruiterId: recruiterProfile.id } };
   if (companyId) where.companyId = companyId;
   if (status) where.status = status;
-  if (keyword) where.title = { contains: keyword };
+  if (keyword) where.title = { contains: keyword, mode: 'insensitive' };
 
   const [jobs, total] = await Promise.all([
     prisma.job.findMany({

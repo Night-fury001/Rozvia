@@ -2,7 +2,7 @@ const express = require('express');
 const adminController = require('../controllers/adminController');
 const platformAdmin = require('../controllers/platformAdminController');
 const { protect } = require('../middleware/authMiddleware');
-const { authorize } = require('../middleware/rbacMiddleware');
+const { authorize, requireSuperAdmin } = require('../middleware/rbacMiddleware');
 const validate = require('../middleware/validateMiddleware');
 const { idParamSchema } = require('../validators/common.validators');
 const {
@@ -14,6 +14,7 @@ const {
   updateSkillSchema,
   listUsersQuerySchema,
   toggleUserActiveSchema,
+  updateUserRoleSchema,
   listCompaniesQuerySchema,
   rejectCompanySchema,
   flagJobSchema,
@@ -85,6 +86,14 @@ router.patch(
   adminController.toggleUserActive
 );
 router.delete('/users/:id', validate(idParamSchema, 'params'), adminController.deleteUser);
+// Only the super admin can promote/demote admins.
+router.patch(
+  '/users/:id/role',
+  requireSuperAdmin,
+  validate(idParamSchema, 'params'),
+  validate(updateUserRoleSchema),
+  adminController.updateUserRole
+);
 
 // --- Company verification ---
 router.get('/companies', validate(listCompaniesQuerySchema, 'query'), adminController.listCompanies);

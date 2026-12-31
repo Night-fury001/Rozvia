@@ -65,9 +65,9 @@ const listCandidates = asyncHandler(async (req, res) => {
   const where = { ...VISIBLE_CANDIDATE };
   if (search) {
     where.OR = [
-      { fullName: { contains: search } },
-      { headline: { contains: search } },
-      { bio: { contains: search } },
+      { fullName: { contains: search, mode: 'insensitive' } },
+      { headline: { contains: search, mode: 'insensitive' } },
+      { bio: { contains: search, mode: 'insensitive' } },
     ];
   }
   if (skill) {
@@ -75,8 +75,8 @@ const listCandidates = asyncHandler(async (req, res) => {
     where.skills = {
       some: {
         skill: isUuid
-          ? { OR: [{ id: skill }, { name: { contains: skill } }] }
-          : { name: { contains: skill } },
+          ? { OR: [{ id: skill }, { name: { contains: skill, mode: 'insensitive' } }] }
+          : { name: { contains: skill, mode: 'insensitive' } },
       },
     };
   }

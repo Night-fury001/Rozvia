@@ -74,7 +74,7 @@ export default function AdminLayout() {
           <RozviaLogo className="h-8 w-8" />
           Rozvia
           <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-ink-500 bg-ink-100 px-2 py-0.5 rounded-full">
-            Admin
+            {user?.isSuperAdmin ? 'Super Admin' : 'Admin'}
           </span>
         </div>
         <SidebarContent />

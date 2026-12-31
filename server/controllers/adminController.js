@@ -228,7 +228,7 @@ const listUsers = asyncHandler(async (req, res) => {
   const where = {};
   if (role) where.role = role;
   if (isActive !== undefined) where.isActive = isActive;
-  if (search) where.email = { contains: search };
+  if (search) where.email = { contains: search, mode: 'insensitive' };
 
   const [users, total] = await Promise.all([
     prisma.user.findMany({
@@ -237,6 +237,7 @@ const listUsers = asyncHandler(async (req, res) => {
         id: true,
         email: true,
         role: true,
+        isSuperAdmin: true,
         isVerified: true,
         isActive: true,
         lastLoginAt: true,
@@ -265,8 +266,11 @@ const toggleUserActive = asyncHandler(async (req, res) => {
   if (targetUser.id === req.user.id) {
     throw ApiError.badRequest('You cannot change the active status of your own account.');
   }
-  if (targetUser.role === 'ADMIN') {
-    throw ApiError.forbidden('Admin accounts cannot be deactivated from this panel.');
+  if (targetUser.isSuperAdmin) {
+    throw ApiError.forbidden('The super admin account cannot be deactivated.');
+  }
+  if (targetUser.role === 'ADMIN' && !req.user.isSuperAdmin) {
+    throw ApiError.forbidden('Only the super admin can manage admin accounts.');
   }
 
   const { isActive } = req.body;
@@ -309,8 +313,11 @@ const deleteUser = asyncHandler(async (req, res) => {
   if (targetUser.id === req.user.id) {
     throw ApiError.badRequest('You cannot delete your own account.');
   }
-  if (targetUser.role === 'ADMIN') {
-    throw ApiError.forbidden('Admin accounts cannot be deleted from this panel.');
+  if (targetUser.isSuperAdmin) {
+    throw ApiError.forbidden('The super admin account cannot be deleted.');
+  }
+  if (targetUser.role === 'ADMIN' && !req.user.isSuperAdmin) {
+    throw ApiError.forbidden('Only the super admin can manage admin accounts.');
   }
 
   await prisma.user.delete({ where: { id: targetUser.id } });
@@ -327,6 +334,68 @@ const deleteUser = asyncHandler(async (req, res) => {
   return new ApiResponse(200, null, 'User deleted.').send(res);
 });
 
+
+// PATCH /api/admin/users/:id/role — super admin only (route guard).
+// Promote a user to ADMIN or demote an ADMIN back to CLIENT/RECRUITER.
+// The super admin can never be demoted (by anyone, including themselves).
+const updateUserRole = asyncHandler(async (req, res) => {
+  const targetUser = await prisma.user.findUnique({
+    where: { id: req.params.id },
+    include: { jobSeekerProfile: true, recruiterProfile: true },
+  });
+  if (!targetUser) throw ApiError.notFound('User not found.');
+  if (targetUser.isSuperAdmin) {
+    throw ApiError.forbidden('The super admin cannot be demoted.');
+  }
+  if (targetUser.id === req.user.id) {
+    throw ApiError.badRequest('You cannot change your own role.');
+  }
+
+  const { role } = req.body;
+  if (role === targetUser.role) {
+    return new ApiResponse(200, { user: { id: targetUser.id, role } }, 'Role unchanged.').send(res);
+  }
+
+  const fullName =
+    targetUser.jobSeekerProfile?.fullName ||
+    targetUser.recruiterProfile?.fullName ||
+    targetUser.email.split('@')[0];
+  const profileData =
+    role === 'CLIENT' && !targetUser.jobSeekerProfile
+      ? { jobSeekerProfile: { create: { fullName } } }
+      : role === 'RECRUITER' && !targetUser.recruiterProfile
+        ? { recruiterProfile: { create: { fullName } } }
+        : {};
+
+  const updated = await prisma.user.update({
+    where: { id: targetUser.id },
+    data: { role, isSuperAdmin: false, refreshTokenHash: null, ...profileData },
+  });
+
+  await prisma.notification.create({
+    data: {
+      userId: targetUser.id,
+      type: 'SYSTEM_ALERT',
+      title: 'Your account role was updated',
+      message:
+        role === 'ADMIN'
+          ? 'You are now an admin on Rozvia. Please log in again.'
+          : 'Your admin access was removed. Please log in again.',
+    },
+  });
+
+  await logActivity({
+    userId: req.user.id,
+    action: 'USER_ROLE_CHANGED',
+    entityType: 'User',
+    entityId: targetUser.id,
+    description: `User ${targetUser.email} role ${targetUser.role} -> ${role} by super admin ${req.user.email}.`,
+    req,
+  });
+
+  return new ApiResponse(200, { user: { id: updated.id, role: updated.role } }, 'User role updated.').send(res);
+});
+
 // ============================================================================
 // COMPANY VERIFICATION
 // ============================================================================
@@ -336,7 +405,7 @@ const listCompanies = asyncHandler(async (req, res) => {
 
   const where = {};
   if (verified !== undefined) where.verifiedByAdmin = verified;
-  if (search) where.name = { contains: search };
+  if (search) where.name = { contains: search, mode: 'insensitive' };
 
   const [companies, total] = await Promise.all([
     prisma.company.findMany({
@@ -436,7 +505,7 @@ const listJobs = asyncHandler(async (req, res) => {
 
   const where = {};
   if (status) where.status = status;
-  if (search) where.title = { contains: search };
+  if (search) where.title = { contains: search, mode: 'insensitive' };
 
   const [jobs, total] = await Promise.all([
     prisma.job.findMany({
@@ -653,6 +722,7 @@ module.exports = {
   listUsers,
   toggleUserActive,
   deleteUser,
+  updateUserRole,
   listCompanies,
   verifyCompany,
   rejectCompany,

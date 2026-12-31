@@ -7,7 +7,7 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "build": "npx prisma generate --schema=prisma/schema.prisma && cd client && npm run build",
+    "build": "node scripts/vercel-build.js",
     "start": "node server/server.js"
   },
   "dependencies": {

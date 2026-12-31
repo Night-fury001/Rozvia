@@ -47,6 +47,9 @@ const deleteAccount = asyncHandler(async (req, res) => {
   if (!user) {
     throw ApiError.notFound('Account no longer exists.');
   }
+  if (user.isSuperAdmin) {
+    throw ApiError.forbidden('The super admin account cannot be deleted.');
+  }
 
   if (user.passwordHash) {
     if (!req.body.password) {

@@ -17,7 +17,7 @@ be expanded into a full deployment guide in the final phase.
 |----------------|-------------------------------------------------------------------------|
 | Frontend       | React 19, Vite, Tailwind CSS, Framer Motion, React Router, Axios, React Hook Form, Zod |
 | Backend        | Node.js, Express.js                                                    |
-| Database / ORM | SQLite via Prisma                                                       |
+| Database / ORM | PostgreSQL (Neon) via Prisma                                                       |
 | Auth           | JWT (access + refresh) with bcryptjs password hashing                  |
 | Uploads        | Multer (resumes, avatars/logos)                                        |
 | AI             | Hugging Face Inference API (free-tier embeddings for semantic matching)|
@@ -108,7 +108,7 @@ npm run prisma:seed
 ```
 
 This creates:
-- Admin/demo accounts are created only when `SEED_ADMIN_PASSWORD` / `SEED_DEMO_PASSWORD` are set in the seed environment. There are no default passwords. Demo accounts are blocked from logging in on production/Vercel unless `ALLOW_DEMO_LOGIN=true` (never set this on a public deployment).
+- The super admin is created only when `SUPER_ADMIN_EMAIL` + `SUPER_ADMIN_PASSWORD` are set in the seed environment (see "Postgres + super admin"). There are no default passwords and no demo login; the demo company is owned by a locked system account.
 - Base taxonomy: 10 categories, 10 locations, 33 skills
 - A demo company ("Rozvia Technologies") with one open job posting
 
@@ -694,6 +694,63 @@ uploads to object storage. The API code needs no other changes; the
 cold-start restore only activates for `/tmp` SQLite paths.
 
 
+## Postgres + super admin (production switch)
+
+The Prisma provider is `postgresql` and the initial migration is committed
+at `prisma/migrations/20261231000000_init_postgres/`. No terminal commands
+are needed: the Vercel build (`scripts/vercel-build.js`) does everything.
+
+**How the build works**
+
+- Always: `prisma generate` + client build.
+- Only when `DATABASE_URL` starts with `postgresql://`: `prisma migrate
+  deploy` runs first, using `DIRECT_URL` if set (migrations must not go
+  through a connection pooler), otherwise `DATABASE_URL`. Migrations are
+  idempotent — already-applied ones are skipped — and a failed migration
+  fails the whole build, so a broken schema never deploys.
+- Seed runs only if **both** `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD`
+  are set. It is idempotent (upserts) and, while `SUPER_ADMIN_PASSWORD`
+  stays set, every build re-seeds and **resets the super admin password**
+  to that value — delete it after the first successful deploy.
+- Env values, passwords and connection URLs are never written to build logs.
+
+**Super admin:** one account with `role=ADMIN` + `isSuperAdmin=true`, created
+only by the seed from env vars (no default credentials anywhere). It has all
+admin access, is the only account that can promote/demote/deactivate/delete
+other admins (Admin → Users), and cannot itself be deleted, deactivated, or
+demoted from the panel or via account deletion.
+
+### Exact switch steps (Atharva — paste only, no terminal)
+
+In Vercel → Project `talentmatch-ai` → Settings → Environment Variables
+(Production), set these four, then redeploy:
+
+1. `DATABASE_URL` — Neon **pooled** connection string (host contains
+   `-pooler`), with `&pgbouncer=true&connection_limit=1` added, keeping
+   `sslmode=require`. Replaces the old `file:/tmp/...` value.
+2. `DIRECT_URL` — Neon **direct** connection string (same host without
+   `-pooler`). Used by the build for migrations + seed. Optional to delete
+   after the first successful deploy.
+3. `SUPER_ADMIN_EMAIL` — your email.
+4. `SUPER_ADMIN_PASSWORD` — a strong password you choose (12+ characters).
+   **Delete this one after the first successful deploy** (while present,
+   every build resets your super admin password to it).
+
+Then redeploy (Deployments → ⋯ → Redeploy, or push to `main`). The build
+migrates and seeds automatically. Log in at `/login` with
+`SUPER_ADMIN_EMAIL` + your chosen password; you should land on the admin
+dashboard with a "Super Admin" badge. Finally delete `SUPER_ADMIN_PASSWORD`
+(and optionally `DIRECT_URL`) from Vercel env vars, and enable Neon
+backups/point-in-time restore, testing one restore before real users arrive.
+
+**Data warning:** existing demo SQLite data (registered demo users, jobs,
+applications) does **not** migrate — Postgres starts fresh from the seed
+(taxonomy + Rozvia Technologies company/job + super admin).
+
+**Local dev:** use any Postgres (local Docker/Neon branch) and set
+`DATABASE_URL` in `server/.env`; `npm run prisma:migrate` for schema
+changes, `npm run prisma:seed` to (re)seed. SQLite is no longer supported.
+
 ## Security & production architecture roadmap
 
 Current live deployment is demo-grade: SQLite in Vercel `/tmp` (resets on cold
@@ -701,17 +758,15 @@ start, not shared across instances), uploads in `/tmp` (ephemeral), in-memory
 rate limits (per instance), no SMTP by default, Google OAuth app in Testing.
 
 Production path, in priority order:
-1. **Postgres** (Neon/Supabase free tier to start): create DB, set pooled
-   `DATABASE_URL` (e.g. Neon `-pooler` host, `?pgbouncer=true&connection_limit=1`
-   for serverless) + direct URL for migrations, change Prisma provider to
-   `postgresql`, run `prisma migrate dev` locally once to create migrations,
-   commit them, deploy with `prisma migrate deploy`. Enable provider backups /
-   point-in-time restore and test a restore.
+1. **Postgres** — code is ready (provider + committed migration + super
+   admin seed); follow "Postgres + super admin" above: paste the four env
+   vars in Vercel and redeploy, the build migrates + seeds automatically.
+   Enable provider backups and test a restore.
 2. **Object storage** for resumes/avatars (S3/R2/Supabase Storage) with private
    bucket + signed URLs; keep the authenticated download check.
-3. **Real admin account** with a strong unique password (seed via
-   `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`), 2FA when available; keep demo
-   login blocked.
+3. **Super admin account** seeded via `SUPER_ADMIN_EMAIL`/
+   `SUPER_ADMIN_PASSWORD` (remove the password from env after seeding);
+   add 2FA when available.
 4. **SMTP** (Resend/Brevo/Gmail app password) with SPF/DKIM on a custom domain
    so verification/reset email actually sends.
 5. **Publish Google OAuth app** (branding homepage/privacy/terms + authorized

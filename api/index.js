@@ -8,7 +8,8 @@
  * regenerate with the steps in README "Deploying on Vercel") into /tmp if
  * it is not already there. Data written at runtime lives only in that
  * instance's /tmp and resets on cold start: demo-grade persistence.
- * For production, point DATABASE_URL at Postgres (see README).
+ * Production uses Postgres: with a postgresql:// DATABASE_URL the restore
+ * is skipped entirely (see README "Postgres + super admin").
  */
 const fs = require('fs');
 const path = require('path');
@@ -24,6 +25,10 @@ function resolveDbPath() {
 }
 
 function ensureDemoDatabase() {
+  // Postgres (production): never touch the database here. The demo SQLite
+  // restore below only runs for an explicit file: DATABASE_URL (legacy
+  // demo deployment) — with a postgresql:// URL this is a no-op.
+  if (!(process.env.DATABASE_URL || '').startsWith('file:')) return;
   const dbPath = resolveDbPath();
   // Only manage the DB ourselves when it lives in /tmp (Vercel) — a real
   // DATABASE_URL elsewhere (local dev, Postgres) is left untouched.
