@@ -5,6 +5,7 @@ const ApiResponse = require('../utils/ApiResponse');
 const { prisma } = require('../utils/prismaClient');
 const { issueSession, sanitizeUser, PROFILE_INCLUDE } = require('./authController');
 const { completeGoogleProfileSchema } = require('../validators/auth.validators');
+const { clientUrlForRequest, googleRedirectUri } = require('../utils/allowedOrigins');
 
 /**
  * Google OAuth 2.0 (Authorization Code flow, server-side only).
@@ -16,15 +17,14 @@ const { completeGoogleProfileSchema } = require('../validators/auth.validators')
  * server/.env. No credential values ever appear in responses or logs.
  */
 
-const CLIENT_URL = () => process.env.CLIENT_URL || 'http://localhost:5173';
-const REDIRECT_URI = () =>
-  process.env.GOOGLE_REDIRECT_URI || 'http://localhost:5000/api/auth/google/callback';
-
-function oauthClient() {
+// Both production domains work: redirect_uri + post-login redirects are
+// derived from the request host via a strict allowlist
+// (rozvia.vercel.app, talentmatch-ai-khaki.vercel.app, localhost:5000).
+function oauthClient(req) {
   return new OAuth2Client(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
-    REDIRECT_URI()
+    googleRedirectUri(req)
   );
 }
 
@@ -49,8 +49,8 @@ function clearCookie(res, name, options) {
   res.clearCookie(name, { ...options, maxAge: 0 });
 }
 
-function loginError(res, code) {
-  return res.redirect(`${CLIENT_URL()}/login?error=${code}`);
+function loginError(req, res, code) {
+  return res.redirect(`${clientUrlForRequest(req)}/login?error=${code}`);
 }
 
 // ============================================================================
@@ -62,7 +62,7 @@ const googleStart = (req, res) => {
 
   const params = new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID,
-    redirect_uri: REDIRECT_URI(),
+    redirect_uri: googleRedirectUri(req),
     response_type: 'code',
     scope: 'openid email profile',
     state,
@@ -77,7 +77,7 @@ const googleCallback = asyncHandler(async (req, res) => {
   // (a) Google-side error (e.g. user clicked "Cancel").
   if (req.query.error) {
     clearCookie(res, 'oauth_state', stateCookieOptions);
-    return loginError(res, 'oauth_denied');
+    return loginError(req, res, 'oauth_denied');
   }
 
   // (b) CSRF state validation (byte-for-byte, constant-time).
@@ -91,20 +91,20 @@ const googleCallback = asyncHandler(async (req, res) => {
     clearCookie(res, 'oauth_state', stateCookieOptions);
     // eslint-disable-next-line no-console
     console.warn('[oauth] State parameter mismatch');
-    return loginError(res, 'oauth_state_mismatch');
+    return loginError(req, res, 'oauth_state_mismatch');
   }
   clearCookie(res, 'oauth_state', stateCookieOptions); // single-use
 
   // (c) Authorization code presence.
   const code = typeof req.query.code === 'string' ? req.query.code : '';
   if (!code) {
-    return loginError(res, 'oauth_missing_code');
+    return loginError(req, res, 'oauth_missing_code');
   }
 
   // Exchange the code and verify Google's ID token.
   let payload;
   try {
-    const client = oauthClient();
+    const client = oauthClient(req);
     const { tokens } = await client.getToken(code);
     const ticket = await client.verifyIdToken({
       idToken: tokens.id_token,
@@ -114,14 +114,14 @@ const googleCallback = asyncHandler(async (req, res) => {
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error(`[oauth] Token exchange/verification failed: ${err.message}`);
-    return loginError(res, 'oauth_token_invalid');
+    return loginError(req, res, 'oauth_token_invalid');
   }
 
   const googleId = payload.sub;
   const email = payload.email;
   const name = payload.name || '';
   if (!email || !email.includes('@') || payload.email_verified !== true) {
-    return loginError(res, 'oauth_no_email');
+    return loginError(req, res, 'oauth_no_email');
   }
 
   // Find by googleId first, then by email (account linking).
@@ -143,7 +143,7 @@ const googleCallback = asyncHandler(async (req, res) => {
       });
     } else if (byEmail) {
       if (byEmail.googleId && byEmail.googleId !== googleId) {
-        return loginError(res, 'oauth_account_conflict');
+        return loginError(req, res, 'oauth_account_conflict');
       }
       // AccountLink: touch only these three fields.
       [user] = await prisma.$transaction([
@@ -172,11 +172,11 @@ const googleCallback = asyncHandler(async (req, res) => {
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error(`[oauth] DB error during user lookup/create: ${err.message}`);
-    return loginError(res, 'oauth_token_invalid');
+    return loginError(req, res, 'oauth_token_invalid');
   }
 
   if (!user.isActive) {
-    return loginError(res, 'oauth_token_invalid');
+    return loginError(req, res, 'oauth_token_invalid');
   }
 
   const hasProfile = Boolean(user.jobSeekerProfile || user.recruiterProfile);
@@ -188,11 +188,11 @@ const googleCallback = asyncHandler(async (req, res) => {
       pendingCookieOptions
     );
     const nameParam = name ? `?name=${encodeURIComponent(name)}` : '';
-    return res.redirect(`${CLIENT_URL()}/auth/complete-profile${nameParam}`);
+    return res.redirect(`${clientUrlForRequest(req)}/auth/complete-profile${nameParam}`);
   }
 
   const accessToken = await issueSession(res, user);
-  return res.redirect(`${CLIENT_URL()}/auth/callback#token=${encodeURIComponent(accessToken)}`);
+  return res.redirect(`${clientUrlForRequest(req)}/auth/callback#token=${encodeURIComponent(accessToken)}`);
 });
 
 // ============================================================================

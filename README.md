@@ -513,10 +513,12 @@ unconfigured. To enable it:
 
 1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials),
    create an **OAuth client ID** (Web application).
-2. Add the authorized redirect URI
-   `http://localhost:5000/api/auth/google/callback` for local dev, and
-   `https://talentmatch-ai-khaki.vercel.app/api/auth/google/callback`
-   for the live Vercel deployment.
+2. Add ALL of these authorized redirect URIs (the server derives the
+   callback from the request host via a strict allowlist, so Google
+   sign-in works on both production domains):
+   - `https://rozvia.vercel.app/api/auth/google/callback` (primary domain)
+   - `https://talentmatch-ai-khaki.vercel.app/api/auth/google/callback` (legacy domain, kept working)
+   - `http://localhost:5000/api/auth/google/callback` (local dev)
 3. Put the values in `server/.env` (never commit them):
 
    ```bash
@@ -663,13 +665,16 @@ these environment variables (Production):
 | `JWT_ACCESS_SECRET` | long random string |
 | `JWT_REFRESH_SECRET` | long random string |
 | `COOKIE_SECRET` | long random string |
-| `CLIENT_URL` | your Vercel URL, e.g. `https://<project>.vercel.app` |
+| `CLIENT_URL` | `https://rozvia.vercel.app` (primary; comma-separated list allowed, both production domains are always CORS-allowed) |
 
-Optional: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
-`GOOGLE_REDIRECT_URI=https://talentmatch-ai-khaki.vercel.app/api/auth/google/callback`
-(set all three to enable "Continue with Google" — the button stays hidden
-until then; also add that redirect URI to the OAuth client in Google Cloud
-Console), `HUGGINGFACE_API_KEY`, SMTP vars. `NODE_ENV=production` is set by Vercel.
+Optional: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (set both to enable
+"Continue with Google" — the button stays hidden until then).
+`GOOGLE_REDIRECT_URI` is only a fallback; the callback is derived per
+request from the allowlisted host, so register BOTH
+`https://rozvia.vercel.app/api/auth/google/callback` and
+`https://talentmatch-ai-khaki.vercel.app/api/auth/google/callback`
+(plus `http://localhost:5000/api/auth/google/callback` for dev) on the
+OAuth client in Google Cloud Console. Also `HUGGINGFACE_API_KEY`, SMTP vars. `NODE_ENV=production` is set by Vercel.
 
 **Demo database warning:** Vercel's filesystem is read-only except `/tmp`,
 which is wiped on cold starts. On cold start the function restores a

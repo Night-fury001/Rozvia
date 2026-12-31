@@ -69,7 +69,8 @@ app.use(helmet({
   xFrameOptions: { action: 'deny' },
 }));
 
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((o) => o.trim()).filter(Boolean);
+const { allowedOrigins: getAllowedOrigins } = require('./utils/allowedOrigins');
+const allowedOrigins = getAllowedOrigins(); // rozvia.vercel.app + legacy domain + CLIENT_URL list
 app.use(
   cors({
     origin(origin, cb) { cb(null, !origin || allowedOrigins.includes(origin)); },

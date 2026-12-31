@@ -1,4 +1,5 @@
 const nodemailer = require('nodemailer');
+const { primaryClientUrl } = require('./allowedOrigins');
 
 const SMTP_HOST = process.env.SMTP_HOST;
 const SMTP_PORT = parseInt(process.env.SMTP_PORT, 10) || 587;
@@ -46,7 +47,7 @@ async function sendEmail({ to, subject, html, text }) {
 }
 
 async function sendVerificationEmail(to, rawToken) {
-  const verifyUrl = `${process.env.CLIENT_URL}/verify-email/${rawToken}`;
+  const verifyUrl = `${primaryClientUrl()}/verify-email/${rawToken}`;
   return sendEmail({
     to,
     subject: 'Verify your Rozvia account',
@@ -56,7 +57,7 @@ async function sendVerificationEmail(to, rawToken) {
 }
 
 async function sendPasswordResetEmail(to, rawToken) {
-  const resetUrl = `${process.env.CLIENT_URL}/reset-password/${rawToken}`;
+  const resetUrl = `${primaryClientUrl()}/reset-password/${rawToken}`;
   return sendEmail({
     to,
     subject: 'Reset your Rozvia password',
