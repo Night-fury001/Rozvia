@@ -184,6 +184,12 @@ const getJobBySlug = asyncHandler(async (req, res) => {
     throw ApiError.notFound('Job posting not found.');
   }
 
+  // Unverified companies' jobs stay hidden publicly, including direct slug
+  // links — same gate as search/recommendations/apply.
+  if (!job.company.verifiedByAdmin && !isOwnerOrAdmin) {
+    throw ApiError.notFound('Job posting not found.');
+  }
+
   if (job.status === 'OPEN' && !isOwnerOrAdmin) {
     await prisma.job.update({ where: { id: job.id }, data: { viewCount: { increment: 1 } } });
   }
