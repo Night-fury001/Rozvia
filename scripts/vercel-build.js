@@ -84,10 +84,9 @@ function main() {
     process.exit(1);
   }
   if (seedPartial) {
-    console.error(
-      '[vercel-build] FAILED: set BOTH SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD, or neither. Build aborted.'
-    );
-    process.exit(1);
+    // Normal after first deploy: SUPER_ADMIN_PASSWORD is deleted for safety
+    // while SUPER_ADMIN_EMAIL remains. Skip seeding, do not fail the build.
+    log('Only one SUPER_ADMIN_* var set — seed skipped (expected after first deploy).');
   }
 
   // 1. Prisma client (always).
