@@ -9,8 +9,8 @@ import NotificationBell from './NotificationBell';
 import Avatar from './ui/Avatar';
 
 // Compact professional-network style top bar: white, sticky, icon+label
-// nav with an underline for the active route. Labels hide on small screens
-// so the bar fits 375px without overflow.
+// nav with an underline for the active route. Labels and the Rozvia
+// wordmark hide on small screens so logo, icons and Sign in never overlap.
 function NavItem({ to, icon: Icon, label, end = false }) {
   return (
     <NavLink
@@ -19,14 +19,14 @@ function NavItem({ to, icon: Icon, label, end = false }) {
       aria-label={label}
       className={({ isActive }) =>
         clsx(
-          'flex min-w-[44px] flex-col items-center justify-center gap-0.5 self-stretch border-b-2 px-1.5 transition-colors sm:min-w-[56px] sm:px-2',
+          'flex min-w-[40px] flex-col items-center justify-center gap-0.5 self-stretch border-b-2 px-1 transition-colors sm:min-w-[56px] sm:px-2',
           isActive
             ? 'border-ink-900 text-ink-900'
             : 'border-transparent text-ink-500 hover:text-ink-900'
         )
       }
     >
-      <Icon className="h-6 w-6" strokeWidth={1.8} />
+      <Icon className="h-[22px] w-[22px] sm:h-6 sm:w-6" strokeWidth={1.8} />
       <span className="hidden text-xs leading-tight md:block">{label}</span>
     </NavLink>
   );
@@ -84,11 +84,11 @@ export default function Navbar() {
         <div className="flex min-w-0 items-center gap-2 py-2">
           <Link to="/" aria-label="Rozvia home" className="flex shrink-0 items-center gap-2">
             <RozviaLogo className="h-9 w-9" />
-            <span className="text-lg font-bold tracking-tight text-brand-700">
+            <span className="hidden text-lg font-bold tracking-tight text-brand-700 min-[440px]:inline">
               Rozvia
             </span>
           </Link>
-          <form onSubmit={handleSearch} role="search" className="relative hidden sm:block">
+          <form onSubmit={handleSearch} role="search" className="relative hidden md:block">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500" />
             <input
               type="search"
@@ -120,7 +120,7 @@ export default function Navbar() {
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
-                className="flex min-w-[44px] flex-col items-center justify-center gap-0.5 px-1.5 text-ink-500 transition-colors hover:text-ink-900 sm:min-w-[56px] sm:px-2"
+                className="flex min-w-[40px] flex-col items-center justify-center gap-0.5 px-1 text-ink-500 transition-colors hover:text-ink-900 sm:min-w-[56px] sm:px-2"
               >
                 <Avatar src={profile?.avatarUrl} name={displayName} size="sm" className="h-6 w-6 text-[10px]" />
                 <span className="hidden items-center text-xs leading-tight md:flex">
@@ -187,7 +187,7 @@ export default function Navbar() {
               </Link>
               <Link
                 to="/login"
-                className="whitespace-nowrap rounded-full border border-brand-600 px-4 py-1.5 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 hover:shadow-[inset_0_0_0_1px_#2f5d33]"
+                className="whitespace-nowrap rounded-full border border-brand-600 px-3 py-1.5 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 hover:shadow-[inset_0_0_0_1px_#2f5d33] sm:px-4"
               >
                 Sign in
               </Link>

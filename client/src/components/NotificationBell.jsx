@@ -32,13 +32,13 @@ export default function NotificationBell({ variant = 'icon' }) {
         onClick={handleOpen}
         className={
           variant === 'nav'
-            ? 'relative flex min-w-[44px] flex-col items-center justify-center gap-0.5 self-stretch px-1.5 text-ink-500 transition-colors hover:text-ink-900 focus-ring sm:min-w-[56px] sm:px-2'
+            ? 'relative flex min-w-[40px] flex-col items-center justify-center gap-0.5 self-stretch px-1 text-ink-500 transition-colors hover:text-ink-900 focus-ring sm:min-w-[56px] sm:px-2'
             : 'relative rounded-full p-2.5 text-ink-500 hover:bg-ink-100 hover:text-ink-900 focus-ring'
         }
         aria-label="Notifications"
       >
         <span className="relative">
-          <Bell className={variant === 'nav' ? 'h-6 w-6' : 'w-5 h-5'} strokeWidth={1.8} />
+          <Bell className={variant === 'nav' ? 'h-[22px] w-[22px] sm:h-6 sm:w-6' : 'w-5 h-5'} strokeWidth={1.8} />
         {unreadCount > 0 && (
           <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-semibold text-white">
             {unreadCount > 99 ? '99+' : unreadCount}
