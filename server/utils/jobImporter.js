@@ -12,6 +12,7 @@
  * All job types/categories incl. internships; India/remote-from-India first.
  */
 const crypto = require('crypto');
+const { classifyJob } = require('./jobFields');
 const bcrypt = require('bcryptjs');
 const { prisma } = require('./prismaClient');
 const { slugify } = require('./slugify');
@@ -440,7 +441,9 @@ async function importExternalJobs() {
           : `Via approved source ${source.name} · apply link checked · no scam flags`;
       }
       verification[verificationStatus] += 1;
+      const classified = classifyJob({ title: j.title, description: j.description, categoryName: category.name });
       const data = {
+        jobField: classified.field, eligibleDegrees: classified.degrees,
         companyId: company.id, title: j.title.slice(0, 180),
         description: j.description || j.title,
         requirements: 'See the original listing for full requirements.',

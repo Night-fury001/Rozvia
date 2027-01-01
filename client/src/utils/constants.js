@@ -195,3 +195,6 @@ export const ACTIVITY_ACTION_LABELS = {
 };
 
 export const CHART_COLORS = ['#6d3fff', '#34d399', '#fbbf24', '#fb7185', '#38bdf8', '#a78bfa'];
+
+export const JOB_FIELDS = ['Forensic Science','Pharmacy','Nursing & Healthcare','Law','Agriculture','Education & Teaching','Design','Hospitality','Government & PSU','Research & Lab','Biotechnology','Psychology','Social Work','Finance & Accounting','Sales & Marketing','Human Resources','Operations & Logistics','Engineering','Data & Analytics','IT & Software','Management','Other'];
+export const JOB_DEGREES = ['BTech','BCA','MCA','BSc','MSc','BBA','MBA','BCom','MCom','BA','MA','BPharm','GNM/BSc Nursing','LLB','BEd','MBBS','Diploma','12th Pass','Any Graduate'];

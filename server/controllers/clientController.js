@@ -686,8 +686,9 @@ const getJobMatch = asyncHandler(async (req, res) => {
 
 // GET /api/client/recommendations
 const getRecommendedJobs = asyncHandler(async (req, res) => {
-  const profile = await getOwnProfileOrThrow(req.user.id);
+  const profile = await getOwnProfileOrThrow(req.user.id, { educations: true });
   const { limit } = req.query;
+  const myDegrees = (profile.educations || []).map((e) => `${e.degree} ${e.fieldOfStudy || ''}`);
 
   // Cap the scored pool â€” each unscored job costs up to two Hugging Face
   // calls, so this keeps worst-case latency and free-tier usage bounded.
@@ -715,7 +716,10 @@ const getRecommendedJobs = asyncHandler(async (req, res) => {
           profileId: profile.id,
           forceRefresh: true,
         });
-        return { job, matchScore: analysis.matchScore, skillGaps: analysis.skillGaps, strengths: analysis.strengths };
+        const { classifyJob } = require('../utils/jobFields');
+        const myDeg = classifyJob({ title: myDegrees.join(' '), description: myDegrees.join(' ') }).degrees;
+        const degreeMatch = (job.eligibleDegrees || []).some((d) => myDeg.includes(d) || d === 'Any Graduate');
+        return { job, matchScore: Math.min(100, analysis.matchScore + (degreeMatch ? 5 : 0)), degreeMatch, skillGaps: analysis.skillGaps, strengths: analysis.strengths };
       } catch (err) {
         return { job, matchScore: 0, skillGaps: [], strengths: [] };
       }

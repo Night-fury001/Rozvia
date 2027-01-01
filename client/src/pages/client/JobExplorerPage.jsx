@@ -19,6 +19,8 @@ import {
   EMPLOYMENT_TYPE_OPTIONS,
   WORK_MODE_OPTIONS,
   EXPERIENCE_LEVEL_OPTIONS,
+  JOB_FIELDS,
+  JOB_DEGREES,
 } from '../../utils/constants';
 
 export default function JobExplorerPage() {
@@ -47,7 +49,10 @@ export default function JobExplorerPage() {
     workMode: searchParams.get('workMode') || '',
     experienceLevel: searchParams.get('experienceLevel') || '',
     salaryMin: searchParams.get('salaryMin') || '',
+    field: searchParams.get('field') || '',
+    degree: searchParams.get('degree') || '',
   });
+  const [fieldCounts, setFieldCounts] = useState({});
 
   // Load taxonomy dropdowns once
   useEffect(() => {
@@ -89,6 +94,7 @@ export default function JobExplorerPage() {
         });
         const data = await jobService.searchJobs(params);
         setJobs(data.jobs);
+        if (data.fieldCounts) setFieldCounts(data.fieldCounts);
         setPagination(data.pagination);
       } catch (err) {
         toast.error(getErrorMessage(err, 'Could not load jobs.'));
@@ -115,7 +121,7 @@ export default function JobExplorerPage() {
   };
 
   const clearFilters = () => {
-    setFilters({ categoryId: '', locationId: '', jobType: '', workMode: '', experienceLevel: '', salaryMin: '' });
+    setFilters({ categoryId: '', locationId: '', jobType: '', workMode: '', experienceLevel: '', salaryMin: '', field: '', degree: '' });
     setLocationText('');
     setKeyword('');
     setPostedWithinDays('');
@@ -184,6 +190,20 @@ export default function JobExplorerPage() {
         options={EXPERIENCE_LEVEL_OPTIONS}
         value={filters.experienceLevel}
         onChange={(e) => setFilters((f) => ({ ...f, experienceLevel: e.target.value }))}
+      />
+      <Select
+        label="Field (all fields, not only tech)"
+        placeholder="Any field"
+        options={JOB_FIELDS.map((f) => ({ value: f, label: fieldCounts[f] ? `${f} (${fieldCounts[f]})` : f }))}
+        value={filters.field}
+        onChange={(e) => setFilters((x) => ({ ...x, field: e.target.value }))}
+      />
+      <Select
+        label="My degree"
+        placeholder="Any degree"
+        options={JOB_DEGREES.map((d) => ({ value: d, label: d }))}
+        value={filters.degree}
+        onChange={(e) => setFilters((x) => ({ ...x, degree: e.target.value }))}
       />
       <Input
         label={`Minimum salary (${meta.currency})`}

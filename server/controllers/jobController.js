@@ -25,6 +25,8 @@ const JOB_CARD_SELECT = {
   verificationNote: true,
   isFeatured: true,
   featuredUntil: true,
+  jobField: true,
+  eligibleDegrees: true,
   createdAt: true,
   company: {
     select: { id: true, name: true, slug: true, logo: true, verifiedByAdmin: true },
@@ -94,6 +96,8 @@ const searchJobs = asyncHandler(async (req, res) => {
     salaryMin,
     postedWithinDays,
     verifiedOnly,
+    field,
+    degree,
     skillIds,
     sortBy,
     page,
@@ -126,6 +130,8 @@ const searchJobs = asyncHandler(async (req, res) => {
       ],
     };
   }
+  if (field) where.jobField = field;
+  if (degree) where.eligibleDegrees = { has: degree };
   if (jobType) where.jobType = jobType;
   if (workMode) where.workMode = workMode;
   if (experienceLevel) where.experienceLevel = experienceLevel;
@@ -161,12 +167,14 @@ const searchJobs = asyncHandler(async (req, res) => {
   ]);
 
   const annotated = await annotateSavedState(jobs, req.user);
+  const fieldFacets = await prisma.job.groupBy({ by: ['jobField'], where: { status: 'OPEN', reviewStatus: 'APPROVED', company: { verifiedByAdmin: true } }, _count: { _all: true } }).catch(() => []);
 
   return new ApiResponse(
     200,
     {
       jobs: annotated,
       pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+      fieldCounts: Object.fromEntries(fieldFacets.map((f) => [f.jobField || 'Other', f._count._all])),
     },
     'Jobs retrieved successfully.'
   ).send(res);

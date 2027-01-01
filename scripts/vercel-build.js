@@ -116,6 +116,8 @@ function main() {
       });
       log(`external job import ${imp.status === 0 ? 'done' : 'skipped/failed (non-fatal)'}.`);
       if (imp.stdout) console.log(redact(imp.stdout).trim());
+      const tag = spawnSync('node', ['scripts/tag-jobs.js'], { cwd: ROOT, env: dbEnv, encoding: 'utf8', timeout: 120000 });
+      log(`job field tagging ${tag.status === 0 ? 'done' : 'skipped/failed (non-fatal)'}.`);
     }
   } else {
     log('DATABASE_URL is not postgresql:// — migration and seed skipped (demo/local mode).');

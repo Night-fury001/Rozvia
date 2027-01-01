@@ -113,6 +113,8 @@ export default function JobCard({ job, index = 0, isSaved, onToggleSave, matchSc
             )}
             {job.isFeatured && (!job.featuredUntil || new Date(job.featuredUntil) > new Date()) && <Badge variant="amber">★ Featured</Badge>}
             {isNew && <Badge variant="emerald">New</Badge>}
+            {job.jobField && <Badge>{job.jobField}</Badge>}
+            {(job.eligibleDegrees || []).slice(0, 3).map((d) => <Badge key={d} variant="brand">{d}</Badge>)}
             {job.sourceName && <Badge variant="amber">via {job.sourceName}</Badge>}
           </div>
 

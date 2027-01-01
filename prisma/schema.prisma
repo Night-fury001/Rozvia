@@ -334,6 +334,8 @@ model Job {
   featuredRequestStatus String @default("NONE") // NONE | PENDING | APPROVED | REJECTED
   featuredRequestedAt DateTime?
   featuredNote      String?
+  jobField          String?
+  eligibleDegrees   String[] @default([])
   expiresAt         DateTime?
   flagReason        String?
   vacancies         Int      @default(1)
