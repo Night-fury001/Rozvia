@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { jobService } from '../../services/jobService';
 import { aiService } from '../../services/aiService';
-import { getErrorMessage } from '../../utils/axiosInstance';
+import api, { unwrap, getErrorMessage } from '../../utils/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
 import { applySchema } from '../../utils/schemas';
 import Badge from '../../components/ui/Badge';
@@ -136,6 +136,33 @@ export default function JobDetailPage() {
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const copyProfileLink = async () => {
+    const link = `${window.location.origin}/candidate/profile`;
+    try { await navigator.clipboard.writeText(link); toast.success('Rozvia profile link copied. Note: it opens your profile after login — Rozvia has no public profile page yet.'); }
+    catch { toast.error(`Copy this link: ${link}`); }
+  };
+  const downloadResume = async () => {
+    if (!isAuthenticated) { toast.error('Login first, then download your resume.'); navigate('/login'); return; }
+    try {
+      const d = await unwrap(api.get('/client/resumes'));
+      const r = (d.resumes || [])[0];
+      if (!r) { toast.error('No resume uploaded yet. Upload it from your profile first.'); navigate('/candidate/profile'); return; }
+      const url = r.url || r.fileUrl || r.resumeUrl;
+      const res = await api.get(url, { responseType: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(res.data);
+      a.download = r.fileName || r.name || 'resume.pdf';
+      a.click(); URL.revokeObjectURL(a.href);
+      toast.success('Resume downloaded — upload it on the other site.');
+    } catch (err) { toast.error(getErrorMessage(err, 'Could not download resume.')); }
+  };
+  const handleExternalApply = () => {
+    if (!isAuthenticated || role !== 'CLIENT') return;
+    unwrap(api.post('/client/tracker', { title: job.title, company: job.company?.name || job.sourceName || 'External', link: job.sourceUrl, status: 'APPLIED', notes: `Applied via ${job.sourceName || 'original site'} from Rozvia` }))
+      .then(() => toast.success('Saved to your Application Tracker.'))
+      .catch(() => toast.error('Could not save to tracker — apply page still opened.'));
   };
 
   const openApply = () => {
@@ -416,10 +443,21 @@ export default function JobDetailPage() {
             <div className="mt-4 flex flex-col gap-2.5">
               <ReportImpersonationButton entityType="JOB" entityId={job.id} label={`${job.title} at ${job.company?.name || ''}`} />
               {job.sourceUrl ? (
-                <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer"
+                <>
+                <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer" onClick={handleExternalApply}
                   className="inline-flex items-center justify-center rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring">
                   Apply on {job.sourceName || 'original site'}
                 </a>
+                <p className="text-center text-xs text-ink-500">External job: that site may ask its own login. We auto-save it to your Application Tracker.</p>
+                <button type="button" onClick={copyProfileLink}
+                  className="rounded-full border border-brand-600 bg-[#fffaf0] px-5 py-2.5 text-sm font-semibold text-brand-700 hover:bg-brand-50 focus-ring">
+                  Copy my Rozvia profile link
+                </button>
+                <button type="button" onClick={downloadResume}
+                  className="rounded-full border border-brand-600 bg-[#fffaf0] px-5 py-2.5 text-sm font-semibold text-brand-700 hover:bg-brand-50 focus-ring">
+                  Download my resume
+                </button>
+                </>
               ) : applied ? (
                 <span className="inline-flex items-center justify-center gap-1.5 rounded-full bg-brand-50 px-5 py-2.5 text-sm font-semibold text-brand-700">
                   <CheckCircle2 className="h-4 w-4" />
