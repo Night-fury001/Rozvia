@@ -71,6 +71,8 @@ import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import UsersPage from './pages/admin/UsersPage';
 import AdminCompaniesPage from './pages/admin/CompaniesPage';
 import JobsModerationPage from './pages/admin/JobsModerationPage';
+import ResumeBuilderPage from './pages/client/ResumeBuilderPage';
+import MockInterviewPage from './pages/client/MockInterviewPage';
 import PasswordResetPage from './pages/admin/PasswordResetPage';
 import ForceChangePasswordPage from './pages/auth/ForceChangePasswordPage';
 import TaxonomyPage from './pages/admin/TaxonomyPage';
@@ -164,6 +166,8 @@ export default function App() {
               <Route key={`${base}-settings`} path={`${base}/settings`} element={withTransition(<CandidateSettingsPage />)} />,
               <Route key={`${base}-report`} path={`${base}/report`} element={withTransition(<ReportPage />)} />,
               <Route key={`${base}-recommendations`} path={`${base}/recommendations`} element={withTransition(<RecommendationsPage />)} />,
+              <Route key={`${base}-resume-builder`} path={`${base}/resume-builder`} element={withTransition(<ResumeBuilderPage />)} />,
+              <Route key={`${base}-mock-interview`} path={`${base}/mock-interview`} element={withTransition(<MockInterviewPage />)} />,
             ])}
           </Route>
         </Route>

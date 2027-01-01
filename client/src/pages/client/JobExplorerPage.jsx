@@ -7,6 +7,7 @@ import { taxonomyService } from '../../services/taxonomyService';
 import { profileService } from '../../services/profileService';
 import { getErrorMessage } from '../../utils/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
+import { useCurrency, CurrencySelector } from '../../context/CurrencyContext';
 import JobCard from '../../components/JobCard';
 import Drawer from '../../components/ui/Drawer';
 import Button from '../../components/ui/Button';
@@ -22,6 +23,7 @@ import {
 
 export default function JobExplorerPage() {
   const { isAuthenticated, role } = useAuth();
+  const { meta, rates } = useCurrency();
   const [searchParams] = useSearchParams();
   const [jobs, setJobs] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
@@ -79,7 +81,11 @@ export default function JobExplorerPage() {
         if (keyword) params.keyword = keyword;
         if (locationText.trim()) params.location = locationText.trim();
         Object.entries(filters).forEach(([key, value]) => {
-          if (value) params[key] = value;
+          if (!value) return;
+          // Salary filter is typed in the selected currency; API compares USD-ish values.
+          params[key] = key === 'salaryMin'
+            ? Math.round(Number(value) / (rates[meta.currency] || 1))
+            : value;
         });
         const data = await jobService.searchJobs(params);
         setJobs(data.jobs);
@@ -180,7 +186,7 @@ export default function JobExplorerPage() {
         onChange={(e) => setFilters((f) => ({ ...f, experienceLevel: e.target.value }))}
       />
       <Input
-        label="Minimum salary"
+        label={`Minimum salary (${meta.currency})`}
         type="number"
         placeholder="e.g. 80000"
         value={filters.salaryMin}
@@ -306,6 +312,7 @@ export default function JobExplorerPage() {
             >
               ✓ Verified only
             </button>
+            <CurrencySelector />
             <label className="ml-auto flex items-center gap-2 text-sm text-ink-600">
               Sort
               <select

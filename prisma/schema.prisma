@@ -107,6 +107,9 @@ model JobSeekerProfile {
   certifications Certification[]
   applications  Application[]
   savedJobs     SavedJob[]
+  resumeScores  ResumeScoreHistory[]
+  resumeDrafts  ResumeDraft[]
+  mockInterviews MockInterview[]
   aiAnalyses    AIAnalysis[]
   jobAlerts     JobAlert[]
   resumes       Resume[]
@@ -715,4 +718,49 @@ model UserSettings {
   updatedAt               DateTime @updatedAt
 
   @@map("user_settings")
+}
+
+model ResumeScoreHistory {
+  id        String   @id @default(uuid())
+  profileId String
+  profile   JobSeekerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  overall   Int
+  breakdown Json
+  strengths Json
+  tips      Json
+  missingSkills Json
+  targetRole String?
+  createdAt DateTime @default(now())
+  @@index([profileId])
+  @@map("resume_score_history")
+}
+
+model ResumeDraft {
+  id        String   @id @default(uuid())
+  profileId String
+  profile   JobSeekerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title     String   @default("My Resume")
+  template  String   @default("classic")
+  data      Json
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([profileId])
+  @@map("resume_drafts")
+}
+
+model MockInterview {
+  id        String   @id @default(uuid())
+  profileId String
+  profile   JobSeekerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  role      String
+  category  String   @default("technical")
+  level     String   @default("fresher")
+  questions Json
+  answers   Json
+  overall   Int
+  breakdown Json
+  createdAt DateTime @default(now())
+  @@index([profileId])
+  @@map("mock_interviews")
 }

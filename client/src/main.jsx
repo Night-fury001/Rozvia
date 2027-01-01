@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { CurrencyProvider } from './context/CurrencyContext.jsx';
 import { NotificationProvider } from './context/NotificationContext.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import ScrollToTop from './components/ScrollToTop.jsx';
@@ -14,6 +15,7 @@ createRoot(document.getElementById('root')).render(
     <ErrorBoundary>
       <BrowserRouter>
         <ScrollToTop />
+        <CurrencyProvider>
         <AuthProvider>
           <NotificationProvider>
             <App />
@@ -33,6 +35,7 @@ createRoot(document.getElementById('root')).render(
             />
           </NotificationProvider>
         </AuthProvider>
+        </CurrencyProvider>
       </BrowserRouter>
     </ErrorBoundary>
   </StrictMode>

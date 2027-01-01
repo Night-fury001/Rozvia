@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { Bookmark, BookmarkCheck, Sparkles, AlertCircle, Users } from 'lucide-react';
 import Badge from './ui/Badge';
 import ProgressBar from './ui/ProgressBar';
-import { formatSalaryRange, formatLocation, formatRelativeTime, getInitials } from '../utils/formatters';
+import { formatLocation, formatRelativeTime, getInitials } from '../utils/formatters';
+import { useCurrency } from '../context/CurrencyContext';
 import { JOB_TYPE_LABELS, WORK_MODE_LABELS, matchScoreColor, matchScoreBg } from '../utils/constants';
 
 /**
@@ -16,6 +17,7 @@ import { JOB_TYPE_LABELS, WORK_MODE_LABELS, matchScoreColor, matchScoreBg } from
  * jobSkills — array of required skill name strings from the job (job.requiredSkills)
  */
 export default function JobCard({ job, index = 0, isSaved, onToggleSave, matchScore, saving, profileSkills = [], showMatchHint = true }) {
+  const { formatSalary } = useCurrency();
 
   // Compute instant local skill overlap so users see meaningful data
   // even before the async AI score loads or when score is 0.
@@ -142,7 +144,7 @@ export default function JobCard({ job, index = 0, isSaved, onToggleSave, matchSc
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-ink-100 pt-3">
             <span className="text-sm font-semibold text-ink-800">
-              {formatSalaryRange(job.salaryMin, job.salaryMax, job.currency)}
+              {formatSalary(job.salaryMin, job.salaryMax, job.currency)}
             </span>
 
             {/* Match score badge */}

@@ -35,8 +35,10 @@ import {
   matchScoreBg,
 } from '../../utils/constants';
 import { formatSalaryRange, formatLocation, formatDate, formatRelativeTime, getInitials } from '../../utils/formatters';
+import { useCurrency, CurrencySelector } from '../../context/CurrencyContext';
 
 export default function JobDetailPage() {
+  const { formatSalary, meta, ratesDate } = useCurrency();
   const { slug } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated, role } = useAuth();
@@ -383,7 +385,7 @@ export default function JobDetailPage() {
                         </span>
                       </span>
                       <span className="shrink-0 text-xs font-medium text-ink-600">
-                        {formatSalaryRange(similar.salaryMin, similar.salaryMax, similar.currency)}
+                        {formatSalary(similar.salaryMin, similar.salaryMax, similar.currency)}
                       </span>
                     </Link>
                   </li>
@@ -403,9 +405,13 @@ export default function JobDetailPage() {
         <aside className="order-1 min-w-0 lg:order-2 lg:sticky lg:top-20" aria-label="Apply for this job">
           <div className="surface rounded-2xl p-5">
             <p className="text-lg font-bold text-ink-900">
-              {formatSalaryRange(job.salaryMin, job.salaryMax, job.currency)}
+              {formatSalary(job.salaryMin, job.salaryMax, job.currency)}
             </p>
-            <p className="mt-0.5 text-xs text-ink-500">Salary range for this role</p>
+            <p className="mt-0.5 text-xs text-ink-500">
+              Salary range · original {formatSalaryRange(job.salaryMin, job.salaryMax, job.currency)}
+              {job.currency !== meta.currency && ratesDate ? ` · rates updated ${ratesDate}` : ''}
+            </p>
+            <CurrencySelector className="mt-2" />
 
             <div className="mt-4 flex flex-col gap-2.5">
               <ReportImpersonationButton entityType="JOB" entityId={job.id} label={`${job.title} at ${job.company?.name || ''}`} />

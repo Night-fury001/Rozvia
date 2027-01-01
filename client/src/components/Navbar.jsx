@@ -6,6 +6,7 @@ import clsx from 'clsx';
 import { useAuth } from '../context/AuthContext';
 import RozviaLogo from './TalentMatchLogo';
 import NotificationBell from './NotificationBell';
+import { CurrencySelector } from '../context/CurrencyContext';
 import Avatar from './ui/Avatar';
 
 // Compact professional-network style top bar: white, sticky, icon+label
@@ -102,7 +103,8 @@ export default function Navbar() {
         </div>
 
         {/* Icon nav */}
-        <nav className="ml-auto flex items-stretch" aria-label="Primary">
+        <div className="ml-auto hidden lg:flex items-center pr-1"><CurrencySelector /></div>
+        <nav className="flex items-stretch" aria-label="Primary">
           <NavItem to="/" icon={Home} label="Home" end />
           <NavItem to="/jobs" icon={Briefcase} label="Jobs" />
           <NavItem to="/companies" icon={Building2} label="Companies" />

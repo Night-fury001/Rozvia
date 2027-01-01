@@ -3,6 +3,7 @@ const clientController = require('../controllers/clientController');
 const candidateExtras = require('../controllers/candidateExtrasController');
 const accountController = require('../controllers/accountController');
 const jobController = require('../controllers/jobController');
+const candidateTools = require('../controllers/candidateToolsController');
 const { protect, optionalAuth } = require('../middleware/authMiddleware');
 const { authorize } = require('../middleware/rbacMiddleware');
 const { resumeUpload, imageUpload } = require('../middleware/uploadMiddleware');
@@ -174,5 +175,13 @@ router.get('/settings', accountController.getSettings);
 router.put('/settings', validate(updateSettingsSchema), accountController.updateSettings);
 router.delete('/account', validate(deleteAccountSchema), accountController.deleteAccount);
 router.post('/onboarding', validate(candidateOnboardingSchema), candidateExtras.candidateOnboarding);
+
+// --- Resume score / builder / mock interview ---
+router.get('/tools/resume-score', candidateTools.getResumeScore);
+router.get('/tools/resume-drafts', candidateTools.listDrafts);
+router.post('/tools/resume-drafts', candidateTools.saveDraft);
+router.patch('/tools/resume-drafts/:id/default', validate(idParamSchema, 'params'), candidateTools.setDefaultDraft);
+router.post('/tools/mock-interview/start', candidateTools.startMock);
+router.post('/tools/mock-interview/submit', candidateTools.submitMock);
 
 module.exports = router;
