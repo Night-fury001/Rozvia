@@ -9,6 +9,7 @@ import { getErrorMessage } from '../../utils/axiosInstance';
 import { formatLocation, formatRelativeTime, formatSalaryRange, getInitials } from '../../utils/formatters';
 import { JOB_TYPE_LABELS, WORK_MODE_LABELS } from '../../utils/constants';
 import Badge from '../../components/ui/Badge';
+import ReportImpersonationButton from '../../components/ReportImpersonationButton';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import { SkeletonCard } from '../../components/ui/Skeleton';
@@ -188,6 +189,7 @@ export default function CompanyProfilePage() {
                 Visit website
               </a>
             )}
+            <ReportImpersonationButton entityType="COMPANY" entityId={company.id} label={company.name} />
             <Link
               to={`/contact?subject=${encodeURIComponent(`About ${company.name}`)}`}
               className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-700"

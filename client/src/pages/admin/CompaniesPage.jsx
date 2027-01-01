@@ -143,6 +143,14 @@ export default function CompaniesPage() {
                 <span>Joined {formatDate(company.createdAt)}</span>
               </div>
 
+              <ul className="mt-3 space-y-1 rounded-xl bg-ink-50 p-3 text-xs text-ink-600">
+                <li>{company.domainMatch ? '✓' : '⚠'} Email domain ({company.emailDomain || 'unknown'}) {company.domainMatch ? 'matches' : 'does not match'} website domain ({company.websiteDomain || 'none'})</li>
+                <li>{company.freeEmail ? '⚠ Free email address (gmail/yahoo/etc)' : '✓ Company-domain email'}</li>
+                <li>{company.websiteReachable === true ? '✓ Website reachable' : company.websiteReachable === false ? '⚠ Website not reachable' : '? Website reachability unknown'}</li>
+                <li>Status: {company.verificationStatus || (company.verifiedByAdmin ? 'VERIFIED' : 'PENDING')}{company.isReserved ? ' · Reserved imported company' : ''}</li>
+                {company.impersonationFlags && <li className="text-rose-700">⚠ {company.impersonationFlags}</li>}
+              </ul>
+
               {company.verificationNote && (
                 <p className="mt-3 rounded-xl bg-rose-50 text-rose-700 text-xs p-2.5">Rejection note: {company.verificationNote}</p>
               )}

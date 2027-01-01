@@ -438,7 +438,7 @@ const verifyCompany = asyncHandler(async (req, res) => {
 
   const updated = await prisma.company.update({
     where: { id: company.id },
-    data: { verifiedByAdmin: true, verificationNote: null },
+    data: { verifiedByAdmin: true, verificationNote: null, verificationStatus: 'VERIFIED' },
   });
   await prisma.job.updateMany({
     where: { companyId: company.id, sourceName: null },
@@ -479,7 +479,7 @@ const rejectCompany = asyncHandler(async (req, res) => {
   const { verificationNote } = req.body;
   const updated = await prisma.company.update({
     where: { id: company.id },
-    data: { verifiedByAdmin: false, verificationNote },
+    data: { verifiedByAdmin: false, verificationNote, verificationStatus: 'REJECTED' },
   });
 
   await prisma.notification.create({

@@ -16,6 +16,7 @@ const bcrypt = require('bcryptjs');
 const { prisma } = require('./prismaClient');
 const { slugify } = require('./slugify');
 const { isApprovedSource, isCompanyCareers, assessJob, checkApplyUrl } = require('./jobVerification');
+const { normalizeCompanyName } = require('./companyVerification');
 
 const TOTAL_CAP = 260;
 const ELIGIBLE = /india|worldwide|anywhere|asia|apac|global/i;
@@ -413,6 +414,8 @@ async function importExternalJobs() {
               logo: j.logo && /^https:\/\//.test(j.logo) ? j.logo : null,
               description: `Real jobs at ${j.company}, imported from ${source.name}. Apply on the original site.`,
               verifiedByAdmin: true, verificationNote: `Imported listing via ${source.name}`,
+              normalizedName: normalizeCompanyName(j.company),
+              verificationStatus: 'VERIFIED', isReserved: true,
             },
           });
         }

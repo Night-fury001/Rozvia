@@ -5,6 +5,36 @@ const { prisma } = require('../utils/prismaClient');
 const { generateUniqueSlug } = require('../utils/slugify');
 const { deleteFileIfExists } = require('../utils/fileUtils');
 const { logActivity } = require('../utils/activityLogger');
+const { isNearDuplicate, companyChecks } = require('../utils/companyVerification');
+
+// Anti-impersonation: block names matching an existing verified/reserved
+// company unless the recruiter's work-email domain proves affiliation.
+async function guardCompanyName({ name, website, email, excludeCompanyId }) {
+  const checks = await companyChecks({ name, website, email });
+  const verified = await prisma.company.findMany({
+    where: {
+      OR: [{ verifiedByAdmin: true }, { isReserved: true }],
+      ...(excludeCompanyId ? { id: { not: excludeCompanyId } } : {}),
+    },
+    select: { id: true, name: true, website: true, websiteDomain: true, isReserved: true },
+  });
+  const clash = verified.find((c) => isNearDuplicate(name, c.name));
+  if (clash) {
+    const clashDomain = clash.websiteDomain;
+    const proven = checks.domainMatch && clashDomain &&
+      (checks.emailDomain === clashDomain || checks.websiteDomain === clashDomain);
+    if (!proven) {
+      throw ApiError.conflict(
+        `"${clash.name}" is already a verified company on Rozvia, so this name cannot be used. ` +
+        'If you work there, sign up with your company-domain email and add the company website, ' +
+        'or contact Rozvia admin via the Contact page to claim the company.'
+      );
+    }
+    checks.impersonationFlags = [checks.impersonationFlags, `Name matches verified "${clash.name}" — domain match claimed, admin must confirm`]
+      .filter(Boolean).join('; ');
+  }
+  return checks;
+}
 const aiAnalysisService = require('../utils/aiAnalysisService');
 
 const COMPANY_INCLUDE = {
@@ -94,10 +124,14 @@ const createCompany = asyncHandler(async (req, res) => {
     if (!location) throw ApiError.badRequest('Selected headquarters location does not exist.');
   }
 
+  const checks = await guardCompanyName({ name: req.body.name, website: req.body.website, email: req.user.email });
   const slug = await generateUniqueSlug(prisma.company, req.body.name);
 
   const company = await prisma.company.create({
-    data: { ...req.body, slug, recruiterId: recruiterProfile.id },
+    data: {
+      ...req.body, slug, recruiterId: recruiterProfile.id,
+      ...checks, verificationStatus: 'PENDING', verifiedByAdmin: false, isReserved: false,
+    },
     include: COMPANY_INCLUDE,
   });
 
@@ -127,11 +161,26 @@ const updateCompany = asyncHandler(async (req, res) => {
     if (!location) throw ApiError.badRequest('Selected headquarters location does not exist.');
   }
 
+  if (company.isReserved) {
+    throw ApiError.forbidden('This is a reserved imported company profile and cannot be edited or claimed. Contact Rozvia admin via the Contact page if you represent this company.');
+  }
   const data = { ...req.body };
-  if (data.name && data.name !== company.name) {
-    data.slug = await generateUniqueSlug(prisma.company, data.name, company.id);
+  delete data.verifiedByAdmin; delete data.verificationStatus; delete data.isReserved;
+  const nameChanged = data.name && data.name !== company.name;
+  const websiteChanged = data.website !== undefined && data.website !== company.website;
+  if (nameChanged || websiteChanged) {
+    const checks = await guardCompanyName({
+      name: data.name || company.name,
+      website: websiteChanged ? data.website : company.website,
+      email: req.user.email, excludeCompanyId: company.id,
+    });
+    Object.assign(data, checks);
     // Material profile changes should be re-reviewed before re-appearing publicly.
     data.verifiedByAdmin = false;
+    data.verificationStatus = 'PENDING';
+  }
+  if (nameChanged) {
+    data.slug = await generateUniqueSlug(prisma.company, data.name, company.id);
   }
 
   const updated = await prisma.company.update({

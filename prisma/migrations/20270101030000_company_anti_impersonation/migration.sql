@@ -1,0 +1,14 @@
+ALTER TABLE "companies" ADD COLUMN "normalizedName" TEXT;
+ALTER TABLE "companies" ADD COLUMN "verificationStatus" TEXT NOT NULL DEFAULT 'PENDING';
+ALTER TABLE "companies" ADD COLUMN "emailDomain" TEXT;
+ALTER TABLE "companies" ADD COLUMN "websiteDomain" TEXT;
+ALTER TABLE "companies" ADD COLUMN "domainMatch" BOOLEAN;
+ALTER TABLE "companies" ADD COLUMN "freeEmail" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "companies" ADD COLUMN "websiteReachable" BOOLEAN;
+ALTER TABLE "companies" ADD COLUMN "impersonationFlags" TEXT;
+ALTER TABLE "companies" ADD COLUMN "isReserved" BOOLEAN NOT NULL DEFAULT false;
+UPDATE "companies" SET "normalizedName" = regexp_replace(lower("name"), '[^a-z0-9]', '', 'g');
+UPDATE "companies" SET "verificationStatus" = 'VERIFIED' WHERE "verifiedByAdmin" = true;
+UPDATE "companies" SET "isReserved" = true WHERE "slug" LIKE 'external-%';
+CREATE INDEX "companies_normalizedName_idx" ON "companies"("normalizedName");
+CREATE INDEX "companies_verificationStatus_idx" ON "companies"("verificationStatus");

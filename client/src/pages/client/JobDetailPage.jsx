@@ -21,6 +21,7 @@ import { getErrorMessage } from '../../utils/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
 import { applySchema } from '../../utils/schemas';
 import Badge from '../../components/ui/Badge';
+import ReportImpersonationButton from '../../components/ReportImpersonationButton';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import TextArea from '../../components/ui/TextArea';
@@ -407,6 +408,7 @@ export default function JobDetailPage() {
             <p className="mt-0.5 text-xs text-ink-500">Salary range for this role</p>
 
             <div className="mt-4 flex flex-col gap-2.5">
+              <ReportImpersonationButton entityType="JOB" entityId={job.id} label={`${job.title} at ${job.company?.name || ''}`} />
               {job.sourceUrl ? (
                 <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer"
                   className="inline-flex items-center justify-center rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring">

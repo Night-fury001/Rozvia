@@ -256,6 +256,15 @@ model Company {
 
   verifiedByAdmin   Boolean  @default(false)
   verificationNote  String?
+  normalizedName    String?
+  verificationStatus String  @default("PENDING") // PENDING | VERIFIED | REJECTED
+  emailDomain       String?
+  websiteDomain     String?
+  domainMatch       Boolean?
+  freeEmail         Boolean  @default(false)
+  websiteReachable  Boolean?
+  impersonationFlags String?
+  isReserved        Boolean  @default(false) // imported real company; cannot be claimed/edited
 
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
@@ -266,6 +275,8 @@ model Company {
 
   @@index([verifiedByAdmin])
   @@index([recruiterId])
+  @@index([normalizedName])
+  @@index([verificationStatus])
   @@map("companies")
 }
 
