@@ -3,18 +3,52 @@
  *
  * Sources (free public APIs, no key; all require linking back + naming
  * the source, which the UI does via sourceName badge + external apply):
- *  - Remotive  https://remotive.com/api/remote-jobs   (max ~4 calls/day)
+ *  - Jobicy    https://jobicy.com/api/v2/remote-jobs (geo=india + internship tag)
+ *  - Himalayas https://himalayas.app/jobs/api/search (country=IN, intern,
+ *              entry-level and per-category searches; apply via applicationLink)
+ *  - Remotive  https://remotive.com/api/remote-jobs   (max ~4 calls/day: 1 call)
  *  - Remote OK https://remoteok.com/api               (link back, follow)
- *  - Jobicy    https://jobicy.com/api/v2/remote-jobs?geo=india
  * No scraping of LinkedIn/Indeed/Naukri. Apply always on original site.
+ * All job types/categories incl. internships; India/remote-from-India first.
  */
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { prisma } = require('./prismaClient');
 const { slugify } = require('./slugify');
 
-const CAP_PER_SOURCE = 40;
+const TOTAL_CAP = 200;
 const ELIGIBLE = /india|worldwide|anywhere|asia|apac|global/i;
+const INTERN_RE = /\b(intern|interns|internship|internships|trainee|trainees|fresher|freshers|apprentice|apprenticeship)\b/i;
+
+const CATEGORY_DEFS = [
+  ['Software Engineering', 'Backend, frontend, full-stack and platform roles.'],
+  ['Data & Analytics', 'Data science, analytics, and machine learning roles.'],
+  ['Product Management', 'Product strategy, discovery, and delivery roles.'],
+  ['Design', 'Product design, UX research, and visual design roles.'],
+  ['DevOps & Infrastructure', 'Cloud, SRE, platform, and infrastructure roles.'],
+  ['Marketing', 'Growth, content, brand, and performance marketing roles.'],
+  ['Sales', 'Account executive, SDR, and revenue roles.'],
+  ['Customer Success', 'Support, success, and account management roles.'],
+  ['Human Resources', 'Recruiting, people ops, and HR business partner roles.'],
+  ['Finance & Accounting', 'Finance, FP&A, and accounting roles.'],
+  ['Operations', 'Operations, supply chain, admin and business operations roles.'],
+];
+
+// Ordered keyword rules; first match wins. Tested against category hint +
+// title + tags (not full description, to avoid false positives).
+const CATEGORY_RULES = [
+  ['Human Resources', /\b(hr|human resources|recruit\w*|talent acquisition|people ops|payroll)\b/i],
+  ['Finance & Accounting', /\b(finance|financial|account\w*|fp&a|bookkeep\w*|tax|audit|banking|investment)\b/i],
+  ['Marketing', /\b(marketing|seo|sem|content|brand|social media|growth|copywrit\w*|communications|pr)\b/i],
+  ['Sales', /\b(sales|account executive|sdr|bdr|business development|revenue)\b/i],
+  ['Customer Success', /\b(customer (success|support|service|care)|support (specialist|agent|engineer|analyst)|help ?desk|technical support)\b/i],
+  ['Design', /\b(design\w*|ux|ui|graphic|visual|creative|art director)\b/i],
+  ['Product Management', /\b(product (manager|management|owner|lead)|program manager|project manager)\b/i],
+  ['Data & Analytics', /\b(data|analytics|machine learning|ml engineer|ai engineer|scientist|statistic\w*)\b/i],
+  ['DevOps & Infrastructure', /\b(devops|sre|infrastructure|cloud engineer|platform engineer|site reliability|sysadmin|network)\b/i],
+  ['Operations', /\b(operations|ops|supply chain|logistics|admin\w*|office|coordinator|assistant|virtual assistant|qa|quality assurance|testing)\b/i],
+  ['Software Engineering', /\b(software|developer|engineer|engineering|frontend|backend|full[- ]?stack|web|mobile|ios|android|programmer|it)\b/i],
+];
 
 function stripHtml(html) {
   return String(html || '')
@@ -27,12 +61,25 @@ function stripHtml(html) {
     .replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n\n').trim().slice(0, 12000);
 }
 const eligible = (loc) => !loc || ELIGIBLE.test(loc);
-function jobTypeOf(v) {
-  const s = String(v || '').toLowerCase();
-  if (s.includes('part')) return 'PART_TIME';
-  if (s.includes('contract') || s.includes('freelance')) return 'CONTRACT';
-  if (s.includes('intern')) return 'INTERNSHIP';
+
+function jobTypeOf(v, title, tags) {
+  const s = `${v || ''} ${title || ''} ${(tags || []).join(' ')}`;
+  if (INTERN_RE.test(s)) return 'INTERNSHIP';
+  const t = String(v || '').toLowerCase();
+  if (t.includes('part')) return 'PART_TIME';
+  if (t.includes('contract') || t.includes('freelance') || t.includes('temporary')) return 'CONTRACT';
   return 'FULL_TIME';
+}
+function levelOf(hint, title, jobType) {
+  const s = `${hint || ''} ${title || ''}`;
+  if (jobType === 'INTERNSHIP' || /\b(entry|junior|fresher|graduate|associate)\b/i.test(s)) return 'ENTRY';
+  if (/\b(senior|lead|principal|staff|manager|director|head|executive|vp)\b/i.test(s)) return 'SENIOR';
+  return 'MID';
+}
+function categoryNameOf(j) {
+  const text = `${j.categoryHint || ''} ${j.title || ''} ${(j.tags || []).join(' ')}`;
+  for (const [name, re] of CATEGORY_RULES) if (re.test(text)) return name;
+  return 'Operations';
 }
 function parseSalaryText(s) {
   const m = String(s || '').replace(/,/g, '').match(/\$?\s*(\d+(?:\.\d+)?)\s*k?\s*[-–]\s*\$?\s*(\d+(?:\.\d+)?)\s*k?/i);
@@ -43,54 +90,162 @@ function parseSalaryText(s) {
 
 async function fetchJson(url) {
   const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 15000);
+  const t = setTimeout(() => ctrl.abort(), 20000);
   try {
     const res = await fetch(url, { headers: { 'User-Agent': 'Rozvia/1.0 (+https://rozvia.vercel.app)' }, signal: ctrl.signal });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
   } finally { clearTimeout(t); }
 }
+// Run thunks with limited concurrency; collect {value} or {error}.
+async function pool(thunks, size = 4) {
+  const out = new Array(thunks.length);
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(size, thunks.length) }, async () => {
+    while (i < thunks.length) {
+      const idx = i; i += 1;
+      try { out[idx] = { value: await thunks[idx]() }; } catch (e) { out[idx] = { error: e.message }; }
+    }
+  }));
+  return out;
+}
+const dedupeById = (items) => {
+  const seen = new Set();
+  return items.filter((j) => j.externalId && !seen.has(j.externalId) && seen.add(j.externalId));
+};
+// Balanced pick: internships first, then round-robin across categories so
+// every category is represented before any category fills the cap.
+function balancedPick(items, cap) {
+  const buckets = new Map();
+  for (const j of items) {
+    const key = j.jobType === 'INTERNSHIP' ? '__intern' : categoryNameOf(j);
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(j);
+  }
+  const order = CATEGORY_DEFS.map(([n]) => n).filter((k) => buckets.has(k));
+  const picked = [];
+  // Internships are explicitly wanted: take up to 40% of the cap first.
+  const internBucket = buckets.get('__intern') || [];
+  const internQuota = Math.min(internBucket.length, Math.ceil(cap * 0.4));
+  const internByCat = new Map();
+  for (const j of internBucket) {
+    const c = categoryNameOf(j);
+    if (!internByCat.has(c)) internByCat.set(c, []);
+    internByCat.get(c).push(j);
+  }
+  let internProgressed = true;
+  while (picked.length < internQuota && internProgressed) {
+    internProgressed = false;
+    for (const bucket of internByCat.values()) {
+      if (bucket.length && picked.length < internQuota) { picked.push(bucket.shift()); internProgressed = true; }
+    }
+  }
+  let progressed = true;
+  while (picked.length < cap && progressed) {
+    progressed = false;
+    for (const key of order) {
+      const bucket = buckets.get(key);
+      if (bucket.length && picked.length < cap) { picked.push(bucket.shift()); progressed = true; }
+    }
+  }
+  return picked;
+}
 
 const SOURCES = [
   {
-    name: 'Remotive',
+    name: 'Jobicy', cap: 50,
+    async fetch() {
+      const urls = [
+        'https://jobicy.com/api/v2/remote-jobs?count=50&geo=india',
+        'https://jobicy.com/api/v2/remote-jobs?count=50&tag=internship',
+      ];
+      const results = await pool(urls.map((u) => () => fetchJson(u)));
+      const errors = results.filter((r) => r.error).map((r) => r.error);
+      const jobs = results.flatMap((r) => (r.value ? r.value.jobs || [] : []));
+      const items = dedupeById(jobs
+        .filter((j) => eligible(j.jobGeo))
+        .map((j) => ({
+          externalId: String(j.id), title: j.jobTitle, company: j.companyName, logo: j.companyLogo,
+          description: stripHtml(j.jobDescription || j.jobExcerpt),
+          tags: [...(j.jobIndustry || []), ...(j.jobType || [])],
+          jobType: jobTypeOf((j.jobType || []).join(' '), j.jobTitle, j.jobIndustry),
+          locationLabel: j.jobGeo || 'Remote', url: j.url,
+          salaryMin: j.salaryMin ? Math.round(j.salaryMin) : null, salaryMax: j.salaryMax ? Math.round(j.salaryMax) : null,
+          currency: j.salaryCurrency || 'USD',
+          expiresAt: j.expiryDate ? new Date(j.expiryDate) : null,
+          categoryHint: (j.jobIndustry || []).join(' '), levelHint: j.jobLevel,
+        })));
+      return { items, partial: errors.length > 0 && items.length > 0, errors };
+    },
+  },
+  {
+    name: 'Himalayas', cap: 100,
+    async fetch() {
+      const base = 'https://himalayas.app/jobs/api/search';
+      const queries = [
+        'country=IN&employment_type=Intern&page=1',
+        'country=IN&employment_type=Intern&page=2',
+        'country=IN&seniority=Entry-level&page=1',
+        'country=IN&q=software%20engineer',
+        'country=IN&q=data',
+        'country=IN&q=design',
+        'country=IN&q=marketing',
+        'country=IN&q=sales',
+        'country=IN&q=human%20resources',
+        'country=IN&q=finance',
+        'country=IN&q=operations',
+        'country=IN&q=customer%20support',
+        'country=IN&q=product%20manager',
+        'country=IN&page=1',
+      ];
+      const results = await pool(queries.map((q) => () => fetchJson(`${base}?${q}`)), 4);
+      const errors = results.filter((r) => r.error).map((r) => r.error);
+      const jobs = results.flatMap((r) => (r.value ? r.value.jobs || [] : []));
+      const items = dedupeById(jobs.map((j) => ({
+        externalId: String(j.guid || j.applicationLink || `${j.companySlug}-${j.title}`),
+        title: j.title, company: j.companyName, logo: j.companyLogo,
+        description: stripHtml(j.description || j.excerpt),
+        tags: [...(j.categories || []), ...(j.parentCategories || [])],
+        jobType: jobTypeOf(j.employmentType, j.title, j.categories),
+        locationLabel: (j.locationRestrictions || []).includes('India') ? 'India (Remote)' : 'Remote',
+        url: j.applicationLink,
+        salaryMin: j.minSalary || null, salaryMax: j.maxSalary || null,
+        currency: j.currency || 'USD',
+        expiresAt: j.expiryDate ? new Date(j.expiryDate * 1000) : null,
+        categoryHint: [...(j.parentCategories || []), ...(j.categories || [])].join(' '),
+        levelHint: (j.seniority || []).join(' '),
+      })));
+      return { items, partial: errors.length > 0 && items.length > 0, errors };
+    },
+  },
+  {
+    name: 'Remotive', cap: 50,
     async fetch() {
       const data = await fetchJson('https://remotive.com/api/remote-jobs?limit=100');
-      return (data.jobs || []).filter((j) => eligible(j.candidate_required_location)).map((j) => ({
+      const items = (data.jobs || []).filter((j) => eligible(j.candidate_required_location)).map((j) => ({
         externalId: String(j.id), title: j.title, company: j.company_name, logo: j.company_logo,
-        description: stripHtml(j.description), tags: j.tags || [], jobType: jobTypeOf(j.job_type),
+        description: stripHtml(j.description), tags: j.tags || [],
+        jobType: jobTypeOf(j.job_type, j.title, j.tags),
         locationLabel: j.candidate_required_location || 'Remote', url: j.url,
         ...parseSalaryText(j.salary), categoryHint: j.category,
       }));
+      return { items, partial: false, errors: [] };
     },
   },
   {
-    name: 'Remote OK',
+    name: 'Remote OK', cap: 50,
     async fetch() {
       const data = await fetchJson('https://remoteok.com/api');
-      return data.slice(1).filter((j) => eligible(j.location)).map((j) => ({
+      const items = data.slice(1).filter((j) => eligible(j.location)).map((j) => ({
         externalId: String(j.id), title: j.position, company: j.company, logo: j.company_logo || j.logo,
-        description: stripHtml(j.description), tags: j.tags || [], jobType: 'FULL_TIME',
+        description: stripHtml(j.description), tags: j.tags || [],
+        jobType: jobTypeOf('', j.position, j.tags),
         locationLabel: j.location || 'Remote', url: j.url || j.apply_url,
         salaryMin: j.salary_min > 0 ? j.salary_min : null,
         salaryMax: j.salary_max > 0 ? j.salary_max : null, currency: 'USD',
+        categoryHint: (j.tags || []).join(' '),
       }));
-    },
-  },
-  {
-    name: 'Jobicy',
-    async fetch() {
-      const data = await fetchJson('https://jobicy.com/api/v2/remote-jobs?count=50&geo=india');
-      return (data.jobs || []).map((j) => ({
-        externalId: String(j.id), title: j.jobTitle, company: j.companyName, logo: j.companyLogo,
-        description: stripHtml(j.jobDescription || j.jobExcerpt), tags: j.jobIndustry || [],
-        jobType: jobTypeOf((j.jobType || [])[0]), locationLabel: j.jobGeo || 'Remote',
-        url: j.url, salaryMin: j.salaryMin || null, salaryMax: j.salaryMax || null,
-        currency: j.salaryCurrency || 'USD',
-        expiresAt: j.expiryDate ? new Date(j.expiryDate) : null,
-        categoryHint: (j.jobIndustry || [])[0],
-        levelHint: j.jobLevel,
-      }));
+      return { items, partial: false, errors: [] };
     },
   },
 ];
@@ -114,85 +269,119 @@ async function ensureSystemRecruiter() {
 async function importExternalJobs() {
   const startedAt = new Date();
   const recruiter = await ensureSystemRecruiter();
+  // Ensure full taxonomy exists even when seed is skipped in production.
+  for (const [name, description] of CATEGORY_DEFS) {
+    await prisma.category.upsert({
+      where: { name }, update: {},
+      create: { name, slug: slugify(name), description },
+    });
+  }
   const categories = await prisma.category.findMany();
-  const fallbackCat = categories.find((c) => c.name === 'Software Engineering') || categories[0];
-  const catFor = (hint) => {
-    const h = String(hint || '').toLowerCase();
-    return categories.find((c) => h && (c.name.toLowerCase().includes(h.split(' ')[0]) || h.includes(c.name.toLowerCase().split(' ')[0]))) || fallbackCat;
-  };
+  const catByName = new Map(categories.map((c) => [c.name, c]));
+  const fallbackCat = catByName.get('Operations') || categories[0];
+  const allSkills = await prisma.skill.findMany({ select: { id: true, name: true } });
+  const skillByName = new Map(allSkills.map((s) => [s.name.toLowerCase(), s.id]));
   let location = await prisma.location.findFirst({ where: { city: 'Remote', country: 'Worldwide' } });
   if (!location) location = await prisma.location.create({ data: { city: 'Remote', country: 'Worldwide' } });
 
   const seenTitleCompany = new Set();
+  const companyCache = new Map();
   const summary = {};
+  let remaining = TOTAL_CAP;
   for (const source of SOURCES) {
-    let items;
-    try { items = await source.fetch(); } catch (e) { summary[source.name] = { error: e.message }; continue; }
-    items = items.filter((j) => j.title && j.company && j.url && /^https:\/\//.test(j.url)).slice(0, CAP_PER_SOURCE);
+    let fetched;
+    try { fetched = await source.fetch(); } catch (e) { summary[source.name] = { error: e.message }; continue; }
+    const valid = fetched.items.filter((j) => j.title && j.company && j.url && /^https:\/\//.test(j.url));
+    const items = balancedPick(valid, Math.min(source.cap, remaining));
+    remaining -= items.length;
+    const existingJobs = await prisma.job.findMany({
+      where: { sourceName: source.name },
+      select: { id: true, externalId: true },
+    });
+    const existingById = new Map(existingJobs.map((j) => [j.externalId, j.id]));
     let created = 0; let updated = 0; let skipped = 0;
     const seenIds = [];
+    const byType = {}; const byCategory = {};
     for (const j of items) {
       const key = `${j.title.toLowerCase()}|${j.company.toLowerCase()}`;
-      const existing = await prisma.job.findFirst({
-        where: { sourceName: source.name, externalId: j.externalId },
-      });
-      if (!existing && seenTitleCompany.has(key)) { skipped += 1; continue; }
+      const existingId = existingById.get(j.externalId);
+      if (!existingId && seenTitleCompany.has(key)) { skipped += 1; continue; }
       seenTitleCompany.add(key);
       seenIds.push(j.externalId);
+      const category = catByName.get(categoryNameOf(j)) || fallbackCat;
+      byType[j.jobType] = (byType[j.jobType] || 0) + 1;
+      byCategory[category.name] = (byCategory[category.name] || 0) + 1;
 
       const companySlug = `external-${slugify(j.company).slice(0, 60)}`;
-      let company = await prisma.company.findUnique({ where: { slug: companySlug } });
+      let company = companyCache.get(companySlug);
       if (!company) {
-        company = await prisma.company.create({
-          data: {
-            recruiterId: recruiter.id, name: j.company.slice(0, 120), slug: companySlug,
-            logo: j.logo && /^https:\/\//.test(j.logo) ? j.logo : null,
-            description: `Real jobs at ${j.company}, imported from ${source.name}. Apply on the original site.`,
-            verifiedByAdmin: true, verificationNote: `Imported listing via ${source.name}`,
-          },
-        });
+        company = await prisma.company.findUnique({ where: { slug: companySlug } });
+        if (!company) {
+          company = await prisma.company.create({
+            data: {
+              recruiterId: recruiter.id, name: j.company.slice(0, 120), slug: companySlug,
+              logo: j.logo && /^https:\/\//.test(j.logo) ? j.logo : null,
+              description: `Real jobs at ${j.company}, imported from ${source.name}. Apply on the original site.`,
+              verifiedByAdmin: true, verificationNote: `Imported listing via ${source.name}`,
+            },
+          });
+        }
+        companyCache.set(companySlug, company);
       }
       const data = {
         companyId: company.id, title: j.title.slice(0, 180),
         description: j.description || j.title,
         requirements: 'See the original listing for full requirements.',
-        categoryId: catFor(j.categoryHint).id, locationId: location.id,
+        categoryId: category.id, locationId: location.id,
         jobType: j.jobType, workMode: 'REMOTE',
-        experienceLevel: /senior/i.test(j.levelHint || j.title) ? 'SENIOR' : /junior|entry/i.test(j.levelHint || j.title) ? 'ENTRY' : 'MID',
-        salaryMin: j.salaryMin || null, salaryMax: j.salaryMax || null, currency: j.currency || 'USD',
+        experienceLevel: levelOf(j.levelHint, j.title, j.jobType),
+        salaryMin: j.salaryMin ? Math.round(j.salaryMin) : null, salaryMax: j.salaryMax ? Math.round(j.salaryMax) : null, currency: j.currency || 'USD',
         status: 'OPEN', sourceName: source.name, sourceUrl: j.url,
         externalId: j.externalId, importedAt: startedAt, expiresAt: j.expiresAt || null,
       };
       let job;
-      if (existing) { job = await prisma.job.update({ where: { id: existing.id }, data }); updated += 1; }
+      if (existingId) { job = await prisma.job.update({ where: { id: existingId }, data }); updated += 1; }
       else {
-        let slug = `${slugify(`${j.title} ${j.company}`).slice(0, 80)}-${slugify(source.name)}-${j.externalId}`;
+        const extHash = crypto.createHash('sha1').update(j.externalId).digest('hex').slice(0, 10);
+        const slug = `${slugify(`${j.title} ${j.company}`).slice(0, 80)}-${slugify(source.name)}-${extHash}`;
         job = await prisma.job.create({ data: { ...data, slug } });
         created += 1;
       }
-      // Skills from tags (only ones already in taxonomy, max 8)
-      const tagNames = [...new Set((j.tags || []).map((t) => String(t).trim()).filter(Boolean))].slice(0, 8);
-      if (tagNames.length) {
-        const skills = await prisma.skill.findMany({
-          where: { OR: tagNames.map((t) => ({ name: { equals: t, mode: 'insensitive' } })) },
+      const skillIds = [...new Set((j.tags || [])
+        .map((t) => skillByName.get(String(t).trim().toLowerCase())).filter(Boolean))].slice(0, 8);
+      if (skillIds.length) {
+        await prisma.jobSkill.createMany({
+          data: skillIds.map((skillId) => ({ jobId: job.id, skillId })),
+          skipDuplicates: true,
         });
-        for (const s of skills) {
-          await prisma.jobSkill.upsert({
-            where: { jobId_skillId: { jobId: job.id, skillId: s.id } },
-            update: {}, create: { jobId: job.id, skillId: s.id },
-          });
-        }
       }
     }
-    // Close imported jobs from this source not seen in this run.
-    const closed = await prisma.job.updateMany({
-      where: { sourceName: source.name, status: 'OPEN', externalId: { notIn: seenIds.length ? seenIds : ['__none__'] } },
-      data: { status: 'CLOSED' },
-    });
-    summary[source.name] = { fetched: items.length, created, updated, skipped, closedStale: closed.count };
+    // Close stale only on a complete fetch; partial fetch must not wipe jobs.
+    let closedStale = 0;
+    if (!fetched.partial) {
+      const closed = await prisma.job.updateMany({
+        where: { sourceName: source.name, status: 'OPEN', externalId: { notIn: seenIds.length ? seenIds : ['__none__'] } },
+        data: { status: 'CLOSED' },
+      });
+      closedStale = closed.count;
+    }
+    summary[source.name] = {
+      fetched: valid.length, selected: items.length, created, updated, skipped,
+      closedStale, partial: fetched.partial, byType, byCategory,
+    };
   }
-  const totalOpen = await prisma.job.count({ where: { status: 'OPEN', sourceName: { not: null } } });
-  return { summary, totalOpenImported: totalOpen, ranAt: startedAt.toISOString() };
+  const openImported = await prisma.job.findMany({
+    where: { status: 'OPEN', sourceName: { not: null } },
+    select: { sourceName: true, jobType: true, category: { select: { name: true } } },
+  });
+  const totals = { bySource: {}, byType: {}, byCategory: {} };
+  for (const j of openImported) {
+    totals.bySource[j.sourceName] = (totals.bySource[j.sourceName] || 0) + 1;
+    totals.byType[j.jobType] = (totals.byType[j.jobType] || 0) + 1;
+    const c = j.category ? j.category.name : 'Unknown';
+    totals.byCategory[c] = (totals.byCategory[c] || 0) + 1;
+  }
+  return { summary, totalOpenImported: openImported.length, totals, ranAt: startedAt.toISOString() };
 }
 
-module.exports = { importExternalJobs, SOURCES };
+module.exports = { importExternalJobs, SOURCES, balancedPick, categoryNameOf, jobTypeOf };

@@ -35,6 +35,7 @@ const CATEGORIES = [
   { name: 'Customer Success', description: 'Support, success, and account management roles.' },
   { name: 'Human Resources', description: 'Recruiting, people ops, and HR business partner roles.' },
   { name: 'Finance & Accounting', description: 'Finance, FP&A, and accounting roles.' },
+  { name: 'Operations', description: 'Operations, supply chain, admin and business operations roles.' },
 ];
 
 const LOCATIONS = [
