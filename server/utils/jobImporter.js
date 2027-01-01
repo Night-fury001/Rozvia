@@ -16,7 +16,7 @@ const bcrypt = require('bcryptjs');
 const { prisma } = require('./prismaClient');
 const { slugify } = require('./slugify');
 
-const TOTAL_CAP = 200;
+const TOTAL_CAP = 260;
 const ELIGIBLE = /india|worldwide|anywhere|asia|apac|global/i;
 const INTERN_RE = /\b(intern|interns|internship|internships|trainee|trainees|fresher|freshers|apprentice|apprenticeship)\b/i;
 
@@ -151,6 +151,56 @@ function balancedPick(items, cap) {
   return picked;
 }
 
+// Company career pages via public ATS APIs (verified live 2027-01-01).
+// Only India / remote-from-India postings are imported.
+const INDIA_LOC = /india|bengaluru|bangalore|mumbai|delhi|pune|hyderabad|chennai|gurgaon|gurugram|noida|kolkata|ahmedabad|jaipur|kochi|indore|lucknow|remote.*(india|worldwide|global|anywhere)|(india|worldwide|global|anywhere).*remote/i;
+const ATS_BOARDS = [
+  { company: 'Razorpay', ats: 'greenhouse', token: 'razorpaysoftwareprivatelimited' },
+  { company: 'Groww', ats: 'greenhouse', token: 'groww' },
+  { company: 'InMobi', ats: 'greenhouse', token: 'inmobi' },
+  { company: 'Druva', ats: 'greenhouse', token: 'druva' },
+  { company: 'CRED', ats: 'lever', token: 'cred' },
+  { company: 'Meesho', ats: 'lever', token: 'meesho' },
+  { company: 'Paytm', ats: 'lever', token: 'paytm' },
+  { company: 'Zeta', ats: 'lever', token: 'zeta' },
+  { company: 'Mindtickle', ats: 'lever', token: 'mindtickle' },
+];
+function atsSource(board) {
+  return {
+    name: `${board.company} Careers`, cap: 12,
+    async fetch() {
+      let items = [];
+      if (board.ats === 'greenhouse') {
+        const data = await fetchJson(`https://boards-api.greenhouse.io/v1/boards/${board.token}/jobs?content=true`);
+        items = (data.jobs || [])
+          .filter((j) => INDIA_LOC.test((j.location || {}).name || ''))
+          .map((j) => ({
+            externalId: String(j.id), title: j.title, company: board.company, logo: null,
+            description: stripHtml(j.content),
+            tags: (j.departments || []).map((d) => d.name),
+            jobType: jobTypeOf('', j.title, (j.departments || []).map((d) => d.name)),
+            locationLabel: (j.location || {}).name || 'India', url: j.absolute_url,
+            categoryHint: (j.departments || []).map((d) => d.name).join(' '),
+          }));
+      } else {
+        const jobs = await fetchJson(`https://api.lever.co/v0/postings/${board.token}?mode=json`);
+        items = (Array.isArray(jobs) ? jobs : [])
+          .filter((j) => INDIA_LOC.test(((j.categories || {}).allLocations || [(j.categories || {}).location || '']).join(' ')))
+          .map((j) => ({
+            externalId: String(j.id), title: j.text, company: board.company, logo: null,
+            description: stripHtml(j.descriptionPlain || j.description || ''),
+            tags: [j.categories && j.categories.department, j.categories && j.categories.team].filter(Boolean),
+            jobType: jobTypeOf(j.categories && j.categories.commitment, j.text, []),
+            locationLabel: (j.categories || {}).location || 'India',
+            url: j.hostedUrl || j.applyUrl,
+            categoryHint: [j.categories && j.categories.department, j.categories && j.categories.team].filter(Boolean).join(' '),
+          }));
+      }
+      return { items, partial: false, errors: [] };
+    },
+  };
+}
+
 const SOURCES = [
   {
     name: 'Jobicy', cap: 50,
@@ -178,6 +228,7 @@ const SOURCES = [
       return { items, partial: errors.length > 0 && items.length > 0, errors };
     },
   },
+  ...ATS_BOARDS.map(atsSource),
   {
     name: 'Himalayas', cap: 100,
     async fetch() {
@@ -283,6 +334,18 @@ async function importExternalJobs() {
   const skillByName = new Map(allSkills.map((s) => [s.name.toLowerCase(), s.id]));
   let location = await prisma.location.findFirst({ where: { city: 'Remote', country: 'Worldwide' } });
   if (!location) location = await prisma.location.create({ data: { city: 'Remote', country: 'Worldwide' } });
+  const locationCache = new Map();
+  async function locationFor(label) {
+    const text = String(label || '');
+    if (!text || /remote|worldwide|anywhere|global/i.test(text)) return location;
+    const city = text.split(/[,/|]/)[0].trim().slice(0, 60);
+    if (!city) return location;
+    if (locationCache.has(city)) return locationCache.get(city);
+    let loc = await prisma.location.findFirst({ where: { city, country: 'India' } });
+    if (!loc) loc = await prisma.location.create({ data: { city, country: 'India' } });
+    locationCache.set(city, loc);
+    return loc;
+  }
 
   const seenTitleCompany = new Set();
   const companyCache = new Map();
@@ -332,8 +395,8 @@ async function importExternalJobs() {
         companyId: company.id, title: j.title.slice(0, 180),
         description: j.description || j.title,
         requirements: 'See the original listing for full requirements.',
-        categoryId: category.id, locationId: location.id,
-        jobType: j.jobType, workMode: 'REMOTE',
+        categoryId: category.id, locationId: (await locationFor(j.locationLabel)).id,
+        jobType: j.jobType, workMode: /remote/i.test(j.locationLabel || '') ? 'REMOTE' : /hybrid/i.test(j.locationLabel || '') ? 'HYBRID' : (j.sourceWorkMode || 'REMOTE'),
         experienceLevel: levelOf(j.levelHint, j.title, j.jobType),
         salaryMin: j.salaryMin ? Math.round(j.salaryMin) : null, salaryMax: j.salaryMax ? Math.round(j.salaryMax) : null, currency: j.currency || 'USD',
         status: 'OPEN', sourceName: source.name, sourceUrl: j.url,
