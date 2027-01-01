@@ -292,7 +292,6 @@ model Company {
   @@index([recruiterId])
   @@index([normalizedName])
   @@index([verificationStatus])
-  @@index([reviewStatus])
   @@map("companies")
 }
 
@@ -366,6 +365,7 @@ model Job {
   @@index([sourceName])
   @@index([postedAt])
   @@index([verificationStatus])
+  @@index([reviewStatus])
   @@map("jobs")
 }
 
