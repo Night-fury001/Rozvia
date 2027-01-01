@@ -828,9 +828,14 @@ model Achievement {
   reviewNote String?
   reviewedBy String?
   reviewedAt DateTime?
+  proofHash String?
+  autoScore Int?
+  autoNote String?
+  extractedText String? @db.Text
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([profileId])
   @@index([status])
+  @@index([proofHash])
   @@map("achievements")
 }

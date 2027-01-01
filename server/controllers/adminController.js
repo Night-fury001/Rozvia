@@ -862,7 +862,7 @@ const listAchievements = asyncHandler(async (req, res) => {
   const where = req.query.status ? { status: req.query.status } : {};
   const achievements = await prisma.achievement.findMany({
     where,
-    select: { id:true,title:true,organization:true,date:true,description:true,proofUrl:true,credentialId:true,proofFileName:true,status:true,reviewNote:true,createdAt:true,
+    select: { id:true,title:true,organization:true,date:true,description:true,proofUrl:true,credentialId:true,proofFileName:true,status:true,reviewNote:true,autoScore:true,autoNote:true,extractedText:true,createdAt:true,
       profile: { select: { id:true, fullName:true, user: { select: { email:true } } } } },
     orderBy: { createdAt: 'desc' }, take: 100,
   });

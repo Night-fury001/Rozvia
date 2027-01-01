@@ -72,6 +72,7 @@ export default function AchievementsTab({ profile, onRefresh }) {
                   </p>
                   <p className="text-sm text-ink-500">{a.organization}{a.date ? ` · ${new Date(a.date).toLocaleDateString()}` : ''}</p>
                   {a.description && <p className="text-sm text-ink-600 mt-1">{a.description}</p>}
+                  {a.autoNote && <p className="text-xs text-ink-400 mt-1">{a.autoNote}</p>}
                   {a.reviewNote && a.status === 'REJECTED' && <p className="text-xs text-rose-600 mt-1">Reason: {a.reviewNote} — edit to resubmit.</p>}
                 </div>
                 <div className="flex gap-1">

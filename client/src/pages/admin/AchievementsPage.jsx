@@ -54,6 +54,8 @@ export default function AchievementsPage() {
               <p className="font-semibold text-ink-900">{a.title} <span className="text-xs font-normal text-ink-500">· {a.status}</span></p>
               <p className="text-sm text-ink-500">{a.organization}{a.date ? ` · ${new Date(a.date).toLocaleDateString()}` : ''} · {a.profile?.fullName} ({a.profile?.user?.email})</p>
               {a.description && <p className="text-sm text-ink-600 mt-1">{a.description}</p>}
+              {a.autoNote && <p className="text-xs text-ink-500 mt-1">🤖 {a.autoNote}</p>}
+              {a.extractedText && <details className="mt-1"><summary className="text-xs text-brand-700 cursor-pointer">Extracted proof text</summary><pre className="whitespace-pre-wrap text-xs text-ink-500 mt-1 max-h-40 overflow-auto">{a.extractedText}</pre></details>}
               <div className="flex flex-wrap gap-3 mt-2 text-sm">
                 {a.proofUrl && <a className="text-brand-700 underline" href={a.proofUrl} target="_blank" rel="noreferrer">Proof URL</a>}
                 {a.credentialId && <span>Credential ID: {a.credentialId}</span>}

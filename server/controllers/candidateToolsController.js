@@ -243,7 +243,19 @@ exports.skillTestHistory=asyncHandler(async(req,res)=>{
 });
 
 // ---- Achievements with verification ----
-const ACH_SELECT={id:true,title:true,organization:true,date:true,description:true,proofUrl:true,credentialId:true,proofFileName:true,status:true,reviewNote:true,reviewedAt:true,createdAt:true};
+const ACH_SELECT={id:true,title:true,organization:true,date:true,description:true,proofUrl:true,credentialId:true,proofFileName:true,status:true,reviewNote:true,reviewedAt:true,autoScore:true,autoNote:true,createdAt:true};
+const { scoreProof, extractProofText, checkUrlReachable, proofHash } = require('../utils/achievementVerify');
+async function autoVerifyAchievement(profile, data, excludeId) {
+  const hash = proofHash(data.proofData, data.proofUrl, data.credentialId);
+  let duplicate = false;
+  if (hash) { const dup = await prisma.achievement.findFirst({ where: { proofHash: hash, profileId: { not: profile.id }, ...(excludeId ? { id: { not: excludeId } } : {}) } }); duplicate = Boolean(dup); }
+  const { text, note } = await extractProofText(data.proofData, data.proofMime);
+  const reachable = data.proofUrl ? await checkUrlReachable(data.proofUrl) : false;
+  const fullProfile = await prisma.jobSeekerProfile.findUnique({ where: { id: profile.id }, select: { fullName: true } });
+  const result = scoreProof({ text, candidateName: fullProfile?.fullName, organization: data.organization, date: data.date, proofUrlReachable: reachable, credentialId: data.credentialId, duplicate });
+  const autoNote = `Auto-check ${result.score}% (name ${result.breakdown.name}/35, org ${result.breakdown.organization}/30, certificate words ${result.breakdown.certificateKeywords}/15, date ${result.breakdown.date}/10, proof link ${result.breakdown.proofLink}/10). ${note}${duplicate ? ' Duplicate proof used by another user — flagged.' : ''}${data.proofUrl ? (reachable ? ' Proof URL reachable.' : ' Proof URL not reachable.') : ''}`;
+  return { hash, text, ...result, autoNote };
+}
 function achData(body){
   const proofData=body.proofData?String(body.proofData):null;
   if(proofData && proofData.length>3_000_000) throw new Error('Proof file too large (max ~2 MB).');
@@ -256,8 +268,9 @@ exports.createAchievement=asyncHandler(async(req,res)=>{
   const profile=await getProfile(req.user.id); const data=achData(req.body);
   if(!data.title||!data.organization) return sendError(res,400,'Title and event/organization are required.');
   const hasProof=Boolean(data.proofUrl||data.credentialId||data.proofData);
-  const achievement=await prisma.achievement.create({data:{...data,profileId:profile.id,status:hasProof?'PENDING':'PENDING'},select:ACH_SELECT});
-  return sendSuccess(res,201,hasProof?'Achievement added — pending verification.':'Achievement added as Unverified (add proof to get verified).',{achievement});
+  const auto=hasProof?await autoVerifyAchievement(profile,data):null;
+  const achievement=await prisma.achievement.create({data:{...data,profileId:profile.id,status:auto?.autoVerify?'VERIFIED':'PENDING',proofHash:auto?.hash,autoScore:auto?.score,autoNote:auto?.autoNote,extractedText:auto?.text,reviewNote:auto?.autoVerify?'Auto-verified':null,reviewedAt:auto?.autoVerify?new Date():null},select:ACH_SELECT});
+  return sendSuccess(res,201,auto?.autoVerify?'Achievement auto-verified ✓':hasProof?'Achievement added — pending verification.':'Achievement added as Unverified (add proof to get verified).',{achievement});
 });
 exports.updateAchievement=asyncHandler(async(req,res)=>{
   const profile=await getProfile(req.user.id);
@@ -265,8 +278,11 @@ exports.updateAchievement=asyncHandler(async(req,res)=>{
   if(!existing||existing.profileId!==profile.id) return sendError(res,404,'Achievement not found.');
   const data=achData(req.body);
   if(!data.proofData){delete data.proofData;delete data.proofFileName;delete data.proofMime;}
-  const achievement=await prisma.achievement.update({where:{id:existing.id},data:{...data,status:'PENDING',reviewNote:null,reviewedBy:null,reviewedAt:null},select:ACH_SELECT});
-  return sendSuccess(res,200,'Achievement updated — back to pending verification.',{achievement});
+  const merged={...existing,...data};
+  const hasProof=Boolean(merged.proofUrl||merged.credentialId||merged.proofData);
+  const auto=hasProof?await autoVerifyAchievement(profile,merged,existing.id):null;
+  const achievement=await prisma.achievement.update({where:{id:existing.id},data:{...data,status:auto?.autoVerify?'VERIFIED':'PENDING',proofHash:auto?.hash,autoScore:auto?.score,autoNote:auto?.autoNote,extractedText:auto?.text,reviewNote:auto?.autoVerify?'Auto-verified':null,reviewedBy:null,reviewedAt:auto?.autoVerify?new Date():null},select:ACH_SELECT});
+  return sendSuccess(res,200,auto?.autoVerify?'Achievement auto-verified ✓':'Achievement updated — back to pending verification.',{achievement});
 });
 exports.deleteAchievement=asyncHandler(async(req,res)=>{
   const profile=await getProfile(req.user.id);
