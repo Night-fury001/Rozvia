@@ -3,31 +3,37 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   LayoutDashboard, Users, Building2, ShieldAlert, Tags, ScrollText,
-  Menu, X, LogOut, ChevronDown, Flag, FileText, CreditCard, Mail,
+  Menu, X, LogOut, ChevronDown, Flag, FileText, CreditCard, Mail, KeyRound,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useAuth } from '../context/AuthContext';
 import NotificationBell from '../components/NotificationBell';
 import Avatar from '../components/ui/Avatar';
 import RozviaLogo from '../components/TalentMatchLogo';
+import { adminJobService } from '../services/adminJobService';
+import { hasPerm } from '../utils/constants';
 
 const NAV_ITEMS = [
   { to: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard },
-  { to: '/admin/users', label: 'Users', icon: Users },
-  { to: '/admin/companies', label: 'Companies', icon: Building2 },
-  { to: '/admin/jobs', label: 'Job moderation', icon: ShieldAlert },
-  { to: '/admin/reports', label: 'Reports & Tickets', icon: Flag },
-  { to: '/admin/contact-messages', label: 'Contact Messages', icon: Mail },
-  { to: '/admin/taxonomy', label: 'Taxonomy', icon: Tags },
-  { to: '/admin/cms', label: 'CMS Content', icon: FileText },
-  { to: '/admin/payments', label: 'Payments', icon: CreditCard },
-  { to: '/admin/audit-logs', label: 'Audit logs', icon: ScrollText },
+  { to: '/admin/users', label: 'Users', icon: Users, perm: 'USER_MANAGE' },
+  { to: '/admin/companies', label: 'Companies', icon: Building2, perm: 'COMPANY_VERIFY' },
+  { to: '/admin/jobs', label: 'Job Review', icon: ShieldAlert, badge: 'pendingJobs', perm: 'JOB_REVIEW' },
+  { to: '/admin/reports', label: 'Reports & Tickets', icon: Flag, perm: 'REPORTS' },
+  { to: '/admin/password-reset', label: 'Password Reset', icon: KeyRound, perm: 'SUPPORT' },
+  { to: '/admin/contact-messages', label: 'Contact Messages', icon: Mail, perm: 'CONTENT' },
+  { to: '/admin/taxonomy', label: 'Taxonomy', icon: Tags, perm: 'CONTENT' },
+  { to: '/admin/cms', label: 'CMS Content', icon: FileText, perm: 'CONTENT' },
+  { to: '/admin/payments', label: 'Payments', icon: CreditCard, perm: 'GENERAL_ADMIN' },
+  { to: '/admin/audit-logs', label: 'Audit logs', icon: ScrollText, perm: 'GENERAL_ADMIN' },
 ];
+export const adminLevelOf = (u) => (u?.isSuperAdmin ? 'SUPER_ADMIN' : u?.adminLevel || 'ADMIN');
+export const ADMIN_LEVEL_LABELS = { SUPER_ADMIN: 'Super Admin', ADMIN: 'Admin', MODERATOR: 'Moderator', SUPPORT: 'Support Admin' };
 
-function SidebarContent({ onNavigate }) {
+function SidebarContent({ onNavigate, user, pendingJobs }) {
+  const items = NAV_ITEMS.filter((i) => !i.perm || hasPerm(user, i.perm));
   return (
     <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
-      {NAV_ITEMS.map((item) => (
+      {items.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}
@@ -41,6 +47,9 @@ function SidebarContent({ onNavigate }) {
         >
           <item.icon className="w-[18px] h-[18px] shrink-0" />
           {item.label}
+          {item.badge === 'pendingJobs' && pendingJobs > 0 && (
+            <span className="ml-auto rounded-full bg-amber-500 text-white text-[11px] font-bold px-2 py-0.5">{pendingJobs}</span>
+          )}
         </NavLink>
       ))}
     </nav>
@@ -53,6 +62,12 @@ export default function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const menuRef = useRef(null);
+  const [pendingJobs, setPendingJobs] = useState(0);
+  useEffect(() => {
+    if (!hasPerm(user, 'JOB_REVIEW')) return;
+    adminJobService.listJobs({ reviewStatus: 'PENDING', limit: 1 })
+      .then((d) => setPendingJobs(d.pendingReviewCount || 0)).catch(() => {});
+  }, []);
 
   useEffect(() => {
     function handleClickOutside(e) {
@@ -74,10 +89,10 @@ export default function AdminLayout() {
           <RozviaLogo className="h-8 w-8" />
           Rozvia
           <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-ink-500 bg-ink-100 px-2 py-0.5 rounded-full">
-            {user?.isSuperAdmin ? 'Super Admin' : 'Admin'}
+            {ADMIN_LEVEL_LABELS[adminLevelOf(user)]}
           </span>
         </div>
-        <SidebarContent />
+        <SidebarContent user={user} pendingJobs={pendingJobs} />
       </aside>
 
       <AnimatePresence>
@@ -103,7 +118,7 @@ export default function AdminLayout() {
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <SidebarContent onNavigate={() => setMobileOpen(false)} />
+              <SidebarContent onNavigate={() => setMobileOpen(false)} user={user} pendingJobs={pendingJobs} />
             </motion.aside>
           </div>
         )}

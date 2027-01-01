@@ -2,8 +2,8 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Loader2 } from 'lucide-react';
 
-export default function ProtectedRoute({ allowedRoles }) {
-  const { isAuthenticated, isLoading, role } = useAuth();
+export default function ProtectedRoute({ allowedRoles, children }) {
+  const { isAuthenticated, isLoading, role, user } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -22,5 +22,9 @@ export default function ProtectedRoute({ allowedRoles }) {
     return <Navigate to="/403" replace />;
   }
 
-  return <Outlet />;
+  if (user?.mustChangePassword && location.pathname !== '/force-change-password') {
+    return <Navigate to="/force-change-password" replace />;
+  }
+
+  return children || <Outlet />;
 }

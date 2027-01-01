@@ -99,6 +99,7 @@ const searchJobs = asyncHandler(async (req, res) => {
 
   const where = {
     status: 'OPEN',
+    reviewStatus: 'APPROVED',
     company: { verifiedByAdmin: true },
   };
 
@@ -212,7 +213,7 @@ const getJobBySlug = asyncHandler(async (req, res) => {
 
   // Unverified companies' jobs stay hidden publicly, including direct slug
   // links — same gate as search/recommendations/apply.
-  if (!job.company.verifiedByAdmin && !isOwnerOrAdmin) {
+  if ((!job.company.verifiedByAdmin || job.reviewStatus !== 'APPROVED') && !isOwnerOrAdmin) {
     throw ApiError.notFound('Job posting not found.');
   }
 

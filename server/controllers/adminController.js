@@ -4,6 +4,12 @@ const ApiResponse = require('../utils/ApiResponse');
 const { prisma } = require('../utils/prismaClient');
 const { generateUniqueSlug } = require('../utils/slugify');
 const { logActivity } = require('../utils/activityLogger');
+const { sendEmail } = require('../utils/emailService');
+const crypto = require('crypto');
+const { hashPassword } = require('../utils/password');
+const { generateRawToken, sha256Hex } = require('../utils/crypto');
+const { primaryClientUrl } = require('../utils/allowedOrigins');
+const { permissionsOf, hasPermission } = require('../utils/adminPermissions');
 
 // ============================================================================
 // TAXONOMY — CATEGORIES
@@ -226,7 +232,8 @@ const listUsers = asyncHandler(async (req, res) => {
   const { role, isActive, search, page, limit } = req.query;
 
   const where = {};
-  if (role) where.role = role;
+  if (!hasPermission(req.user, 'GENERAL_ADMIN')) where.role = { in: ['CLIENT', 'RECRUITER'] };
+  if (role && (hasPermission(req.user, 'GENERAL_ADMIN') || role !== 'ADMIN')) where.role = role;
   if (isActive !== undefined) where.isActive = isActive;
   if (search) where.email = { contains: search, mode: 'insensitive' };
 
@@ -238,6 +245,8 @@ const listUsers = asyncHandler(async (req, res) => {
         email: true,
         role: true,
         isSuperAdmin: true,
+        adminLevel: true,
+        adminPermissions: true,
         isVerified: true,
         isActive: true,
         lastLoginAt: true,
@@ -351,9 +360,18 @@ const updateUserRole = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('You cannot change your own role.');
   }
 
-  const { role } = req.body;
-  if (role === targetUser.role) {
-    return new ApiResponse(200, { user: { id: targetUser.id, role } }, 'Role unchanged.').send(res);
+  const { role, adminLevel, adminPermissions } = req.body;
+  const perms = role === 'ADMIN'
+    ? (adminPermissions && adminPermissions.length ? [...new Set(adminPermissions)]
+      : adminLevel === 'MODERATOR' ? ['JOB_REVIEW', 'COMPANY_VERIFY', 'REPORTS']
+      : adminLevel === 'SUPPORT' ? ['SUPPORT']
+      : targetUser.adminPermissions?.length ? targetUser.adminPermissions : ['GENERAL_ADMIN'])
+    : [];
+  const newLevel = role === 'ADMIN'
+    ? (perms.includes('GENERAL_ADMIN') ? 'ADMIN' : perms.length === 1 && perms[0] === 'SUPPORT' ? 'SUPPORT' : 'MODERATOR')
+    : null;
+  if (role === targetUser.role && JSON.stringify(perms) === JSON.stringify(targetUser.adminPermissions || [])) {
+    return new ApiResponse(200, { user: { id: targetUser.id, role, adminLevel: newLevel, adminPermissions: perms } }, 'Role unchanged.').send(res);
   }
 
   const fullName =
@@ -369,7 +387,7 @@ const updateUserRole = asyncHandler(async (req, res) => {
 
   const updated = await prisma.user.update({
     where: { id: targetUser.id },
-    data: { role, isSuperAdmin: false, refreshTokenHash: null, ...profileData },
+    data: { role, adminLevel: newLevel, adminPermissions: perms, isSuperAdmin: false, refreshTokenHash: null, ...profileData },
   });
 
   await prisma.notification.create({
@@ -379,7 +397,7 @@ const updateUserRole = asyncHandler(async (req, res) => {
       title: 'Your account role was updated',
       message:
         role === 'ADMIN'
-          ? 'You are now an admin on Rozvia. Please log in again.'
+          ? `You are now a ${newLevel === 'MODERATOR' ? 'Moderator / Job Reviewer' : 'Admin'} on Rozvia. Please log in again.`
           : 'Your admin access was removed. Please log in again.',
     },
   });
@@ -389,11 +407,11 @@ const updateUserRole = asyncHandler(async (req, res) => {
     action: 'USER_ROLE_CHANGED',
     entityType: 'User',
     entityId: targetUser.id,
-    description: `User ${targetUser.email} role ${targetUser.role} -> ${role} by super admin ${req.user.email}.`,
+    description: `User ${targetUser.email} role ${targetUser.role}/${targetUser.adminLevel || '-'} -> ${role}/${newLevel || '-'} by super admin ${req.user.email}.`,
     req,
   });
 
-  return new ApiResponse(200, { user: { id: updated.id, role: updated.role } }, 'User role updated.').send(res);
+  return new ApiResponse(200, { user: { id: updated.id, role: updated.role, adminLevel: updated.adminLevel, adminPermissions: updated.adminPermissions } }, 'User role updated.').send(res);
 });
 
 // ============================================================================
@@ -508,17 +526,18 @@ const rejectCompany = asyncHandler(async (req, res) => {
 // ============================================================================
 
 const listJobs = asyncHandler(async (req, res) => {
-  const { status, search, page, limit } = req.query;
+  const { status, reviewStatus, search, page, limit } = req.query;
 
   const where = {};
   if (status) where.status = status;
+  if (reviewStatus) where.reviewStatus = reviewStatus;
   if (search) where.title = { contains: search, mode: 'insensitive' };
 
-  const [jobs, total] = await Promise.all([
+  const [jobs, total, pendingReviewCount] = await Promise.all([
     prisma.job.findMany({
       where,
       include: {
-        company: { select: { id: true, name: true, verifiedByAdmin: true } },
+        company: { select: { id: true, name: true, verifiedByAdmin: true, verificationStatus: true, domainMatch: true, freeEmail: true, websiteReachable: true, impersonationFlags: true, website: true } },
         category: { select: { name: true } },
         location: { select: { city: true, country: true } },
         _count: { select: { applications: true } },
@@ -528,14 +547,57 @@ const listJobs = asyncHandler(async (req, res) => {
       take: limit,
     }),
     prisma.job.count({ where }),
+    prisma.job.count({ where: { reviewStatus: 'PENDING', sourceName: null } }),
   ]);
 
   return new ApiResponse(
     200,
-    { jobs, pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) } },
+    { jobs, pendingReviewCount, pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) } },
     'Jobs retrieved.'
   ).send(res);
 });
+
+const reviewJob = (decision) => asyncHandler(async (req, res) => {
+  const job = await prisma.job.findUnique({
+    where: { id: req.params.id },
+    include: { company: { include: { recruiter: { include: { user: { select: { id: true, email: true } } } } } } },
+  });
+  if (!job) throw ApiError.notFound('Job not found.');
+  if (job.sourceName) throw ApiError.badRequest('Imported jobs are auto-approved and do not need review.');
+  const reviewNote = (req.body.reviewNote || '').trim() || null;
+  if (decision === 'REJECTED' && !reviewNote) throw ApiError.badRequest('Please give a reason for rejecting this job.');
+  const updated = await prisma.job.update({
+    where: { id: job.id },
+    data: { reviewStatus: decision, reviewedBy: req.user.id, reviewedAt: new Date(), reviewNote },
+  });
+  const approved = decision === 'APPROVED';
+  await prisma.notification.create({
+    data: {
+      userId: job.company.recruiter.userId, type: 'SYSTEM_ALERT',
+      title: approved ? 'Job approved' : 'Job rejected',
+      message: approved
+        ? `"${job.title}" was approved by Rozvia admin and is now public (if your company is verified and the job is Open).`
+        : `"${job.title}" was rejected by Rozvia admin: ${reviewNote}`,
+    },
+  });
+  try {
+    await sendEmail({
+      to: job.company.recruiter.user.email,
+      subject: approved ? `Your Rozvia job "${job.title}" is approved` : `Your Rozvia job "${job.title}" needs changes`,
+      text: approved ? `Good news — "${job.title}" passed admin review and is now public on Rozvia.` : `"${job.title}" was rejected in admin review: ${reviewNote}. Please edit and resubmit.`,
+    });
+  } catch (e) { console.error('[jobReview] email failed', e.message); }
+  await logActivity({
+    userId: req.user.id,
+    action: approved ? 'JOB_APPROVED' : 'JOB_REJECTED',
+    entityType: 'Job', entityId: job.id,
+    description: `Job "${job.title}" ${decision.toLowerCase()} by ${req.user.email}${reviewNote ? `: ${reviewNote}` : ''}`,
+    req,
+  });
+  return new ApiResponse(200, { job: updated }, approved ? 'Job approved.' : 'Job rejected.').send(res);
+});
+const approveJob = reviewJob('APPROVED');
+const rejectJob = reviewJob('REJECTED');
 
 const flagJob = asyncHandler(async (req, res) => {
   const job = await prisma.job.findUnique({
@@ -614,6 +676,67 @@ const resolveJobFlag = asyncHandler(async (req, res) => {
 });
 
 // ============================================================================
+// SUPPORT — password reset only (candidate/recruiter accounts)
+// ============================================================================
+
+const supportSearchUsers = asyncHandler(async (req, res) => {
+  const search = (req.query.search || '').trim();
+  if (search.length < 2) return new ApiResponse(200, { users: [] }, 'Type at least 2 characters.').send(res);
+  const users = await prisma.user.findMany({
+    where: {
+      role: { in: ['CLIENT', 'RECRUITER'] },
+      OR: [
+        { email: { contains: search, mode: 'insensitive' } },
+        { jobSeekerProfile: { fullName: { contains: search, mode: 'insensitive' } } },
+        { recruiterProfile: { fullName: { contains: search, mode: 'insensitive' } } },
+      ],
+    },
+    select: {
+      id: true, email: true, role: true, isActive: true,
+      jobSeekerProfile: { select: { fullName: true } },
+      recruiterProfile: { select: { fullName: true } },
+    },
+    take: 20,
+  });
+  return new ApiResponse(200, { users }, 'Users retrieved.').send(res);
+});
+
+const supportResetPassword = asyncHandler(async (req, res) => {
+  const target = await prisma.user.findUnique({ where: { id: req.params.id } });
+  if (!target) throw ApiError.notFound('User not found.');
+  if (target.role === 'ADMIN' || target.isSuperAdmin) {
+    throw ApiError.forbidden('Support cannot reset admin passwords.');
+  }
+  const mode = req.body.mode || 'temporary';
+  let result;
+  if (mode === 'link') {
+    const raw = generateRawToken();
+    await prisma.user.update({
+      where: { id: target.id },
+      data: { resetToken: sha256Hex(raw), resetTokenExpiry: new Date(Date.now() + 60 * 60 * 1000), refreshTokenHash: null },
+    });
+    result = { mode, resetLink: `${primaryClientUrl()}/reset-password/${raw}`, expiresInMinutes: 60 };
+  } else {
+    const temporaryPassword = `Rozvia-${crypto.randomBytes(6).toString('base64url')}9`;
+    await prisma.user.update({
+      where: { id: target.id },
+      data: { passwordHash: await hashPassword(temporaryPassword), mustChangePassword: true, refreshTokenHash: null, resetToken: null, resetTokenExpiry: null },
+    });
+    result = { mode, temporaryPassword };
+  }
+  await prisma.notification.create({
+    data: { userId: target.id, type: 'SYSTEM_ALERT', title: 'Password reset by support',
+      message: 'Your password was reset by Rozvia support. You will be asked to set a new password at next login.' },
+  });
+  await logActivity({
+    userId: req.user.id, action: 'PASSWORD_RESET_BY_SUPPORT', entityType: 'User', entityId: target.id,
+    description: `Password reset (${mode}) for ${target.email} by ${req.user.email} (${req.user.adminLevel || 'SUPER_ADMIN'}).`,
+    req,
+  });
+  return new ApiResponse(200, result, 'Password reset done. Share it with the user securely — it is shown only once.').send(res);
+});
+
+// ============================================================================
 // ACTIVITY LOG
 // ============================================================================
 
@@ -686,28 +809,30 @@ const getAdminDashboard = asyncHandler(async (req, res) => {
 
   const totalApplications = applicationStatusCounts.reduce((sum, row) => sum + row._count.status, 0);
 
+  const can = (p) => hasPermission(req.user, p);
   return new ApiResponse(
     200,
     {
-      users: {
+      permissions: permissionsOf(req.user),
+      users: can('USER_MANAGE') ? {
         byRole: toCountMap(usersByRole, 'role'),
         totalActive: totalActiveUsers,
         newLast7Days: newUsersLast7Days,
-      },
-      companies: {
+      } : null,
+      companies: can('COMPANY_VERIFY') ? {
         total: totalCompanies,
         verified: verifiedCompanies,
         pending: pendingCompanies,
-      },
-      jobs: {
+      } : null,
+      jobs: can('JOB_REVIEW') ? {
         byStatus: toCountMap(jobsByStatus, 'status'),
         flagged: flaggedJobsCount,
-      },
-      applications: {
+      } : null,
+      applications: can('GENERAL_ADMIN') ? {
         total: totalApplications,
         byStatus: toCountMap(applicationStatusCounts, 'status'),
-      },
-      recentActivity,
+      } : null,
+      recentActivity: can('GENERAL_ADMIN') ? recentActivity : [],
     },
     'Admin dashboard data retrieved.'
   ).send(res);
@@ -734,6 +859,10 @@ module.exports = {
   verifyCompany,
   rejectCompany,
   listJobs,
+  approveJob,
+  rejectJob,
+  supportSearchUsers,
+  supportResetPassword,
   flagJob,
   resolveJobFlag,
   listActivityLogs,

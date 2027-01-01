@@ -11,7 +11,7 @@ import Select from '../../components/ui/Select';
 import Badge from '../../components/ui/Badge';
 import EmptyState from '../../components/ui/EmptyState';
 import { SkeletonList } from '../../components/ui/Skeleton';
-import { JOB_STATUS_LABELS, JOB_STATUS_COLORS } from '../../utils/constants';
+import { JOB_STATUS_LABELS, JOB_STATUS_COLORS, JOB_REVIEW_LABELS, JOB_REVIEW_COLORS } from '../../utils/constants';
 import { formatSalaryRange, formatRelativeTime } from '../../utils/formatters';
 
 const STATUS_OPTIONS = Object.entries(JOB_STATUS_LABELS).map(([value, label]) => ({ value, label }));
@@ -136,8 +136,11 @@ export default function JobsPage() {
                     {job.title}
                   </button>
                   <Badge className={JOB_STATUS_COLORS[job.status]}>{JOB_STATUS_LABELS[job.status]}</Badge>
+                  {job.reviewStatus && <Badge className={JOB_REVIEW_COLORS[job.reviewStatus]}>{JOB_REVIEW_LABELS[job.reviewStatus]}</Badge>}
                 </div>
                 <p className="text-sm text-ink-500 mt-0.5 truncate">{job.company?.name}</p>
+                {job.reviewStatus === 'PENDING' && <p className="text-xs text-amber-600 mt-0.5">Under admin review — not public yet.</p>}
+                {job.reviewStatus === 'REJECTED' && <p className="text-xs text-rose-600 mt-0.5">Rejected{job.reviewNote ? `: ${job.reviewNote}` : ''} — edit to resubmit.</p>}
                 <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-ink-400">
                   <span>{formatSalaryRange(job.salaryMin, job.salaryMax, job.currency)}</span>
                   <span>Posted {formatRelativeTime(job.createdAt)}</span>

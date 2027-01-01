@@ -10,7 +10,7 @@ const { sendEmail, isSmtpConfigured } = require('../utils/emailService');
  * Only admin-verified companies and their OPEN jobs are ever exposed here.
  */
 
-const OPEN_VERIFIED_JOB = { status: 'OPEN', company: { verifiedByAdmin: true } };
+const OPEN_VERIFIED_JOB = { status: 'OPEN', reviewStatus: 'APPROVED', company: { verifiedByAdmin: true } };
 
 const JOB_CARD_SELECT = {
   id: true,
@@ -69,7 +69,7 @@ const listPublicCompanies = asyncHandler(async (req, res) => {
         website: true,
         foundedYear: true,
         headquarters: { select: { id: true, city: true, state: true, country: true } },
-        _count: { select: { jobs: { where: { status: 'OPEN' } } } },
+        _count: { select: { jobs: { where: { status: 'OPEN', reviewStatus: 'APPROVED' } } } },
       },
       orderBy: { name: 'asc' },
       skip: (page - 1) * limit,
@@ -91,7 +91,7 @@ const getPublicCompany = asyncHandler(async (req, res) => {
     where: { slug: req.params.slug },
     include: {
       headquarters: { select: { id: true, city: true, state: true, country: true } },
-      _count: { select: { jobs: { where: { status: 'OPEN' } } } },
+      _count: { select: { jobs: { where: { status: 'OPEN', reviewStatus: 'APPROVED' } } } },
     },
   });
 
@@ -100,7 +100,7 @@ const getPublicCompany = asyncHandler(async (req, res) => {
   }
 
   const openJobsList = await prisma.job.findMany({
-    where: { companyId: company.id, status: 'OPEN' },
+    where: { companyId: company.id, status: 'OPEN', reviewStatus: 'APPROVED' },
     select: JOB_CARD_SELECT,
     orderBy: { createdAt: 'desc' },
   });

@@ -71,6 +71,8 @@ import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import UsersPage from './pages/admin/UsersPage';
 import AdminCompaniesPage from './pages/admin/CompaniesPage';
 import JobsModerationPage from './pages/admin/JobsModerationPage';
+import PasswordResetPage from './pages/admin/PasswordResetPage';
+import ForceChangePasswordPage from './pages/auth/ForceChangePasswordPage';
 import TaxonomyPage from './pages/admin/TaxonomyPage';
 import ActivityLogPage from './pages/admin/ActivityLogPage';
 import ReportsPage from './pages/admin-extra/ReportsPage';
@@ -122,6 +124,7 @@ export default function App() {
           <Route path="/verify-email" element={withTransition(<VerifyEmailPage />)} />
           <Route path="/verify-email/:token" element={withTransition(<VerifyEmailPage />)} />
           <Route path="/forgot-password" element={withTransition(<ForgotPasswordPage />)} />
+          <Route path="/force-change-password" element={<ProtectedRoute allowedRoles={['CLIENT', 'RECRUITER', 'ADMIN']}><ForceChangePasswordPage /></ProtectedRoute>} />
           <Route path="/reset-password/:token" element={withTransition(<ResetPasswordPage />)} />
           <Route path="/auth/callback" element={withTransition(<AuthCallbackPage />)} />
           <Route path="/auth/complete-profile" element={withTransition(<CompleteProfilePage />)} />
@@ -197,6 +200,7 @@ export default function App() {
             <Route path="/admin/users" element={withTransition(<UsersPage />)} />
             <Route path="/admin/companies" element={withTransition(<AdminCompaniesPage />)} />
             <Route path="/admin/jobs" element={withTransition(<JobsModerationPage />)} />
+            <Route path="/admin/password-reset" element={withTransition(<PasswordResetPage />)} />
             <Route path="/admin/reports" element={withTransition(<ReportsPage />)} />
             <Route path="/admin/contact-messages" element={withTransition(<ContactMessagesPage />)} />
             <Route path="/admin/taxonomy" element={withTransition(<TaxonomyPage />)} />

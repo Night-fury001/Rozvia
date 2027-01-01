@@ -1,4 +1,5 @@
 const ApiError = require('../utils/ApiError');
+const { hasPermission } = require('../utils/adminPermissions');
 
 /**
  * authorize(...allowedRoles)
@@ -52,4 +53,23 @@ function requireSuperAdmin(req, res, next) {
   next();
 }
 
-module.exports = { authorize, requireVerified, requireSuperAdmin };
+/** requireAdminLevel(...levels) — SUPER_ADMIN passes everything. */
+function requireAdminLevel(...levels) {
+  return (req, res, next) => {
+    if (!req.user) return next(ApiError.unauthorized('Authentication required.'));
+    const level = req.user.isSuperAdmin ? 'SUPER_ADMIN' : (req.user.adminLevel || (req.user.role === 'ADMIN' ? 'ADMIN' : null));
+    if (level === 'SUPER_ADMIN' || levels.includes(level)) return next();
+    return next(ApiError.forbidden('Your admin type cannot access this section.'));
+  };
+}
+
+/** requirePermission('JOB_REVIEW') — granular admin jobs. Super/General admin pass. */
+function requirePermission(perm) {
+  return (req, res, next) => {
+    if (!req.user) return next(ApiError.unauthorized('Authentication required.'));
+    if (hasPermission(req.user, perm)) return next();
+    return next(ApiError.forbidden('Your admin job does not include this section.'));
+  };
+}
+
+module.exports = { authorize, requireVerified, requireSuperAdmin, requireAdminLevel, requirePermission };

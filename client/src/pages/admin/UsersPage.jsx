@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
-import { Users, Search, Ban, CheckCircle2, Trash2, ShieldCheck, ShieldOff } from 'lucide-react';
+import { Users, Search, Ban, CheckCircle2, Trash2, ShieldCheck, ShieldOff, KeyRound } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { adminUserService } from '../../services/adminUserService';
 import { getErrorMessage } from '../../utils/axiosInstance';
@@ -10,7 +10,9 @@ import Badge from '../../components/ui/Badge';
 import Avatar from '../../components/ui/Avatar';
 import EmptyState from '../../components/ui/EmptyState';
 import { SkeletonList } from '../../components/ui/Skeleton';
-import { ROLE_LABELS, ROLE_COLORS } from '../../utils/constants';
+import { ROLE_LABELS, ROLE_COLORS, ADMIN_PERMISSIONS, permissionsOf } from '../../utils/constants';
+import Modal from '../../components/ui/Modal';
+import Button from '../../components/ui/Button';
 import { formatDate } from '../../utils/formatters';
 
 const ROLE_OPTIONS = Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label }));
@@ -28,6 +30,8 @@ export default function UsersPage() {
   const [role, setRole] = useState('');
   const [isActive, setIsActive] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [permTarget, setPermTarget] = useState(null);
+  const [permChecked, setPermChecked] = useState([]);
 
   const fetchUsers = useCallback(async () => {
     setIsLoading(true);
@@ -77,19 +81,28 @@ export default function UsersPage() {
     }
   };
 
-  const handleRole = async (user, role) => {
-    const verb = role === 'ADMIN' ? 'Make admin' : 'Remove admin access from';
-    if (!window.confirm(`${verb} ${user.email}?`)) return;
+  const handleRole = async (user, role, adminLevel) => {
+    if (!window.confirm(`Change ${user.email} to ${role === 'ADMIN' ? (adminLevel === 'MODERATOR' ? 'Moderator / Job Reviewer' : adminLevel === 'SUPPORT' ? 'Support Admin' : 'Admin') : 'no admin access'}?`)) return;
     setBusyId(user.id);
     try {
-      await adminUserService.updateUserRole(user.id, role);
-      toast.success(role === 'ADMIN' ? 'User is now an admin.' : 'Admin access removed.');
-      setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, role } : u)));
+      await adminUserService.updateUserRole(user.id, role, adminLevel, user._perms);
+      toast.success('Admin type updated.');
+      setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, role, adminLevel: role === 'ADMIN' ? adminLevel : null, adminPermissions: role === 'ADMIN' ? (user._perms || []) : [] } : u)));
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not change this role.'));
     } finally {
       setBusyId(null);
     }
+  };
+
+  const handleResetPassword = async (user) => {
+    if (!window.confirm(`Reset password for ${user.email}? A temporary password will be shown once.`)) return;
+    setBusyId(user.id);
+    try {
+      const r = await adminUserService.supportReset(user.id, 'temporary');
+      window.prompt(`Temporary password for ${user.email} (shown once, user must change at login):`, r.temporaryPassword);
+    } catch (err) { toast.error(getErrorMessage(err, 'Could not reset password.')); }
+    finally { setBusyId(null); }
   };
 
   const displayName = (user) => user.jobSeekerProfile?.fullName || user.recruiterProfile?.fullName || user.email;
@@ -155,7 +168,7 @@ export default function UsersPage() {
                     </div>
                   </td>
                   <td className="px-5 py-3.5">
-                    <Badge className={ROLE_COLORS[user.role]}>{user.isSuperAdmin ? 'Super Admin' : ROLE_LABELS[user.role]}</Badge>
+                    <Badge className={ROLE_COLORS[user.role]}>{user.isSuperAdmin ? 'Super Admin' : user.role === 'ADMIN' ? (permissionsOf(user).join(' + ') || 'Admin') : ROLE_LABELS[user.role]}</Badge>
                   </td>
                   <td className="px-5 py-3.5">
                     {user.isActive ? <Badge variant="emerald">Active</Badge> : <Badge variant="rose">Deactivated</Badge>}
@@ -165,6 +178,12 @@ export default function UsersPage() {
                     {!user.isSuperAdmin && (user.role !== 'ADMIN' || isSuperAdmin) && (
                       <div className="flex items-center justify-end gap-1.5">
                         {isSuperAdmin && user.id !== currentUser?.id && (
+                          <button onClick={() => { setPermTarget(user); setPermChecked(permissionsOf(user)); }}
+                            className="rounded-full px-3 py-1.5 text-xs font-semibold bg-brand-100 text-brand-700">
+                            Admin jobs
+                          </button>
+                        )}
+                        {false && isSuperAdmin && user.id !== currentUser?.id && (
                           <button
                             onClick={() => handleRole(user, user.role === 'ADMIN' ? 'CLIENT' : 'ADMIN')}
                             disabled={busyId === user.id}
@@ -173,6 +192,13 @@ export default function UsersPage() {
                             title={user.role === 'ADMIN' ? 'Remove admin access' : 'Make admin'}
                           >
                             {user.role === 'ADMIN' ? <ShieldOff className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
+                          </button>
+                        )}
+                        {user.role !== 'ADMIN' && (
+                          <button onClick={() => handleResetPassword(user)} disabled={busyId === user.id}
+                            className="rounded-full p-2 text-ink-400 hover:bg-amber-50 hover:text-amber-600 disabled:opacity-50"
+                            aria-label="Reset password" title="Reset password">
+                            <KeyRound className="w-4 h-4" />
                           </button>
                         )}
                         <button
@@ -202,6 +228,30 @@ export default function UsersPage() {
           </table>
         </div>
       )}
+      <Modal isOpen={Boolean(permTarget)} onClose={() => setPermTarget(null)} title={`Admin jobs — ${permTarget?.email || ''}`}>
+        <div className="space-y-3">
+          <p className="text-sm text-ink-500">Tick one or more jobs for this admin. They will see only those sections.</p>
+          {ADMIN_PERMISSIONS.map((perm) => (
+            <label key={perm.value} className="flex items-start gap-3 rounded-2xl border border-ink-100 p-3 cursor-pointer">
+              <input type="checkbox" className="mt-0.5" checked={permChecked.includes(perm.value)}
+                onChange={(e) => setPermChecked((prev) => e.target.checked ? [...prev, perm.value] : prev.filter((x) => x !== perm.value))} />
+              <span className="text-sm text-ink-800">{perm.label}</span>
+            </label>
+          ))}
+          <div className="flex gap-2 pt-1">
+            <Button className="flex-1" disabled={!permChecked.length || busyId === permTarget?.id}
+              onClick={async () => { await handleRole({ ...permTarget, _perms: permChecked }, 'ADMIN', undefined); setPermTarget(null); }}>
+              Save admin jobs
+            </Button>
+            {permTarget?.role === 'ADMIN' && (
+              <Button variant="danger" disabled={busyId === permTarget?.id}
+                onClick={async () => { await handleRole({ ...permTarget, _perms: [] }, 'CLIENT'); setPermTarget(null); }}>
+                Remove admin
+              </Button>
+            )}
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

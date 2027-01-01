@@ -274,6 +274,7 @@ const resetPassword = asyncHandler(async (req, res) => {
       resetToken: null,
       resetTokenExpiry: null,
       refreshTokenHash: null, // force re-login everywhere
+      mustChangePassword: false,
     },
   });
 
@@ -308,7 +309,7 @@ const changePassword = asyncHandler(async (req, res) => {
   const passwordHash = await hashPassword(newPassword);
   await prisma.user.update({
     where: { id: user.id },
-    data: { passwordHash, refreshTokenHash: null },
+    data: { passwordHash, refreshTokenHash: null, mustChangePassword: false },
   });
 
   res.clearCookie('refreshToken', clearRefreshCookieOptions());

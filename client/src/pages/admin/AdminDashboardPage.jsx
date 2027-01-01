@@ -39,24 +39,24 @@ export default function AdminDashboardPage() {
 
   const userRoleData = Object.entries(ROLE_LABELS).map(([key, label]) => ({
     name: label,
-    value: data.users.byRole[key] || 0,
+    value: data.users?.byRole[key] || 0,
   }));
 
   const jobStatusData = Object.entries(JOB_STATUS_LABELS).map(([key, label]) => ({
     name: label,
-    value: data.jobs.byStatus[key] || 0,
+    value: data.jobs?.byStatus[key] || 0,
   }));
 
   const applicationStatusData = Object.entries(APPLICATION_STATUS_LABELS)
     .filter(([key]) => key !== 'WITHDRAWN')
-    .map(([key, label]) => ({ name: label, value: data.applications.byStatus[key] || 0 }));
+    .map(([key, label]) => ({ name: label, value: data.applications?.byStatus[key] || 0 }));
 
   const statCards = [
-    { label: 'Active users', value: data.users.totalActive, sub: `+${data.users.newLast7Days} this week`, icon: Users },
-    { label: 'Companies', value: data.companies.total, sub: `${data.companies.pending} pending review`, icon: Building2 },
-    { label: 'Applications', value: data.applications.total, sub: 'platform-wide', icon: Briefcase },
-    { label: 'Flagged jobs', value: data.jobs.flagged, sub: 'need review', icon: ShieldAlert },
-  ];
+    data.users && { label: 'Active users', value: data.users.totalActive, sub: `+${data.users.newLast7Days} this week`, icon: Users },
+    data.companies && { label: 'Companies', value: data.companies.total, sub: `${data.companies.pending} pending review`, icon: Building2 },
+    data.applications && { label: 'Applications', value: data.applications.total, sub: 'platform-wide', icon: Briefcase },
+    data.jobs && { label: 'Flagged jobs', value: data.jobs.flagged, sub: 'need review', icon: ShieldAlert },
+  ].filter(Boolean);
 
   return (
     <div className="space-y-8">
@@ -90,7 +90,7 @@ export default function AdminDashboardPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card index={0}>
+        {data.users && <Card index={0}>
           <h2 className="font-semibold text-ink-900 mb-4">Users by role</h2>
           <ResponsiveContainer width="100%" height={220}>
             <PieChart>
@@ -103,9 +103,9 @@ export default function AdminDashboardPage() {
               <Legend verticalAlign="bottom" height={30} />
             </PieChart>
           </ResponsiveContainer>
-        </Card>
+        </Card>}
 
-        <Card index={1}>
+        {data.jobs && <Card index={1}>
           <h2 className="font-semibold text-ink-900 mb-4">Jobs by status</h2>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={jobStatusData}>
@@ -115,9 +115,9 @@ export default function AdminDashboardPage() {
               <Bar dataKey="value" fill={CHART_COLORS[0]} radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        </Card>
+        </Card>}
 
-        <Card index={2}>
+        {data.applications && <Card index={2}>
           <h2 className="font-semibold text-ink-900 mb-4">Application funnel</h2>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={applicationStatusData} layout="vertical" margin={{ left: 20 }}>
@@ -127,10 +127,10 @@ export default function AdminDashboardPage() {
               <Bar dataKey="value" fill={CHART_COLORS[1]} radius={[0, 6, 6, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        </Card>
+        </Card>}
       </div>
 
-      <Card index={3}>
+      {data.recentActivity?.length >= 0 && data.applications && <Card index={3}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-semibold text-ink-900 flex items-center gap-2">
             <ScrollText className="w-4.5 h-4.5 text-brand-500" />
@@ -155,7 +155,7 @@ export default function AdminDashboardPage() {
             ))}
           </ul>
         )}
-      </Card>
+      </Card>}
     </div>
   );
 }

@@ -278,6 +278,7 @@ const createJob = asyncHandler(async (req, res) => {
       ...jobData,
       slug,
       postedAt: new Date(),
+      reviewStatus: 'PENDING', reviewedBy: null, reviewedAt: null, reviewNote: null,
       verificationStatus: company.verifiedByAdmin ? 'VERIFIED' : 'UNVERIFIED',
       verifiedAt: company.verifiedByAdmin ? new Date() : null,
       verificationNote: company.verifiedByAdmin
@@ -339,7 +340,7 @@ const updateJob = asyncHandler(async (req, res) => {
     }
     return tx.job.update({
       where: { id: job.id },
-      data: jobData,
+      data: { ...jobData, reviewStatus: 'PENDING', reviewedBy: null, reviewedAt: null, reviewNote: null },
       include: JOB_DETAIL_INCLUDE,
     });
   });

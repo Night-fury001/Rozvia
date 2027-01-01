@@ -54,6 +54,7 @@ const protect = asyncHandler(async (req, res, next) => {
       email: true,
       role: true,
       isSuperAdmin: true,
+      adminLevel: true, adminPermissions: true,
       isActive: true,
       isVerified: true,
     },
@@ -88,7 +89,7 @@ const optionalAuth = asyncHandler(async (req, res, next) => {
 
     const user = await prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, email: true, role: true, isSuperAdmin: true, isActive: true, isVerified: true },
+      select: { id: true, email: true, role: true, isSuperAdmin: true, adminLevel: true, adminPermissions: true, isActive: true, isVerified: true },
     });
     if (user && user.isActive && !isDemoAccountBlocked(user.email)) {
       req.user = user;

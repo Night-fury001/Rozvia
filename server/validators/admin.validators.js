@@ -78,6 +78,8 @@ const toggleUserActiveSchema = z.object({
 
 const updateUserRoleSchema = z.object({
   role: z.enum(['ADMIN', 'RECRUITER', 'CLIENT']),
+  adminLevel: z.enum(['ADMIN', 'MODERATOR', 'SUPPORT']).optional(),
+  adminPermissions: z.array(z.enum(['JOB_REVIEW', 'COMPANY_VERIFY', 'SUPPORT', 'USER_MANAGE', 'REPORTS', 'CONTENT', 'GENERAL_ADMIN'])).max(7).optional(),
 });
 
 // ============================================================================
@@ -107,8 +109,17 @@ const resolveJobFlagSchema = z.object({
   }),
 });
 
+const supportResetSchema = z.object({
+  mode: z.enum(['temporary', 'link']).default('temporary'),
+});
+
+const reviewJobSchema = z.object({
+  reviewNote: z.string().trim().max(500).optional(),
+});
+
 const listJobsQuerySchema = z.object({
   status: z.enum(['DRAFT', 'OPEN', 'CLOSED', 'FLAG_REVIEW']).optional(),
+  reviewStatus: z.enum(['PENDING', 'APPROVED', 'REJECTED']).optional(),
   search: z.string().trim().max(150).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
@@ -161,5 +172,7 @@ module.exports = {
   flagJobSchema,
   resolveJobFlagSchema,
   listJobsQuerySchema,
+  reviewJobSchema,
+  supportResetSchema,
   listActivityLogsQuerySchema,
 };

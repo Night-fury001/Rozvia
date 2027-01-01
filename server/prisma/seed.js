@@ -104,7 +104,7 @@ async function main() {
       update: {
         passwordHash,
         role: 'ADMIN',
-        isSuperAdmin: true,
+        isSuperAdmin: true, adminLevel: 'SUPER_ADMIN',
         isVerified: true,
         isActive: true,
         refreshTokenHash: null,
@@ -113,7 +113,7 @@ async function main() {
         email: superEmail,
         passwordHash,
         role: 'ADMIN',
-        isSuperAdmin: true,
+        isSuperAdmin: true, adminLevel: 'SUPER_ADMIN',
         isVerified: true,
         isActive: true,
       },

@@ -2,7 +2,16 @@ const express = require('express');
 const adminController = require('../controllers/adminController');
 const platformAdmin = require('../controllers/platformAdminController');
 const { protect } = require('../middleware/authMiddleware');
-const { authorize, requireSuperAdmin } = require('../middleware/rbacMiddleware');
+const { authorize, requireSuperAdmin, requirePermission } = require('../middleware/rbacMiddleware');
+// Granular admin jobs: each permission is a separate admin job.
+// GENERAL_ADMIN and SUPER_ADMIN pass every permission check.
+const content = requirePermission('CONTENT');
+const userManage = requirePermission('USER_MANAGE');
+const companyVerify = requirePermission('COMPANY_VERIFY');
+const jobReview = requirePermission('JOB_REVIEW');
+const reports = requirePermission('REPORTS');
+const support = requirePermission('SUPPORT');
+const general = requirePermission('GENERAL_ADMIN');
 const validate = require('../middleware/validateMiddleware');
 const { idParamSchema } = require('../validators/common.validators');
 const {
@@ -20,6 +29,8 @@ const {
   flagJobSchema,
   resolveJobFlagSchema,
   listJobsQuerySchema,
+  reviewJobSchema,
+  supportResetSchema,
   listActivityLogsQuerySchema,
 } = require('../validators/admin.validators');
 const {
@@ -37,55 +48,55 @@ const router = express.Router();
 router.use(protect, authorize('ADMIN'));
 
 // --- Taxonomy: Categories ---
-router.get('/taxonomy/categories', adminController.listCategories);
-router.post('/taxonomy/categories', validate(categorySchema), adminController.createCategory);
+router.get('/taxonomy/categories', content, adminController.listCategories);
+router.post('/taxonomy/categories', content, validate(categorySchema), adminController.createCategory);
 router.put(
   '/taxonomy/categories/:id',
-  validate(idParamSchema, 'params'),
+  content, validate(idParamSchema, 'params'),
   validate(updateCategorySchema),
   adminController.updateCategory
 );
 router.delete(
   '/taxonomy/categories/:id',
-  validate(idParamSchema, 'params'),
+  content, validate(idParamSchema, 'params'),
   adminController.deleteCategory
 );
 
 // --- Taxonomy: Locations ---
-router.get('/taxonomy/locations', adminController.listLocations);
-router.post('/taxonomy/locations', validate(locationSchema), adminController.createLocation);
+router.get('/taxonomy/locations', content, adminController.listLocations);
+router.post('/taxonomy/locations', content, validate(locationSchema), adminController.createLocation);
 router.put(
   '/taxonomy/locations/:id',
-  validate(idParamSchema, 'params'),
+  content, validate(idParamSchema, 'params'),
   validate(updateLocationSchema),
   adminController.updateLocation
 );
 router.delete(
   '/taxonomy/locations/:id',
-  validate(idParamSchema, 'params'),
+  content, validate(idParamSchema, 'params'),
   adminController.deleteLocation
 );
 
 // --- Taxonomy: Skills ---
-router.get('/taxonomy/skills', adminController.listSkills);
-router.post('/taxonomy/skills', validate(skillSchema), adminController.createSkill);
+router.get('/taxonomy/skills', content, adminController.listSkills);
+router.post('/taxonomy/skills', content, validate(skillSchema), adminController.createSkill);
 router.put(
   '/taxonomy/skills/:id',
-  validate(idParamSchema, 'params'),
+  content, validate(idParamSchema, 'params'),
   validate(updateSkillSchema),
   adminController.updateSkill
 );
-router.delete('/taxonomy/skills/:id', validate(idParamSchema, 'params'), adminController.deleteSkill);
+router.delete('/taxonomy/skills/:id', content, validate(idParamSchema, 'params'), adminController.deleteSkill);
 
 // --- User governance ---
-router.get('/users', validate(listUsersQuerySchema, 'query'), adminController.listUsers);
+router.get('/users', userManage, validate(listUsersQuerySchema, 'query'), adminController.listUsers);
 router.patch(
   '/users/:id/status',
-  validate(idParamSchema, 'params'),
+  userManage, validate(idParamSchema, 'params'),
   validate(toggleUserActiveSchema),
   adminController.toggleUserActive
 );
-router.delete('/users/:id', validate(idParamSchema, 'params'), adminController.deleteUser);
+router.delete('/users/:id', userManage, validate(idParamSchema, 'params'), adminController.deleteUser);
 // Only the super admin can promote/demote admins.
 router.patch(
   '/users/:id/role',
@@ -96,37 +107,39 @@ router.patch(
 );
 
 // --- Company verification ---
-router.get('/companies', validate(listCompaniesQuerySchema, 'query'), adminController.listCompanies);
+router.get('/companies', companyVerify, validate(listCompaniesQuerySchema, 'query'), adminController.listCompanies);
 router.patch(
   '/companies/:id/verify',
-  validate(idParamSchema, 'params'),
+  companyVerify, validate(idParamSchema, 'params'),
   adminController.verifyCompany
 );
 router.patch(
   '/companies/:id/reject',
-  validate(idParamSchema, 'params'),
+  companyVerify, validate(idParamSchema, 'params'),
   validate(rejectCompanySchema),
   adminController.rejectCompany
 );
 
 // --- Job moderation ---
-router.get('/jobs', validate(listJobsQuerySchema, 'query'), adminController.listJobs);
-router.post('/jobs/import', async (req, res, next) => {
+router.get('/jobs', jobReview, validate(listJobsQuerySchema, 'query'), adminController.listJobs);
+router.post('/jobs/import', general, async (req, res, next) => {
   try {
     const { importExternalJobs } = require('../utils/jobImporter');
     const result = await importExternalJobs();
     return res.json({ success: true, statusCode: 200, message: 'External jobs imported.', data: result });
   } catch (e) { return next(e); }
 });
+router.patch('/jobs/:id/approve', jobReview, validate(idParamSchema, 'params'), validate(reviewJobSchema), adminController.approveJob);
+router.patch('/jobs/:id/reject', jobReview, validate(idParamSchema, 'params'), validate(reviewJobSchema), adminController.rejectJob);
 router.patch(
   '/jobs/:id/flag',
-  validate(idParamSchema, 'params'),
+  jobReview, validate(idParamSchema, 'params'),
   validate(flagJobSchema),
   adminController.flagJob
 );
 router.patch(
   '/jobs/:id/resolve-flag',
-  validate(idParamSchema, 'params'),
+  jobReview, validate(idParamSchema, 'params'),
   validate(resolveJobFlagSchema),
   adminController.resolveJobFlag
 );
@@ -134,46 +147,52 @@ router.patch(
 // --- Activity log ---
 router.get(
   '/activity-logs',
-  validate(listActivityLogsQuerySchema, 'query'),
+  general, validate(listActivityLogsQuerySchema, 'query'),
   adminController.listActivityLogs
 );
 
 // --- Dashboard ---
-router.get('/dashboard', adminController.getAdminDashboard);
+router.get('/dashboard', adminController.getAdminDashboard); // any admin; cards filtered in UI
+router.get('/dashboard-full', general, adminController.getAdminDashboard);
 
 // --- Reports queue ---
-router.get('/reports', validate(adminReportsQuerySchema, 'query'), platformAdmin.listReports);
+router.get('/reports', reports, validate(adminReportsQuerySchema, 'query'), platformAdmin.listReports);
 router.patch(
   '/reports/:id',
+  reports,
   validate(idParamSchema, 'params'),
   validate(updateReportStatusSchema),
   platformAdmin.updateReportStatus
 );
 
 // --- CMS (SiteContent) ---
-router.get('/cms', platformAdmin.listCmsContent);
-router.get('/cms/:key', validate(contentKeyParamSchema, 'params'), platformAdmin.getCmsContent);
+router.get('/cms', content, platformAdmin.listCmsContent);
+router.get('/cms/:key', content, validate(contentKeyParamSchema, 'params'), platformAdmin.getCmsContent);
 router.put(
   '/cms/:key',
-  validate(contentKeyParamSchema, 'params'),
+  content, validate(contentKeyParamSchema, 'params'),
   validate(cmsUpsertSchema),
   platformAdmin.upsertCmsContent
 );
 
 // --- Payments (honest empty until a provider is integrated) ---
-router.get('/payments', platformAdmin.getPayments);
+router.get('/payments', general, platformAdmin.getPayments);
 
 // --- Contact messages ---
 router.get(
   '/contact-messages',
-  validate(adminContactMessagesQuerySchema, 'query'),
+  content, validate(adminContactMessagesQuerySchema, 'query'),
   platformAdmin.listContactMessages
 );
 router.patch(
   '/contact-messages/:id',
-  validate(idParamSchema, 'params'),
+  content, validate(idParamSchema, 'params'),
   validate(updateContactMessageStatusSchema),
   platformAdmin.updateContactMessageStatus
 );
+
+// --- Support: password reset only ---
+router.get('/support/users', support, adminController.supportSearchUsers);
+router.post('/support/users/:id/reset-password', support, validate(idParamSchema, 'params'), validate(supportResetSchema), adminController.supportResetPassword);
 
 module.exports = router;

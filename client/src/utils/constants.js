@@ -121,6 +121,13 @@ export const INTERVIEW_STATUS_LABELS = {
   RESCHEDULED: 'Rescheduled',
 };
 
+export const JOB_REVIEW_LABELS = { PENDING: 'Under review', APPROVED: 'Approved', REJECTED: 'Rejected' };
+export const JOB_REVIEW_COLORS = {
+  PENDING: 'bg-amber-100 text-amber-800 border-amber-200',
+  APPROVED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+  REJECTED: 'bg-rose-100 text-rose-700 border-rose-200',
+};
+
 export const JOB_STATUS_COLORS = {
   DRAFT: 'bg-ink-100 text-ink-600 border-ink-200',
   OPEN: 'bg-emerald-100 text-emerald-800 border-emerald-200',
@@ -131,6 +138,28 @@ export const JOB_STATUS_COLORS = {
 // ============================================================================
 // ADMIN
 // ============================================================================
+export const ADMIN_PERMISSIONS = [
+  { value: 'JOB_REVIEW', label: 'Job Reviewer — approve/reject jobs' },
+  { value: 'COMPANY_VERIFY', label: 'Company Verifier — verify companies' },
+  { value: 'SUPPORT', label: 'Support — password reset only' },
+  { value: 'USER_MANAGE', label: 'User Manager — candidate/recruiter users' },
+  { value: 'REPORTS', label: 'Reports Moderator — reports/impersonation' },
+  { value: 'CONTENT', label: 'Content Manager — CMS/taxonomy/messages' },
+  { value: 'GENERAL_ADMIN', label: 'General Admin — everything except manage admins' },
+];
+export function permissionsOf(user) {
+  if (!user || user.role !== 'ADMIN') return [];
+  if (user.isSuperAdmin) return ADMIN_PERMISSIONS.map((p) => p.value);
+  if (user.adminPermissions?.length) return user.adminPermissions;
+  if (user.adminLevel === 'MODERATOR') return ['JOB_REVIEW', 'COMPANY_VERIFY', 'REPORTS'];
+  if (user.adminLevel === 'SUPPORT') return ['SUPPORT'];
+  return ['GENERAL_ADMIN'];
+}
+export const hasPerm = (user, perm) => {
+  const p = permissionsOf(user);
+  return p.includes('GENERAL_ADMIN') || p.includes(perm);
+};
+
 export const ROLE_LABELS = {
   ADMIN: 'Admin',
   RECRUITER: 'Recruiter',

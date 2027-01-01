@@ -400,7 +400,7 @@ const applyToJob = asyncHandler(async (req, res) => {
     include: { company: { include: { recruiter: true } } },
   });
 
-  if (!job || job.status !== 'OPEN' || !job.company.verifiedByAdmin) {
+  if (!job || job.status !== 'OPEN' || job.reviewStatus !== 'APPROVED' || !job.company.verifiedByAdmin) {
     throw ApiError.notFound('Job posting not found or no longer accepting applications.');
   }
 
@@ -693,7 +693,7 @@ const getRecommendedJobs = asyncHandler(async (req, res) => {
   const POOL_SIZE = 15;
 
   const candidateJobs = await prisma.job.findMany({
-    where: { status: 'OPEN', company: { verifiedByAdmin: true } },
+    where: { status: 'OPEN', reviewStatus: 'APPROVED', company: { verifiedByAdmin: true } },
     orderBy: { createdAt: 'desc' },
     take: POOL_SIZE,
     include: {
