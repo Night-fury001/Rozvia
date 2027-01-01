@@ -161,7 +161,7 @@ const submitMock = asyncHandler(async (req, res) => {
     'Mock interview scored (AI-assisted, rule-based).').send(res);
 });
 
-module.exports = { getResumeScore, listDrafts, saveDraft, setDefaultDraft, startMock, submitMock };
+Object.assign(exports, { getResumeScore, listDrafts, saveDraft, setDefaultDraft, startMock, submitMock });
 
 // ---- Skill verification (adaptive, shuffled, seen-exclusion) ----
 const { bankFor } = require('../utils/skillTests');
