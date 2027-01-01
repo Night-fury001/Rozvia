@@ -74,6 +74,7 @@ import JobsModerationPage from './pages/admin/JobsModerationPage';
 import ResumeBuilderPage from './pages/client/ResumeBuilderPage';
 import MockInterviewPage from './pages/client/MockInterviewPage';
 import PasswordResetPage from './pages/admin/PasswordResetPage';
+import AchievementsPage from './pages/admin/AchievementsPage';
 import ForceChangePasswordPage from './pages/auth/ForceChangePasswordPage';
 import TaxonomyPage from './pages/admin/TaxonomyPage';
 import ActivityLogPage from './pages/admin/ActivityLogPage';
@@ -204,6 +205,7 @@ export default function App() {
             <Route path="/admin/users" element={withTransition(<UsersPage />)} />
             <Route path="/admin/companies" element={withTransition(<AdminCompaniesPage />)} />
             <Route path="/admin/jobs" element={withTransition(<JobsModerationPage />)} />
+            <Route path="/admin/achievements" element={withTransition(<AchievementsPage />)} />
             <Route path="/admin/password-reset" element={withTransition(<PasswordResetPage />)} />
             <Route path="/admin/reports" element={withTransition(<ReportsPage />)} />
             <Route path="/admin/contact-messages" element={withTransition(<ContactMessagesPage />)} />

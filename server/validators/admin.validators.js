@@ -79,7 +79,7 @@ const toggleUserActiveSchema = z.object({
 const updateUserRoleSchema = z.object({
   role: z.enum(['ADMIN', 'RECRUITER', 'CLIENT']),
   adminLevel: z.enum(['ADMIN', 'MODERATOR', 'SUPPORT']).optional(),
-  adminPermissions: z.array(z.enum(['JOB_REVIEW', 'COMPANY_VERIFY', 'SUPPORT', 'USER_MANAGE', 'REPORTS', 'CONTENT', 'GENERAL_ADMIN'])).max(7).optional(),
+  adminPermissions: z.array(z.enum(['JOB_REVIEW', 'COMPANY_VERIFY', 'SUPPORT', 'USER_MANAGE', 'REPORTS', 'CONTENT', 'ACHIEVEMENT_VERIFY', 'GENERAL_ADMIN'])).max(8).optional(),
 });
 
 // ============================================================================

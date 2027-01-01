@@ -1,0 +1,4 @@
+CREATE TABLE "achievements" ("id" TEXT NOT NULL, "profileId" TEXT NOT NULL, "title" TEXT NOT NULL, "organization" TEXT NOT NULL, "date" TIMESTAMP(3), "description" TEXT, "proofUrl" TEXT, "credentialId" TEXT, "proofFileName" TEXT, "proofMime" TEXT, "proofData" TEXT, "status" TEXT NOT NULL DEFAULT 'PENDING', "reviewNote" TEXT, "reviewedBy" TEXT, "reviewedAt" TIMESTAMP(3), "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "achievements_pkey" PRIMARY KEY ("id"));
+CREATE INDEX "achievements_profileId_idx" ON "achievements"("profileId");
+CREATE INDEX "achievements_status_idx" ON "achievements"("status");
+ALTER TABLE "achievements" ADD CONSTRAINT "achievements_profileId_fkey" FOREIGN KEY ("profileId") REFERENCES "job_seeker_profiles"("id") ON DELETE CASCADE ON UPDATE CASCADE;

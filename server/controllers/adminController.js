@@ -858,7 +858,34 @@ const rejectFeatured = asyncHandler(async (req, res) => {
   return new ApiResponse(200, { job: updated }, 'Featured request rejected.').send(res);
 });
 
+const listAchievements = asyncHandler(async (req, res) => {
+  const where = req.query.status ? { status: req.query.status } : {};
+  const achievements = await prisma.achievement.findMany({
+    where,
+    select: { id:true,title:true,organization:true,date:true,description:true,proofUrl:true,credentialId:true,proofFileName:true,status:true,reviewNote:true,createdAt:true,
+      profile: { select: { id:true, fullName:true, user: { select: { email:true } } } } },
+    orderBy: { createdAt: 'desc' }, take: 100,
+  });
+  const pendingCount = await prisma.achievement.count({ where: { status: 'PENDING' } });
+  return new ApiResponse(200, { achievements, pendingCount }, 'Achievements retrieved.').send(res);
+});
+const reviewAchievement = (decision) => asyncHandler(async (req, res) => {
+  const a = await prisma.achievement.findUnique({ where: { id: req.params.id }, include: { profile: { select: { userId: true } } } });
+  if (!a) throw ApiError.notFound('Achievement not found.');
+  const note = (req.body.note || '').trim() || null;
+  if (decision === 'REJECTED' && !note) throw ApiError.badRequest('Please give a reason for rejecting.');
+  const updated = await prisma.achievement.update({ where: { id: a.id }, data: { status: decision, reviewNote: note, reviewedBy: req.user.id, reviewedAt: new Date() } });
+  await prisma.activityLog.create({ data: { userId: req.user.id, action: decision === 'VERIFIED' ? 'ACHIEVEMENT_VERIFIED' : 'ACHIEVEMENT_REJECTED', entityType: 'Achievement', entityId: a.id, description: `${decision} achievement ${a.title}` } }).catch(() => {});
+  await prisma.notification.create({ data: { userId: a.profile.userId, type: 'SYSTEM', title: decision === 'VERIFIED' ? 'Achievement verified ✓' : 'Achievement not verified', message: decision === 'VERIFIED' ? `"${a.title}" is now Verified on your profile.` : `"${a.title}" was rejected${note ? ': ' + note : ''}. Edit it to resubmit.`, link: '/candidate/profile' } }).catch(() => {});
+  return new ApiResponse(200, { achievement: updated }, `Achievement ${decision.toLowerCase()}.`).send(res);
+});
+const approveAchievement = reviewAchievement('VERIFIED');
+const rejectAchievement = reviewAchievement('REJECTED');
+
 module.exports = {
+  listAchievements,
+  approveAchievement,
+  rejectAchievement,
   grantFeatured,
   rejectFeatured,
   listCategories,

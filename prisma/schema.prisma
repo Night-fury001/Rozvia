@@ -112,6 +112,7 @@ model JobSeekerProfile {
   mockInterviews MockInterview[]
   skillTestAttempts SkillTestAttempt[]
   skillTestSessions SkillTestSession[]
+  achievements Achievement[]
   aiAnalyses    AIAnalysis[]
   jobAlerts     JobAlert[]
   resumes       Resume[]
@@ -808,4 +809,28 @@ model SkillTestSession {
   completed Boolean @default(false)
   createdAt DateTime @default(now())
   @@map("skill_test_sessions")
+}
+
+model Achievement {
+  id String @id @default(uuid())
+  profileId String
+  profile JobSeekerProfile @relation(fields:[profileId],references:[id],onDelete:Cascade)
+  title String
+  organization String
+  date DateTime?
+  description String?
+  proofUrl String?
+  credentialId String?
+  proofFileName String?
+  proofMime String?
+  proofData String? @db.Text
+  status String @default("PENDING") // PENDING | VERIFIED | REJECTED (no proof = UNVERIFIED label in UI when proof missing)
+  reviewNote String?
+  reviewedBy String?
+  reviewedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([profileId])
+  @@index([status])
+  @@map("achievements")
 }

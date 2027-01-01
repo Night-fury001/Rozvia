@@ -245,6 +245,16 @@ export default function CandidateDrawer({ applicationId, isOpen, onClose, onStat
             </div>
           )}
 
+          {detail.applicant.achievements?.length > 0 && (
+            <div>
+              <p className="text-sm font-medium text-ink-700 mb-2">Achievements</p>
+              <div className="space-y-1.5">
+                {detail.applicant.achievements.map((a) => (
+                  <p key={a.id} className="text-sm text-ink-600">{a.title} · {a.organization} <span className={a.status === 'VERIFIED' ? 'text-brand-700 font-semibold' : 'text-ink-400'}>{a.status === 'VERIFIED' ? '✓ Verified' : a.status === 'REJECTED' ? 'Rejected' : (a.proofUrl || a.credentialId || a.proofFileName ? 'Pending verification' : 'Unverified')}</span></p>
+                ))}
+              </div>
+            </div>
+          )}
           {/* Experience */}
           {detail.applicant.experiences?.length > 0 && (
             <div>

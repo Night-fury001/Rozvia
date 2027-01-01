@@ -3,7 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   LayoutDashboard, Users, Building2, ShieldAlert, Tags, ScrollText,
-  Menu, X, LogOut, ChevronDown, Flag, FileText, CreditCard, Mail, KeyRound,
+  Menu, X, LogOut, ChevronDown, Flag, FileText, CreditCard, Mail, KeyRound, Trophy,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useAuth } from '../context/AuthContext';
@@ -19,6 +19,7 @@ const NAV_ITEMS = [
   { to: '/admin/companies', label: 'Companies', icon: Building2, perm: 'COMPANY_VERIFY' },
   { to: '/admin/jobs', label: 'Job Review', icon: ShieldAlert, badge: 'pendingJobs', perm: 'JOB_REVIEW' },
   { to: '/admin/reports', label: 'Reports & Tickets', icon: Flag, perm: 'REPORTS' },
+  { to: '/admin/achievements', label: 'Achievements', icon: Trophy, perm: 'ACHIEVEMENT_VERIFY' },
   { to: '/admin/password-reset', label: 'Password Reset', icon: KeyRound, perm: 'SUPPORT' },
   { to: '/admin/contact-messages', label: 'Contact Messages', icon: Mail, perm: 'CONTENT' },
   { to: '/admin/taxonomy', label: 'Taxonomy', icon: Tags, perm: 'CONTENT' },

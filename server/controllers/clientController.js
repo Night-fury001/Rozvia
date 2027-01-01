@@ -16,6 +16,7 @@ const PROFILE_INCLUDE = {
   experiences: { orderBy: { startDate: 'desc' } },
   projects: { orderBy: { createdAt: 'desc' } },
   certifications: { orderBy: { issueDate: 'desc' } },
+  achievements: { select: { id:true,title:true,organization:true,date:true,description:true,proofUrl:true,credentialId:true,proofFileName:true,status:true,reviewNote:true,reviewedAt:true,createdAt:true }, orderBy: { createdAt: 'desc' } },
 };
 
 /**

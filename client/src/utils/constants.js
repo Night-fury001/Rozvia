@@ -145,6 +145,7 @@ export const ADMIN_PERMISSIONS = [
   { value: 'USER_MANAGE', label: 'User Manager — candidate/recruiter users' },
   { value: 'REPORTS', label: 'Reports Moderator — reports/impersonation' },
   { value: 'CONTENT', label: 'Content Manager — CMS/taxonomy/messages' },
+  { value: 'ACHIEVEMENT_VERIFY', label: 'Achievement Verifier — verify achievements/certificates' },
   { value: 'GENERAL_ADMIN', label: 'General Admin — everything except manage admins' },
 ];
 export function permissionsOf(user) {

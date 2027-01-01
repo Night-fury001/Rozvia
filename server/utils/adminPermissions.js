@@ -1,4 +1,4 @@
-const ALL = ['JOB_REVIEW', 'COMPANY_VERIFY', 'SUPPORT', 'USER_MANAGE', 'REPORTS', 'CONTENT', 'GENERAL_ADMIN'];
+const ALL = ['JOB_REVIEW', 'COMPANY_VERIFY', 'SUPPORT', 'USER_MANAGE', 'REPORTS', 'CONTENT', 'ACHIEVEMENT_VERIFY', 'GENERAL_ADMIN'];
 function permissionsOf(user) {
   if (!user || user.role !== 'ADMIN') return [];
   if (user.isSuperAdmin || user.adminLevel === 'SUPER_ADMIN') return ALL;

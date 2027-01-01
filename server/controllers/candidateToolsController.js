@@ -241,3 +241,49 @@ exports.skillTestHistory=asyncHandler(async(req,res)=>{
   const attempts=await prisma.skillTestAttempt.findMany({where:{profileId:profile.id},orderBy:{createdAt:'desc'},take:30});
   return sendSuccess(res,200,'Skill test history.',{attempts});
 });
+
+// ---- Achievements with verification ----
+const ACH_SELECT={id:true,title:true,organization:true,date:true,description:true,proofUrl:true,credentialId:true,proofFileName:true,status:true,reviewNote:true,reviewedAt:true,createdAt:true};
+function achData(body){
+  const proofData=body.proofData?String(body.proofData):null;
+  if(proofData && proofData.length>3_000_000) throw new Error('Proof file too large (max ~2 MB).');
+  return {title:String(body.title||'').trim(),organization:String(body.organization||'').trim(),
+    date:body.date?new Date(body.date):null,description:body.description||null,
+    proofUrl:body.proofUrl||null,credentialId:body.credentialId||null,
+    proofFileName:body.proofFileName||null,proofMime:body.proofMime||null,proofData};
+}
+exports.createAchievement=asyncHandler(async(req,res)=>{
+  const profile=await getProfile(req.user.id); const data=achData(req.body);
+  if(!data.title||!data.organization) return sendError(res,400,'Title and event/organization are required.');
+  const hasProof=Boolean(data.proofUrl||data.credentialId||data.proofData);
+  const achievement=await prisma.achievement.create({data:{...data,profileId:profile.id,status:hasProof?'PENDING':'PENDING'},select:ACH_SELECT});
+  return sendSuccess(res,201,hasProof?'Achievement added — pending verification.':'Achievement added as Unverified (add proof to get verified).',{achievement});
+});
+exports.updateAchievement=asyncHandler(async(req,res)=>{
+  const profile=await getProfile(req.user.id);
+  const existing=await prisma.achievement.findUnique({where:{id:req.params.id}});
+  if(!existing||existing.profileId!==profile.id) return sendError(res,404,'Achievement not found.');
+  const data=achData(req.body);
+  if(!data.proofData){delete data.proofData;delete data.proofFileName;delete data.proofMime;}
+  const achievement=await prisma.achievement.update({where:{id:existing.id},data:{...data,status:'PENDING',reviewNote:null,reviewedBy:null,reviewedAt:null},select:ACH_SELECT});
+  return sendSuccess(res,200,'Achievement updated — back to pending verification.',{achievement});
+});
+exports.deleteAchievement=asyncHandler(async(req,res)=>{
+  const profile=await getProfile(req.user.id);
+  const existing=await prisma.achievement.findUnique({where:{id:req.params.id}});
+  if(!existing||existing.profileId!==profile.id) return sendError(res,404,'Achievement not found.');
+  await prisma.achievement.delete({where:{id:existing.id}});
+  return sendSuccess(res,200,'Achievement deleted.',{});
+});
+exports.downloadAchievementProof=asyncHandler(async(req,res)=>{
+  const a=await prisma.achievement.findUnique({where:{id:req.params.id},include:{profile:{select:{userId:true}}}});
+  if(!a||!a.proofData) return sendError(res,404,'Proof file not found.');
+  const {hasPermission}=require('../utils/adminPermissions');
+  const isOwner=a.profile.userId===req.user.id;
+  const isVerifier=req.user.role==='ADMIN'&&hasPermission(req.user,'ACHIEVEMENT_VERIFY');
+  if(!isOwner&&!isVerifier) return sendError(res,403,'Proof files are private.');
+  const buf=Buffer.from(a.proofData,'base64');
+  res.setHeader('Content-Type',a.proofMime||'application/octet-stream');
+  res.setHeader('Content-Disposition',`attachment; filename="${(a.proofFileName||'proof').replace(/"/g,'')}"`);
+  return res.send(buf);
+});

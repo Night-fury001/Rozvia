@@ -14,6 +14,8 @@ import ExperienceTab from './profile/ExperienceTab';
 import ProjectsTab from './profile/ProjectsTab';
 import CertificationsTab from './profile/CertificationsTab';
 import SkillsTab from './profile/SkillsTab';
+import AchievementsTab from './profile/AchievementsTab';
+import { Trophy } from 'lucide-react';
 
 const TABS = [
   { key: 'basics', label: 'Basics', icon: User, Component: BasicsTab },
@@ -23,6 +25,7 @@ const TABS = [
   { key: 'projects', label: 'Projects', icon: FolderGit2, Component: ProjectsTab },
   { key: 'certifications', label: 'Certifications', icon: Award, Component: CertificationsTab },
   { key: 'skills', label: 'Skills', icon: Wrench, Component: SkillsTab },
+  { key: 'achievements', label: 'Achievements', icon: Trophy, Component: AchievementsTab },
 ];
 
 export default function ProfilePage() {

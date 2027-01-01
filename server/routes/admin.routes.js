@@ -12,6 +12,7 @@ const jobReview = requirePermission('JOB_REVIEW');
 const reports = requirePermission('REPORTS');
 const support = requirePermission('SUPPORT');
 const general = requirePermission('GENERAL_ADMIN');
+const achievementVerify = requirePermission('ACHIEVEMENT_VERIFY');
 const validate = require('../middleware/validateMiddleware');
 const { idParamSchema } = require('../validators/common.validators');
 const {
@@ -131,6 +132,9 @@ router.post('/jobs/import', general, async (req, res, next) => {
 });
 router.patch('/jobs/:id/approve', jobReview, validate(idParamSchema, 'params'), validate(reviewJobSchema), adminController.approveJob);
 router.patch('/jobs/:id/reject', jobReview, validate(idParamSchema, 'params'), validate(reviewJobSchema), adminController.rejectJob);
+router.get('/achievements', achievementVerify, adminController.listAchievements);
+router.patch('/achievements/:id/approve', achievementVerify, validate(idParamSchema, 'params'), adminController.approveAchievement);
+router.patch('/achievements/:id/reject', achievementVerify, validate(idParamSchema, 'params'), adminController.rejectAchievement);
 router.patch('/jobs/:id/feature', jobReview, validate(idParamSchema, 'params'), adminController.grantFeatured);
 router.patch('/jobs/:id/reject-featured', jobReview, validate(idParamSchema, 'params'), adminController.rejectFeatured);
 router.patch(
