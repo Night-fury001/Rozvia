@@ -102,6 +102,7 @@ export default function JobCard({ job, index = 0, isSaved, onToggleSave, matchSc
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {JOB_TYPE_LABELS[job.jobType] && <Badge variant="brand">{JOB_TYPE_LABELS[job.jobType]}</Badge>}
             {WORK_MODE_LABELS[job.workMode] && <Badge>{WORK_MODE_LABELS[job.workMode]}</Badge>}
+            {job.sourceName && <Badge variant="amber">via {job.sourceName}</Badge>}
           </div>
 
           {/* Required skills with matched/missing colouring */}
@@ -168,12 +169,17 @@ export default function JobCard({ job, index = 0, isSaved, onToggleSave, matchSc
           )}
 
           <div className="mt-3 flex flex-wrap gap-2">
-            <Link
-              to={`/jobs/${job.slug}`}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring sm:flex-none"
-            >
-              Apply now
-            </Link>
+            {job.sourceUrl ? (
+              <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring sm:flex-none">
+                Apply on {job.sourceName || 'original site'}
+              </a>
+            ) : (
+              <Link to={`/jobs/${job.slug}`}
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring sm:flex-none">
+                Apply now
+              </Link>
+            )}
             {onToggleSave && (
               <button
                 type="button"

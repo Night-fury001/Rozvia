@@ -24,6 +24,7 @@ export default function JobsModerationPage() {
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [importing, setImporting] = useState(false);
   const [flagTarget, setFlagTarget] = useState(null);
 
   const {
@@ -90,6 +91,11 @@ export default function JobsModerationPage() {
       <div>
         <h1 className="text-2xl font-display font-bold text-ink-900">Job moderation</h1>
         <p className="text-sm text-ink-500 mt-1">Flag problematic postings and resolve existing reviews.</p>
+        <button type="button" disabled={importing}
+          onClick={async () => { setImporting(true); try { const r = await adminJobService.importJobs(); toast.success(`Imported. ${r.totalOpenImported} external jobs live.`); fetchJobs(); } catch (e) { toast.error(getErrorMessage(e, 'Import failed.')); } finally { setImporting(false); } }}
+          className="mt-3 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+          {importing ? 'Importing real jobs…' : 'Import real jobs (Remotive · Remote OK · Jobicy)'}
+        </button>
       </div>
 
       <div className="flex flex-wrap gap-3">

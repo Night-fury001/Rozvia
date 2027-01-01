@@ -109,6 +109,19 @@ app.get('/api/health', (req, res) => {
 // ----------------------------------------------------------------------------
 // Route mounting
 // ----------------------------------------------------------------------------
+app.get('/api/cron/import-jobs', async (req, res) => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+    return res.status(401).json({ success: false, message: 'Unauthorized' });
+  }
+  try {
+    const { importExternalJobs } = require('./utils/jobImporter');
+    const result = await importExternalJobs();
+    return res.json({ success: true, data: result });
+  } catch (e) {
+    return res.status(500).json({ success: false, message: 'Import failed' });
+  }
+});
 app.use('/api/auth', authRoutes);
 app.use('/api/client', clientRoutes);
 app.use('/api/recruiter', recruiterRoutes);

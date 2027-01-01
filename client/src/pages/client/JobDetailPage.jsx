@@ -401,7 +401,12 @@ export default function JobDetailPage() {
             <p className="mt-0.5 text-xs text-ink-500">Salary range for this role</p>
 
             <div className="mt-4 flex flex-col gap-2.5">
-              {applied ? (
+              {job.sourceUrl ? (
+                <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-ring">
+                  Apply on {job.sourceName || 'original site'}
+                </a>
+              ) : applied ? (
                 <span className="inline-flex items-center justify-center gap-1.5 rounded-full bg-brand-50 px-5 py-2.5 text-sm font-semibold text-brand-700">
                   <CheckCircle2 className="h-4 w-4" />
                   Applied

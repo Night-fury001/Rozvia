@@ -111,6 +111,13 @@ router.patch(
 
 // --- Job moderation ---
 router.get('/jobs', validate(listJobsQuerySchema, 'query'), adminController.listJobs);
+router.post('/jobs/import', async (req, res, next) => {
+  try {
+    const { importExternalJobs } = require('../utils/jobImporter');
+    const result = await importExternalJobs();
+    return res.json({ success: true, statusCode: 200, message: 'External jobs imported.', data: result });
+  } catch (e) { return next(e); }
+});
 router.patch(
   '/jobs/:id/flag',
   validate(idParamSchema, 'params'),

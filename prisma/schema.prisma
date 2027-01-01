@@ -295,6 +295,12 @@ model Job {
   currency          String   @default("USD")
 
   status            String   @default("DRAFT")
+  // External aggregation (real jobs imported from public APIs; apply on source)
+  sourceName        String? // e.g. Remotive, Remote OK, Jobicy; null = posted on Rozvia
+  sourceUrl         String? // original listing / apply URL on the source site
+  externalId        String? // id on the source site
+  importedAt        DateTime?
+  expiresAt         DateTime?
   flagReason        String?
   vacancies         Int      @default(1)
   applicationDeadline DateTime?
@@ -309,11 +315,13 @@ model Job {
   savedBy           SavedJob[]
   aiAnalyses        AIAnalysis[]
 
+  @@unique([sourceName, externalId])
   @@index([status])
   @@index([categoryId])
   @@index([locationId])
   @@index([companyId])
   @@index([createdAt])
+  @@index([sourceName])
   @@map("jobs")
 }
 

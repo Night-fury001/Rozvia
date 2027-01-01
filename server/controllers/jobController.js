@@ -16,6 +16,8 @@ const JOB_CARD_SELECT = {
   status: true,
   vacancies: true,
   applicationDeadline: true,
+  sourceName: true,
+  sourceUrl: true,
   createdAt: true,
   company: {
     select: { id: true, name: true, slug: true, logo: true, verifiedByAdmin: true },
