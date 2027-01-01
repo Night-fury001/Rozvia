@@ -387,7 +387,7 @@ async function importExternalJobs() {
       if (ex && ex.verificationStatus === 'VERIFIED' && ex.sourceUrl === j.url &&
           ex.verifiedAt && startedAt - ex.verifiedAt < 7 * 86400000) return 'reachable';
       return checkApplyUrl(j.url);
-    }), 10);
+    }), 20);
     items.forEach((j, i) => { j._link = linkChecks[i].value || 'unknown'; });
     let created = 0; let updated = 0; let skipped = 0;
     const verification = { VERIFIED: 0, UNVERIFIED: 0, FLAGGED: 0 };

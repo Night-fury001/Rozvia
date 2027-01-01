@@ -112,7 +112,7 @@ function main() {
     // 3b. External real-job import (best-effort; never fails the build).
     if (!DRY_RUN) {
       const imp = spawnSync('node', ['scripts/import-jobs.js'], {
-        cwd: ROOT, env: dbEnv, encoding: 'utf8', timeout: 120000,
+        cwd: ROOT, env: dbEnv, encoding: 'utf8', timeout: 300000,
       });
       log(`external job import ${imp.status === 0 ? 'done' : 'skipped/failed (non-fatal)'}.`);
       if (imp.stdout) console.log(redact(imp.stdout).trim());
