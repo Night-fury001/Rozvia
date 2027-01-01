@@ -63,5 +63,8 @@
       "path": "/api/cron/import-jobs",
       "schedule": "0 2 * * *"
     }
+  ],
+  "regions": [
+    "sin1"
   ]
 }

@@ -1,4 +1,4 @@
-﻿const asyncHandler = require('../utils/asyncHandler');
+const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
 const { prisma } = require('../utils/prismaClient');
@@ -104,8 +104,13 @@ const searchJobs = asyncHandler(async (req, res) => {
     limit,
   } = req.query;
 
-  // Auto-unfeature expired featured jobs.
-  await prisma.job.updateMany({ where: { isFeatured: true, featuredUntil: { lt: new Date() } }, data: { isFeatured: false, featuredRequestStatus: 'NONE' } }).catch(() => {});
+  // Auto-unfeature expired featured jobs at most once per 10 minutes per
+  // instance — doing this write on every list request added a full DB
+  // round-trip to every page load.
+  if (Date.now() - (global.__rozviaUnfeatureAt || 0) > 10 * 60 * 1000) {
+    global.__rozviaUnfeatureAt = Date.now();
+    prisma.job.updateMany({ where: { isFeatured: true, featuredUntil: { lt: new Date() } }, data: { isFeatured: false, featuredRequestStatus: 'NONE' } }).catch(() => {});
+  }
   const where = {
     status: 'OPEN',
     reviewStatus: 'APPROVED',
@@ -155,7 +160,15 @@ const searchJobs = asyncHandler(async (req, res) => {
     where.requiredSkills = { some: { skillId: { in: skillIds } } };
   }
 
-  const [jobs, total] = await Promise.all([
+  // Field counts change rarely: cache 5 minutes per instance instead of a
+  // groupBy on every request.
+  const cachedFacets = global.__rozviaFieldFacets;
+  const facetsPromise = cachedFacets && Date.now() - cachedFacets.at < 5 * 60 * 1000
+    ? Promise.resolve(cachedFacets.rows)
+    : prisma.job.groupBy({ by: ['jobField'], where: { status: 'OPEN', reviewStatus: 'APPROVED', company: { verifiedByAdmin: true } }, _count: { _all: true } })
+        .then((rows) => { global.__rozviaFieldFacets = { at: Date.now(), rows }; return rows; })
+        .catch(() => []);
+  const [jobs, total, fieldFacets] = await Promise.all([
     prisma.job.findMany({
       where,
       select: JOB_CARD_SELECT,
@@ -164,10 +177,10 @@ const searchJobs = asyncHandler(async (req, res) => {
       take: limit,
     }),
     prisma.job.count({ where }),
+    facetsPromise,
   ]);
 
   const annotated = await annotateSavedState(jobs, req.user);
-  const fieldFacets = await prisma.job.groupBy({ by: ['jobField'], where: { status: 'OPEN', reviewStatus: 'APPROVED', company: { verifiedByAdmin: true } }, _count: { _all: true } }).catch(() => []);
 
   return new ApiResponse(
     200,
