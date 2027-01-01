@@ -186,11 +186,11 @@ async function presentQuestion(session,q){
 }
 exports.startSkillTest=asyncHandler(async(req,res)=>{
   const profile=await getProfile(req.user.id);
-  const skillName=String(req.body.skillName||'').trim(); const minutes=[5,10,15].includes(Number(req.body.minutes))?Number(req.body.minutes):5;
+  const skillName=String(req.body.skillName||'').trim(); const minutes=10; // universal: 10 questions in 10 minutes for everyone (client value ignored)
   if(!skillName) return sendError(res,400,'skillName is required.');
   const last=await prisma.skillTestAttempt.findFirst({where:{profileId:profile.id,skillName},orderBy:{createdAt:'desc'}});
   if(last && Date.now()-new Date(last.createdAt).getTime()<24*3600*1000) return sendError(res,429,'Retake cooldown: you can retake this skill test after 24 hours.');
-  const totalQuestions=minutes; // 5/10/15 questions
+  const totalQuestions=10;
   let session=await prisma.skillTestSession.create({data:{profileId:profile.id,skillName,minutes,totalQuestions,expiresAt:new Date(Date.now()+minutes*60*1000+30000)}});
   const q=await pickQuestion(session,profile.id);
   const presented=await presentQuestion(session,q);

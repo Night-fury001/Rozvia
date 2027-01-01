@@ -7,11 +7,10 @@ import { profileService } from '../services/profileService';
 import { getErrorMessage } from '../utils/axiosInstance';
 
 export default function SkillTestModal({ skillName, isOpen, onClose, onDone }) {
-  const [minutes, setMinutes] = useState(5);
   const [session, setSession] = useState(null);
   const [question, setQuestion] = useState(null);
   const [qNum, setQNum] = useState(1);
-  const [total, setTotal] = useState(5);
+  const [total, setTotal] = useState(10);
   const [selected, setSelected] = useState(null);
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -34,9 +33,9 @@ export default function SkillTestModal({ skillName, isOpen, onClose, onDone }) {
   const start = async () => {
     setBusy(true);
     try {
-      const d = await profileService.startSkillTest({ skillName, minutes });
+      const d = await profileService.startSkillTest({ skillName, minutes: 10 });
       setSession(d.sessionId); setQuestion(d.question); setQNum(d.questionNumber); setTotal(d.totalQuestions);
-      setSecondsLeft(minutes * 60); setResult(null); setSelected(null);
+      setSecondsLeft(10 * 60); setResult(null); setSelected(null);
       if (d.generic) toast('General skill test (no specific bank for this skill yet).');
     } catch (e) { toast.error(getErrorMessage(e)); } finally { setBusy(false); }
   };
@@ -60,13 +59,13 @@ export default function SkillTestModal({ skillName, isOpen, onClose, onDone }) {
       {!session && !result && (
         <div className="space-y-4">
           <p className="text-sm text-ink-600">Adaptive test: starts easy, correct answers get harder. Pass with 70%+ to earn a <strong>Verified Skill</strong> badge with your level. Questions are shuffled and different for everyone.</p>
-          <div className="flex gap-2">
-            {[5, 10, 15].map((m) => (
-              <button key={m} onClick={() => setMinutes(m)} className={`flex-1 rounded-full border px-3 py-2 text-sm ${minutes === m ? 'bg-brand-600 text-white border-brand-600' : 'border-cream-300 text-ink-700'}`}>{m} min · {m} questions</button>
-            ))}
-          </div>
+          <div className="rounded-full border border-brand-600 bg-brand-50 px-3 py-2 text-center text-sm font-medium text-ink-900">10 questions · 10 minutes</div>
+          <p className="text-xs text-ink-500">Same for everyone. If you skip for now, this skill stays Unverified — you can verify it anytime later with the Verify button.</p>
           <p className="text-xs text-ink-500 flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5" /> One question at a time, no going back. Tab switches are counted. Retake cooldown: 24 hours.</p>
-          <Button className="w-full" isLoading={busy} onClick={start}>Start test</Button>
+          <div className="flex gap-2">
+            <Button className="flex-1" isLoading={busy} onClick={start}>Give test now</Button>
+            <Button className="flex-1" variant="secondary" onClick={onClose}>Skip for now</Button>
+          </div>
         </div>
       )}
       {session && question && (
