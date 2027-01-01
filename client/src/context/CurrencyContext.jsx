@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 
 // Real-time rates: open.er-api.com (no key, daily, incl. AED) primary,
 // Frankfurter fallback, then cached/static. Rates are per 1 USD.
@@ -126,17 +126,55 @@ export function CurrencySelector({ className = '' }) {
   const { country, setCountry, meta, ratesDate, ratesSource } = useCurrency();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
+  const [pos, setPos] = useState(null);
+  const rootRef = useRef(null);
+  const btnRef = useRef(null);
   const list = COUNTRIES.filter((c) =>
     `${c.label} ${c.currency} ${c.code}`.toLowerCase().includes(q.toLowerCase()));
+
+  // Position the dropdown with fixed coordinates clamped inside the
+  // viewport, so it never opens off-screen on mobile wherever the
+  // selector sits (header, jobs filters, job-detail card).
+  const toggle = () => {
+    if (open) { setOpen(false); return; }
+    const r = btnRef.current?.getBoundingClientRect();
+    if (r) {
+      const width = Math.min(256, window.innerWidth - 32);
+      const left = Math.max(16, Math.min(r.left, window.innerWidth - width - 16));
+      setPos({ left, top: r.bottom + 6, width });
+    }
+    setOpen(true);
+  };
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => { if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    const onMove = (e) => { if (!rootRef.current?.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('touchstart', onDown);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onMove);
+    window.addEventListener('scroll', onMove, true);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('touchstart', onDown);
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onMove);
+      window.removeEventListener('scroll', onMove, true);
+    };
+  }, [open]);
+
   return (
-    <span className={`relative inline-flex items-center gap-1.5 ${className}`}>
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-label="Country / currency"
+    <span ref={rootRef} className={`relative inline-flex items-center gap-1.5 ${className}`}>
+      <button ref={btnRef} type="button" onClick={toggle} aria-label="Country / currency" aria-expanded={open}
         className="rounded-full border border-ink-200 bg-[#fffaf0] px-2.5 py-1.5 text-xs font-semibold text-ink-700">
         {meta.flag} {meta.label} {meta.symbol}
       </button>
       {ratesDate && <span className="hidden xl:inline text-[10px] text-ink-400">rates {ratesSource} · {ratesDate}</span>}
-      {open && (
-        <span className="absolute right-0 top-full z-50 mt-1 block w-64 rounded-2xl border border-ink-200 bg-[#fffaf0] p-2 shadow-lg">
+      {open && pos && (
+        <span style={{ left: pos.left, top: pos.top, width: pos.width }}
+          className="fixed z-[100] block max-w-[calc(100vw-2rem)] rounded-2xl border border-ink-200 bg-[#fffaf0] p-2 shadow-lg">
           <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search country / currency…"
             className="w-full rounded-xl border border-ink-200 px-3 py-2 text-sm mb-1" />
           <span className="block max-h-64 overflow-y-auto">
