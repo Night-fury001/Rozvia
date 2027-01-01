@@ -300,6 +300,7 @@ model Job {
   sourceUrl         String? // original listing / apply URL on the source site
   externalId        String? // id on the source site
   importedAt        DateTime?
+  postedAt          DateTime? // original posting date on source site
   expiresAt         DateTime?
   flagReason        String?
   vacancies         Int      @default(1)
@@ -322,6 +323,7 @@ model Job {
   @@index([companyId])
   @@index([createdAt])
   @@index([sourceName])
+  @@index([postedAt])
   @@map("jobs")
 }
 

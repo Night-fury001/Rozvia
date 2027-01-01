@@ -30,6 +30,8 @@ export default function JobExplorerPage() {
   const [categories, setCategories] = useState([]);
   const [locations, setLocations] = useState([]);
   const [savingId, setSavingId] = useState(null);
+  const [postedWithinDays, setPostedWithinDays] = useState(searchParams.get('postedWithinDays') || '');
+  const [sortBy, setSortBy] = useState(searchParams.get('sortBy') || 'newest');
   const [userSkills, setUserSkills] = useState([]);
   const [hasResume, setHasResume] = useState(false);
 
@@ -70,7 +72,8 @@ export default function JobExplorerPage() {
     async (page = 1) => {
       setIsLoading(true);
       try {
-        const params = { page, limit: 12 };
+        const params = { page, limit: 12, sortBy };
+        if (postedWithinDays) params.postedWithinDays = postedWithinDays;
         if (keyword) params.keyword = keyword;
         if (locationText.trim()) params.location = locationText.trim();
         Object.entries(filters).forEach(([key, value]) => {
@@ -86,7 +89,7 @@ export default function JobExplorerPage() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [keyword, locationText, JSON.stringify(filters)]
+    [keyword, locationText, JSON.stringify(filters), postedWithinDays, sortBy]
   );
 
   useEffect(() => {
@@ -107,6 +110,8 @@ export default function JobExplorerPage() {
     setFilters({ categoryId: '', locationId: '', jobType: '', workMode: '', experienceLevel: '', salaryMin: '' });
     setLocationText('');
     setKeyword('');
+    setPostedWithinDays('');
+    setSortBy('newest');
   };
 
   const handleToggleSave = async (jobId, isSaved) => {
@@ -277,6 +282,34 @@ export default function JobExplorerPage() {
               Filters{activeFilterCount > 0 && ` (${activeFilterCount})`}
             </button>
           </form>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2" aria-label="Posted date filter">
+            {[['', 'All'], ['3', 'Last 3 days'], ['7', 'Last 7 days'], ['14', 'Last 14 days']].map(([value, label]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={postedWithinDays === value}
+                onClick={() => setPostedWithinDays(value)}
+                className={`min-h-[40px] rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-ring ${postedWithinDays === value ? 'bg-brand-600 text-white' : 'border border-ink-300 bg-[#fffaf0] text-ink-700 hover:bg-ink-50'}`}
+              >
+                {label}
+              </button>
+            ))}
+            <label className="ml-auto flex items-center gap-2 text-sm text-ink-600">
+              Sort
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                aria-label="Sort jobs"
+                className="min-h-[40px] rounded-full border border-ink-300 bg-[#fffaf0] px-3 py-2 text-sm font-semibold text-ink-700 focus-ring"
+              >
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="salary_high">Salary: high to low</option>
+                <option value="salary_low">Salary: low to high</option>
+              </select>
+            </label>
+          </div>
 
           <div className="mt-5">
             {isLoading ? (

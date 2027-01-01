@@ -61,6 +61,15 @@ function stripHtml(html) {
     .replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n\n').trim().slice(0, 12000);
 }
 const eligible = (loc) => !loc || ELIGIBLE.test(loc);
+// Original posted date from source (ISO string, epoch s, or epoch ms).
+function parsePostedAt(v) {
+  if (v === null || v === undefined || v === '') return null;
+  const d = typeof v === 'number' ? new Date(v < 1e12 ? v * 1000 : v) : new Date(v);
+  if (Number.isNaN(d.getTime())) return null;
+  // Guard against bogus future dates from sources.
+  return d.getTime() > Date.now() + 24 * 3600 * 1000 ? null : d;
+}
+const postedTime = (j) => (j.postedAt ? new Date(j.postedAt).getTime() : 0);
 
 function jobTypeOf(v, title, tags) {
   const s = `${v || ''} ${title || ''} ${(tags || []).join(' ')}`;
@@ -122,6 +131,7 @@ function balancedPick(items, cap) {
     if (!buckets.has(key)) buckets.set(key, []);
     buckets.get(key).push(j);
   }
+  for (const bucket of buckets.values()) bucket.sort((a, b) => postedTime(b) - postedTime(a));
   const order = CATEGORY_DEFS.map(([n]) => n).filter((k) => buckets.has(k));
   const picked = [];
   // Internships are explicitly wanted: take up to 40% of the cap first.
@@ -181,6 +191,7 @@ function atsSource(board) {
             jobType: jobTypeOf('', j.title, (j.departments || []).map((d) => d.name)),
             locationLabel: (j.location || {}).name || 'India', url: j.absolute_url,
             categoryHint: (j.departments || []).map((d) => d.name).join(' '),
+            postedAt: parsePostedAt(j.first_published || j.updated_at),
           }));
       } else {
         const jobs = await fetchJson(`https://api.lever.co/v0/postings/${board.token}?mode=json`);
@@ -194,6 +205,7 @@ function atsSource(board) {
             locationLabel: (j.categories || {}).location || 'India',
             url: j.hostedUrl || j.applyUrl,
             categoryHint: [j.categories && j.categories.department, j.categories && j.categories.team].filter(Boolean).join(' '),
+            postedAt: parsePostedAt(j.createdAt),
           }));
       }
       return { items, partial: false, errors: [] };
@@ -223,6 +235,7 @@ const SOURCES = [
           salaryMin: j.salaryMin ? Math.round(j.salaryMin) : null, salaryMax: j.salaryMax ? Math.round(j.salaryMax) : null,
           currency: j.salaryCurrency || 'USD',
           expiresAt: j.expiryDate ? new Date(j.expiryDate) : null,
+          postedAt: parsePostedAt(j.pubDate),
           categoryHint: (j.jobIndustry || []).join(' '), levelHint: j.jobLevel,
         })));
       return { items, partial: errors.length > 0 && items.length > 0, errors };
@@ -263,6 +276,7 @@ const SOURCES = [
         salaryMin: j.minSalary || null, salaryMax: j.maxSalary || null,
         currency: j.currency || 'USD',
         expiresAt: j.expiryDate ? new Date(j.expiryDate * 1000) : null,
+        postedAt: parsePostedAt(j.pubDate),
         categoryHint: [...(j.parentCategories || []), ...(j.categories || [])].join(' '),
         levelHint: (j.seniority || []).join(' '),
       })));
@@ -279,6 +293,7 @@ const SOURCES = [
         jobType: jobTypeOf(j.job_type, j.title, j.tags),
         locationLabel: j.candidate_required_location || 'Remote', url: j.url,
         ...parseSalaryText(j.salary), categoryHint: j.category,
+        postedAt: parsePostedAt(j.publication_date),
       }));
       return { items, partial: false, errors: [] };
     },
@@ -294,6 +309,7 @@ const SOURCES = [
         locationLabel: j.location || 'Remote', url: j.url || j.apply_url,
         salaryMin: j.salary_min > 0 ? j.salary_min : null,
         salaryMax: j.salary_max > 0 ? j.salary_max : null, currency: 'USD',
+        postedAt: parsePostedAt(j.date || j.epoch),
         categoryHint: (j.tags || []).join(' '),
       }));
       return { items, partial: false, errors: [] };
@@ -354,7 +370,7 @@ async function importExternalJobs() {
   for (const source of SOURCES) {
     let fetched;
     try { fetched = await source.fetch(); } catch (e) { summary[source.name] = { error: e.message }; continue; }
-    const valid = fetched.items.filter((j) => j.title && j.company && j.url && /^https:\/\//.test(j.url));
+    const valid = fetched.items.filter((j) => j.title && j.company && j.url && /^https:\/\//.test(j.url) && (!j.expiresAt || new Date(j.expiresAt) > startedAt));
     const items = balancedPick(valid, Math.min(source.cap, remaining));
     remaining -= items.length;
     const existingJobs = await prisma.job.findMany({
@@ -400,7 +416,7 @@ async function importExternalJobs() {
         experienceLevel: levelOf(j.levelHint, j.title, j.jobType),
         salaryMin: j.salaryMin ? Math.round(j.salaryMin) : null, salaryMax: j.salaryMax ? Math.round(j.salaryMax) : null, currency: j.currency || 'USD',
         status: 'OPEN', sourceName: source.name, sourceUrl: j.url,
-        externalId: j.externalId, importedAt: startedAt, expiresAt: j.expiresAt || null,
+        externalId: j.externalId, importedAt: startedAt, postedAt: j.postedAt || startedAt, expiresAt: j.expiresAt || null,
       };
       let job;
       if (existingId) { job = await prisma.job.update({ where: { id: existingId }, data }); updated += 1; }
@@ -433,9 +449,13 @@ async function importExternalJobs() {
       closedStale, partial: fetched.partial, byType, byCategory,
     };
   }
+  await prisma.job.updateMany({
+    where: { status: 'OPEN', sourceName: { not: null }, expiresAt: { lt: startedAt } },
+    data: { status: 'CLOSED' },
+  });
   const openImported = await prisma.job.findMany({
     where: { status: 'OPEN', sourceName: { not: null } },
-    select: { sourceName: true, jobType: true, category: { select: { name: true } } },
+    select: { sourceName: true, jobType: true, postedAt: true, createdAt: true, category: { select: { name: true } } },
   });
   const totals = { bySource: {}, byType: {}, byCategory: {} };
   for (const j of openImported) {
@@ -444,7 +464,15 @@ async function importExternalJobs() {
     const c = j.category ? j.category.name : 'Unknown';
     totals.byCategory[c] = (totals.byCategory[c] || 0) + 1;
   }
-  return { summary, totalOpenImported: openImported.length, totals, ranAt: startedAt.toISOString() };
+  const freshness = { last3Days: 0, last7Days: 0, last14Days: 0, last30Days: 0 };
+  for (const j of openImported) {
+    const ageDays = (startedAt - (j.postedAt || j.createdAt)) / 86400000;
+    if (ageDays <= 3) freshness.last3Days += 1;
+    if (ageDays <= 7) freshness.last7Days += 1;
+    if (ageDays <= 14) freshness.last14Days += 1;
+    if (ageDays <= 30) freshness.last30Days += 1;
+  }
+  return { summary, totalOpenImported: openImported.length, totals, freshness, ranAt: startedAt.toISOString() };
 }
 
 module.exports = { importExternalJobs, SOURCES, balancedPick, categoryNameOf, jobTypeOf };

@@ -189,7 +189,7 @@ export default function JobDetailPage() {
       value: EXPERIENCE_LEVEL_LABELS[job.experienceLevel],
     },
     { label: 'Location', value: formatLocation(job.location) },
-    { label: 'Posted', value: formatDate(job.createdAt) },
+    { label: 'Posted', value: formatDate(job.postedAt || job.createdAt) },
     applicants !== null && { label: 'Applicants', value: String(applicants) },
   ].filter(Boolean);
 
@@ -232,7 +232,7 @@ export default function JobDetailPage() {
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1">
               <Clock className="h-4 w-4" />
-              Posted {formatRelativeTime(job.createdAt) || formatDate(job.createdAt)}
+              Posted {formatRelativeTime(job.postedAt || job.createdAt) || formatDate(job.postedAt || job.createdAt)}
             </span>
             {applicants !== null && (
               <>
@@ -245,6 +245,7 @@ export default function JobDetailPage() {
             )}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
+            {(job.postedAt || job.createdAt) && Date.now() - new Date(job.postedAt || job.createdAt).getTime() <= 3 * 24 * 3600 * 1000 && <Badge variant="emerald">New</Badge>}
             {JOB_TYPE_LABELS[job.jobType] && <Badge variant="brand">{JOB_TYPE_LABELS[job.jobType]}</Badge>}
             {WORK_MODE_LABELS[job.workMode] && <Badge>{WORK_MODE_LABELS[job.workMode]}</Badge>}
             {EXPERIENCE_LEVEL_LABELS[job.experienceLevel] && (

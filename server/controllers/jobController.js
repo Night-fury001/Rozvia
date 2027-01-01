@@ -18,6 +18,8 @@ const JOB_CARD_SELECT = {
   applicationDeadline: true,
   sourceName: true,
   sourceUrl: true,
+  postedAt: true,
+  importedAt: true,
   createdAt: true,
   company: {
     select: { id: true, name: true, slug: true, logo: true, verifiedByAdmin: true },
@@ -60,12 +62,14 @@ async function annotateSavedState(jobs, user) {
 function buildOrderBy(sortBy) {
   switch (sortBy) {
     case 'salary_high':
-      return [{ salaryMax: 'desc' }, { createdAt: 'desc' }];
+      return [{ salaryMax: 'desc' }, { postedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }];
     case 'salary_low':
-      return [{ salaryMin: 'asc' }, { createdAt: 'desc' }];
+      return [{ salaryMin: 'asc' }, { postedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }];
+    case 'oldest':
+      return [{ postedAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }];
     case 'newest':
     default:
-      return [{ createdAt: 'desc' }];
+      return [{ postedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }];
   }
 }
 
@@ -82,6 +86,7 @@ const searchJobs = asyncHandler(async (req, res) => {
     workMode,
     experienceLevel,
     salaryMin,
+    postedWithinDays,
     skillIds,
     sortBy,
     page,
@@ -115,6 +120,13 @@ const searchJobs = asyncHandler(async (req, res) => {
   if (workMode) where.workMode = workMode;
   if (experienceLevel) where.experienceLevel = experienceLevel;
   if (salaryMin) where.salaryMax = { gte: salaryMin };
+  if (postedWithinDays) {
+    const cutoff = new Date(Date.now() - postedWithinDays * 24 * 60 * 60 * 1000);
+    where.AND = [
+      ...(where.AND || []),
+      { OR: [{ postedAt: { gte: cutoff } }, { postedAt: null, createdAt: { gte: cutoff } }] },
+    ];
+  }
   if (skillIds && skillIds.length > 0) {
     where.requiredSkills = { some: { skillId: { in: skillIds } } };
   }

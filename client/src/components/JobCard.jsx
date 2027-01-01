@@ -41,9 +41,11 @@ export default function JobCard({ job, index = 0, isSaved, onToggleSave, matchSc
           ? job.applicationCount
           : null;
 
+  const postedDate = job.postedAt || job.createdAt;
+  const isNew = postedDate && Date.now() - new Date(postedDate).getTime() <= 3 * 24 * 3600 * 1000;
   const meta = [
     formatLocation(job.location),
-    formatRelativeTime(job.createdAt),
+    postedDate ? `Posted ${formatRelativeTime(postedDate)}` : '',
   ].filter(Boolean);
 
   return (
@@ -102,6 +104,7 @@ export default function JobCard({ job, index = 0, isSaved, onToggleSave, matchSc
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {JOB_TYPE_LABELS[job.jobType] && <Badge variant="brand">{JOB_TYPE_LABELS[job.jobType]}</Badge>}
             {WORK_MODE_LABELS[job.workMode] && <Badge>{WORK_MODE_LABELS[job.workMode]}</Badge>}
+            {isNew && <Badge variant="emerald">New</Badge>}
             {job.sourceName && <Badge variant="amber">via {job.sourceName}</Badge>}
           </div>
 
