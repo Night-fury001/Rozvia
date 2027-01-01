@@ -328,6 +328,11 @@ model Job {
   reviewedBy        String?
   reviewedAt        DateTime?
   reviewNote        String?
+  isFeatured        Boolean  @default(false)
+  featuredUntil     DateTime?
+  featuredRequestStatus String @default("NONE") // NONE | PENDING | APPROVED | REJECTED
+  featuredRequestedAt DateTime?
+  featuredNote      String?
   expiresAt         DateTime?
   flagReason        String?
   vacancies         Int      @default(1)

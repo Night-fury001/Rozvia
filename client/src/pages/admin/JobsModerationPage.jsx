@@ -43,7 +43,8 @@ export default function JobsModerationPage() {
     try {
       const params = { limit: 50 };
       if (status) params.status = status;
-      if (reviewStatus) params.reviewStatus = reviewStatus;
+      if (reviewStatus === 'FEATURED_PENDING') params.featuredRequestStatus = 'PENDING';
+      else if (reviewStatus) params.reviewStatus = reviewStatus;
       if (search) params.search = search;
       const data = await adminJobService.listJobs(params);
       setJobs(data.jobs);
@@ -118,7 +119,7 @@ export default function JobsModerationPage() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {[['PENDING', `Pending (${pendingCount})`], ['APPROVED', 'Approved'], ['REJECTED', 'Rejected'], ['', 'All']].map(([v, label]) => (
+        {[['PENDING', `Pending (${pendingCount})`], ['APPROVED', 'Approved'], ['REJECTED', 'Rejected'], ['FEATURED_PENDING', '★ Featured requests'], ['', 'All']].map(([v, label]) => (
           <button key={v || 'all'} onClick={() => setReviewStatus(v)}
             className={`rounded-full px-4 py-2 text-sm font-semibold ${reviewStatus === v ? 'bg-brand-600 text-white' : 'bg-ink-100 text-ink-600'}`}>{label}</button>
         ))}
@@ -165,6 +166,8 @@ export default function JobsModerationPage() {
                   </td>
                   <td className="px-5 py-3.5">
                     <Badge className={JOB_REVIEW_COLORS[job.reviewStatus]}>{job.sourceName ? `Auto · ${job.sourceName}` : JOB_REVIEW_LABELS[job.reviewStatus]}</Badge>
+                    {job.isFeatured && <Badge variant="amber">★ Featured until {job.featuredUntil ? new Date(job.featuredUntil).toLocaleDateString() : ''}</Badge>}
+                    {job.featuredRequestStatus === 'PENDING' && <Badge variant="amber">Featured requested</Badge>}
                   </td>
                   <td className="px-5 py-3.5 text-ink-500">{job._count?.applications || 0}</td>
                   <td className="px-5 py-3.5 text-ink-500">{formatRelativeTime(job.createdAt)}</td>
@@ -235,6 +238,13 @@ export default function JobsModerationPage() {
               onChange={(e) => setReviewNote(e.target.value)} placeholder="Reason / feedback for employer" />
             <div className="flex gap-2">
               <Button className="flex-1" isLoading={busyId === preview.id} onClick={() => handleReview(preview, 'APPROVED')}>Approve</Button>
+              {(preview.featuredRequestStatus === 'PENDING' || preview.reviewStatus === 'APPROVED') && !preview.sourceName && (
+                <div className="flex gap-2 w-full">
+                  <Button variant="secondary" className="flex-1" onClick={async () => { try { await adminJobService.featureJob(preview.id, 7); toast.success('Featured for 7 days.'); setPreview(null); fetchJobs(); } catch (e) { toast.error(getErrorMessage(e)); } }}>★ Feature 7 days</Button>
+                  <Button variant="secondary" className="flex-1" onClick={async () => { try { await adminJobService.featureJob(preview.id, 30); toast.success('Featured for 30 days.'); setPreview(null); fetchJobs(); } catch (e) { toast.error(getErrorMessage(e)); } }}>★ Feature 30 days</Button>
+                  {preview.featuredRequestStatus === 'PENDING' && <Button variant="danger" className="flex-1" onClick={async () => { try { await adminJobService.rejectFeatured(preview.id, reviewNote); toast.success('Featured request rejected.'); setPreview(null); fetchJobs(); } catch (e) { toast.error(getErrorMessage(e)); } }}>Reject featured</Button>}
+                </div>
+              )}
               <Button variant="danger" className="flex-1" isLoading={busyId === preview.id} onClick={() => handleReview(preview, 'REJECTED')}>Reject</Button>
             </div>
           </div>

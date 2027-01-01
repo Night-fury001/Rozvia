@@ -1,0 +1,1 @@
+ALTER TABLE "jobs" ADD COLUMN "isFeatured" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "featuredUntil" TIMESTAMP(3), ADD COLUMN "featuredRequestStatus" TEXT NOT NULL DEFAULT 'NONE', ADD COLUMN "featuredRequestedAt" TIMESTAMP(3), ADD COLUMN "featuredNote" TEXT;

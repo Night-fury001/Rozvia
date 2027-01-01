@@ -6,5 +6,6 @@ export const recruiterJobService = {
   createJob: (payload) => unwrap(api.post('/recruiter/jobs', payload)),
   updateJob: (id, payload) => unwrap(api.put(`/recruiter/jobs/${id}`, payload)),
   updateJobStatus: (id, status) => unwrap(api.patch(`/recruiter/jobs/${id}/status`, { status })),
+  requestFeatured: (id) => unwrap(api.post(`/recruiter/jobs/${id}/request-featured`, {})),
   deleteJob: (id) => unwrap(api.delete(`/recruiter/jobs/${id}`)),
 };

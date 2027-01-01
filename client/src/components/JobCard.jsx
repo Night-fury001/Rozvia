@@ -111,6 +111,7 @@ export default function JobCard({ job, index = 0, isSaved, onToggleSave, matchSc
                 <Badge variant="emerald">✓ Verified</Badge>
               </span>
             )}
+            {job.isFeatured && (!job.featuredUntil || new Date(job.featuredUntil) > new Date()) && <Badge variant="amber">★ Featured</Badge>}
             {isNew && <Badge variant="emerald">New</Badge>}
             {job.sourceName && <Badge variant="amber">via {job.sourceName}</Badge>}
           </div>

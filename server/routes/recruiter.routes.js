@@ -75,6 +75,7 @@ router.patch(
   validate(jobStatusSchema),
   recruiterController.updateJobStatus
 );
+router.post('/jobs/:id/request-featured', validate(idParamSchema, 'params'), recruiterController.requestFeatured);
 router.delete('/jobs/:id', validate(idParamSchema, 'params'), recruiterController.deleteJob);
 
 // --- Applications (AI-ranked ATS pipeline) ---

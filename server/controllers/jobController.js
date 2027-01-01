@@ -23,6 +23,8 @@ const JOB_CARD_SELECT = {
   verificationStatus: true,
   verifiedAt: true,
   verificationNote: true,
+  isFeatured: true,
+  featuredUntil: true,
   createdAt: true,
   company: {
     select: { id: true, name: true, slug: true, logo: true, verifiedByAdmin: true },
@@ -63,16 +65,17 @@ async function annotateSavedState(jobs, user) {
  * Builds the sort order for job search results based on the requested key.
  */
 function buildOrderBy(sortBy) {
+  const featuredFirst = [{ isFeatured: 'desc' }, { featuredUntil: { sort: 'desc', nulls: 'last' } }];
   switch (sortBy) {
     case 'salary_high':
-      return [{ salaryMax: 'desc' }, { postedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }];
+      return [...featuredFirst, { salaryMax: 'desc' }, { postedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }];
     case 'salary_low':
-      return [{ salaryMin: 'asc' }, { postedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }];
+      return [...featuredFirst, { salaryMin: 'asc' }, { postedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }];
     case 'oldest':
-      return [{ postedAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }];
+      return [...featuredFirst, { postedAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }];
     case 'newest':
     default:
-      return [{ postedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }];
+      return [...featuredFirst, { postedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }];
   }
 }
 
@@ -97,6 +100,8 @@ const searchJobs = asyncHandler(async (req, res) => {
     limit,
   } = req.query;
 
+  // Auto-unfeature expired featured jobs.
+  await prisma.job.updateMany({ where: { isFeatured: true, featuredUntil: { lt: new Date() } }, data: { isFeatured: false, featuredRequestStatus: 'NONE' } }).catch(() => {});
   const where = {
     status: 'OPEN',
     reviewStatus: 'APPROVED',

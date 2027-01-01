@@ -120,6 +120,7 @@ const reviewJobSchema = z.object({
 const listJobsQuerySchema = z.object({
   status: z.enum(['DRAFT', 'OPEN', 'CLOSED', 'FLAG_REVIEW']).optional(),
   reviewStatus: z.enum(['PENDING', 'APPROVED', 'REJECTED']).optional(),
+  featuredRequestStatus: z.enum(['NONE', 'PENDING', 'APPROVED', 'REJECTED']).optional(),
   search: z.string().trim().max(150).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),

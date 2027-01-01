@@ -131,6 +131,8 @@ router.post('/jobs/import', general, async (req, res, next) => {
 });
 router.patch('/jobs/:id/approve', jobReview, validate(idParamSchema, 'params'), validate(reviewJobSchema), adminController.approveJob);
 router.patch('/jobs/:id/reject', jobReview, validate(idParamSchema, 'params'), validate(reviewJobSchema), adminController.rejectJob);
+router.patch('/jobs/:id/feature', jobReview, validate(idParamSchema, 'params'), adminController.grantFeatured);
+router.patch('/jobs/:id/reject-featured', jobReview, validate(idParamSchema, 'params'), adminController.rejectFeatured);
 router.patch(
   '/jobs/:id/flag',
   jobReview, validate(idParamSchema, 'params'),

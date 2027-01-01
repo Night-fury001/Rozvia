@@ -861,7 +861,18 @@ const refreshApplicationAnalysis = asyncHandler(async (req, res) => {
   return new ApiResponse(200, { analysis }, 'Application analysis refreshed.').send(res);
 });
 
+const requestFeatured = asyncHandler(async (req, res) => {
+  const recruiterProfile = await getRecruiterProfileOrThrow(req.user.id);
+  const job = await getOwnedJobOrThrow(req.params.id, recruiterProfile.id);
+  if (job.sourceName) throw new ApiError(400, 'Imported jobs cannot be featured.');
+  if (job.reviewStatus !== 'APPROVED' || job.status !== 'OPEN') throw new ApiError(400, 'Only approved, open jobs can request featuring.');
+  if (job.isFeatured && job.featuredUntil && new Date(job.featuredUntil) > new Date()) throw new ApiError(400, 'This job is already featured.');
+  const updated = await prisma.job.update({ where: { id: job.id }, data: { featuredRequestStatus: 'PENDING', featuredRequestedAt: new Date(), featuredNote: req.body?.note || null } });
+  return new ApiResponse(200, { job: updated }, 'Featured request sent. Payment is coming soon — featuring is granted by admin approval for now.').send(res);
+});
+
 module.exports = {
+  requestFeatured,
   getMyCompanies,
   getCompanyById,
   createCompany,

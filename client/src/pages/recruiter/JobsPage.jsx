@@ -141,12 +141,19 @@ export default function JobsPage() {
                 <p className="text-sm text-ink-500 mt-0.5 truncate">{job.company?.name}</p>
                 {job.reviewStatus === 'PENDING' && <p className="text-xs text-amber-600 mt-0.5">Under admin review — not public yet.</p>}
                 {job.reviewStatus === 'REJECTED' && <p className="text-xs text-rose-600 mt-0.5">Rejected{job.reviewNote ? `: ${job.reviewNote}` : ''} — edit to resubmit.</p>}
+                {job.isFeatured && job.featuredUntil && new Date(job.featuredUntil) > new Date()
+                  ? <p className="text-xs text-amber-700 mt-0.5">★ Featured until {new Date(job.featuredUntil).toLocaleDateString()} · {job.viewCount || 0} views · {job._count?.applications || 0} applies</p>
+                  : job.featuredRequestStatus === 'PENDING'
+                    ? <p className="text-xs text-amber-600 mt-0.5">Featured requested — waiting for admin approval (payment coming soon).</p>
+                    : job.reviewStatus === 'APPROVED' && job.status === 'OPEN' && !job.sourceName && (
+                      <button className="text-xs font-semibold text-brand-700 underline mt-0.5" onClick={async () => { try { await recruiterJobService.requestFeatured(job.id); toast.success('Featured request sent. Payment coming soon — admin approval for now.'); fetchJobs(); } catch (e) { toast.error(getErrorMessage(e)); } }}>★ Request featured</button>
+                    )}
                 <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-ink-400">
                   <span>{formatSalaryRange(job.salaryMin, job.salaryMax, job.currency)}</span>
                   <span>Posted {formatRelativeTime(job.createdAt)}</span>
                   <span className="inline-flex items-center gap-1">
                     <Users className="w-3.5 h-3.5" />
-                    {job._count?.applications || 0} applicants
+                    {job.viewCount || 0} views · {job._count?.applications || 0} applicants
                   </span>
                 </div>
               </div>

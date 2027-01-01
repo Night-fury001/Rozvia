@@ -526,11 +526,12 @@ const rejectCompany = asyncHandler(async (req, res) => {
 // ============================================================================
 
 const listJobs = asyncHandler(async (req, res) => {
-  const { status, reviewStatus, search, page, limit } = req.query;
+  const { status, reviewStatus, featuredRequestStatus, search, page, limit } = req.query;
 
   const where = {};
   if (status) where.status = status;
   if (reviewStatus) where.reviewStatus = reviewStatus;
+  if (featuredRequestStatus) where.featuredRequestStatus = featuredRequestStatus;
   if (search) where.title = { contains: search, mode: 'insensitive' };
 
   const [jobs, total, pendingReviewCount] = await Promise.all([
@@ -838,7 +839,28 @@ const getAdminDashboard = asyncHandler(async (req, res) => {
   ).send(res);
 });
 
+const grantFeatured = asyncHandler(async (req, res) => {
+  const days = [7, 14, 30].includes(Number(req.body.days)) ? Number(req.body.days) : 7;
+  const job = await prisma.job.findUnique({ where: { id: req.params.id }, include: { company: { include: { recruiter: { select: { userId: true } } } } } });
+  if (!job) throw new ApiError(404, 'Job not found.');
+  const until = new Date(Date.now() + days * 24 * 3600 * 1000);
+  const updated = await prisma.job.update({ where: { id: job.id }, data: { isFeatured: true, featuredUntil: until, featuredRequestStatus: 'APPROVED', featuredNote: req.body.note || null } });
+  await prisma.activityLog.create({ data: { userId: req.user.id, action: 'JOB_FEATURED', entityType: 'Job', entityId: job.id, description: `Featured job ${job.title} for ${days} days`, metadata: JSON.stringify({ days, until }) } }).catch(() => {});
+  const ownerId = job.company?.recruiter?.userId;
+  if (ownerId) await prisma.notification.create({ data: { userId: ownerId, type: 'SYSTEM', title: 'Your job is featured', message: `"${job.title}" is featured until ${until.toDateString()}.`, link: '/recruiter/jobs' } }).catch(() => {});
+  return new ApiResponse(200, { job: updated }, `Job featured for ${days} days.`).send(res);
+});
+const rejectFeatured = asyncHandler(async (req, res) => {
+  const job = await prisma.job.findUnique({ where: { id: req.params.id } });
+  if (!job) throw new ApiError(404, 'Job not found.');
+  const updated = await prisma.job.update({ where: { id: job.id }, data: { featuredRequestStatus: 'REJECTED', featuredNote: req.body.note || null } });
+  await prisma.activityLog.create({ data: { userId: req.user.id, action: 'JOB_FEATURE_REJECTED', entityType: 'Job', entityId: job.id, description: `Rejected featured request for ${job.title}` } }).catch(() => {});
+  return new ApiResponse(200, { job: updated }, 'Featured request rejected.').send(res);
+});
+
 module.exports = {
+  grantFeatured,
+  rejectFeatured,
   listCategories,
   createCategory,
   updateCategory,
