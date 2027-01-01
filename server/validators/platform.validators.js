@@ -92,6 +92,8 @@ const jobAlertFields = {
   jobType: z.enum(['FULL_TIME', 'PART_TIME', 'CONTRACT', 'INTERNSHIP', 'FREELANCE']).optional().nullable(),
   workMode: z.enum(['ONSITE', 'REMOTE', 'HYBRID']).optional().nullable(),
   salaryMin: z.coerce.number().int().min(0).max(10000000).optional().nullable(),
+  field: z.string().trim().max(60).optional().nullable(),
+  degree: z.string().trim().max(40).optional().nullable(),
   frequency: z.enum(['DAILY', 'WEEKLY', 'MONTHLY']).default('WEEKLY'),
   isActive: z.boolean().default(true),
 };

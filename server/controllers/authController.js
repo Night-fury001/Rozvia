@@ -63,7 +63,7 @@ async function issueSession(res, user) {
 // POST /api/auth/register
 // ============================================================================
 const register = asyncHandler(async (req, res) => {
-  const { fullName, email, password, role } = req.body;
+  const { fullName, email, password, role, referralCode } = req.body;
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
@@ -87,6 +87,7 @@ const register = asyncHandler(async (req, res) => {
       role,
       verifyToken,
       verifyTokenExpiry,
+      referredByCode: referralCode ? String(referralCode).slice(0, 30) : null,
       ...profileRelation,
     },
     include: PROFILE_INCLUDE,
@@ -99,6 +100,9 @@ const register = asyncHandler(async (req, res) => {
     console.error('[authController.register] Failed to send verification email:', err.message);
   }
 
+  if (referralCode) {
+    await prisma.user.updateMany({ where: { referralCode: String(referralCode) }, data: { referralPoints: { increment: 10 } } }).catch(() => {});
+  }
   await prisma.notification.create({
     data: {
       userId: user.id,

@@ -20,6 +20,7 @@ const registerSchema = z
     email: emailSchema,
     password: passwordSchema,
     confirmPassword: z.string(),
+    referralCode: z.string().trim().max(30).optional(),
     role: z.enum(['CLIENT', 'RECRUITER'], {
       errorMap: () => ({ message: 'Role must be either CLIENT or RECRUITER' }),
     }),
@@ -46,6 +47,7 @@ const resetPasswordBodySchema = z
   .object({
     password: passwordSchema,
     confirmPassword: z.string(),
+    referralCode: z.string().trim().max(30).optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Passwords do not match',

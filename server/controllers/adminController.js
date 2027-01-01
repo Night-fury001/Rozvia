@@ -882,7 +882,32 @@ const reviewAchievement = (decision) => asyncHandler(async (req, res) => {
 const approveAchievement = reviewAchievement('VERIFIED');
 const rejectAchievement = reviewAchievement('REJECTED');
 
+const listGovExamsAdmin = asyncHandler(async (req, res) => {
+  const exams = await prisma.govExam.findMany({ orderBy: { createdAt: 'desc' } });
+  return new ApiResponse(200, { exams }, 'Government exams.').send(res);
+});
+const createGovExam = asyncHandler(async (req, res) => {
+  const b = req.body;
+  if (!b.name || !b.organization || !b.officialLink) throw ApiError.badRequest('Exam name, organization and official link are required. No fake dates — verify before adding.');
+  const exam = await prisma.govExam.create({ data: {
+    name: b.name, organization: b.organization, officialLink: b.officialLink,
+    notificationDate: b.notificationDate ? new Date(b.notificationDate) : null,
+    applicationStart: b.applicationStart ? new Date(b.applicationStart) : null,
+    applicationEnd: b.applicationEnd ? new Date(b.applicationEnd) : null,
+    examDate: b.examDate ? new Date(b.examDate) : null,
+    eligibility: b.eligibility || null, eligibleDegrees: Array.isArray(b.eligibleDegrees) ? b.eligibleDegrees : [], notes: b.notes || null,
+  }});
+  return new ApiResponse(201, { exam }, 'Government exam added.').send(res);
+});
+const deleteGovExam = asyncHandler(async (req, res) => {
+  await prisma.govExam.delete({ where: { id: req.params.id } });
+  return new ApiResponse(200, {}, 'Government exam deleted.').send(res);
+});
+
 module.exports = {
+  listGovExamsAdmin,
+  createGovExam,
+  deleteGovExam,
   listAchievements,
   approveAchievement,
   rejectAchievement,

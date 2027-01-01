@@ -30,7 +30,10 @@ model User {
   isSuperAdmin      Boolean   @default(false) // ADMIN + this flag = super admin (seed-only)
   adminLevel        String? // SUPER_ADMIN | ADMIN | MODERATOR | SUPPORT (null for non-admins)
   mustChangePassword Boolean  @default(false)
-  adminPermissions  String[] @default([]) // JOB_REVIEW|COMPANY_VERIFY|SUPPORT|USER_MANAGE|REPORTS|CONTENT|GENERAL_ADMIN
+  adminPermissions  String[] @default([])
+  referralCode      String?  @unique
+  referredByCode    String?
+  referralPoints    Int      @default(0) // JOB_REVIEW|COMPANY_VERIFY|SUPPORT|USER_MANAGE|REPORTS|CONTENT|GENERAL_ADMIN
   isVerified        Boolean   @default(false)
   isActive          Boolean   @default(true)
 
@@ -113,6 +116,9 @@ model JobSeekerProfile {
   skillTestAttempts SkillTestAttempt[]
   skillTestSessions SkillTestSession[]
   achievements Achievement[]
+  trackerItems TrackerItem[]
+  roadmapProgress RoadmapProgress[]
+  examReminders ExamReminder[]
   aiAnalyses    AIAnalysis[]
   jobAlerts     JobAlert[]
   resumes       Resume[]
@@ -596,6 +602,8 @@ model JobAlert {
   jobType     String?
   workMode    String?
   salaryMin   Int?
+  field       String?
+  degree      String?
   frequency   String   @default("WEEKLY") // DAILY | WEEKLY | MONTHLY
   isActive    Boolean  @default(true)
 
@@ -840,4 +848,58 @@ model Achievement {
   @@index([status])
   @@index([proofHash])
   @@map("achievements")
+}
+
+model GovExam {
+  id String @id @default(uuid())
+  name String
+  organization String
+  notificationDate DateTime?
+  applicationStart DateTime?
+  applicationEnd DateTime?
+  examDate DateTime?
+  eligibility String?
+  eligibleDegrees String[] @default([])
+  officialLink String
+  notes String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  reminders ExamReminder[]
+  @@map("gov_exams")
+}
+model ExamReminder {
+  id String @id @default(uuid())
+  profileId String
+  profile JobSeekerProfile @relation(fields:[profileId],references:[id],onDelete:Cascade)
+  examId String
+  exam GovExam @relation(fields:[examId],references:[id],onDelete:Cascade)
+  createdAt DateTime @default(now())
+  @@unique([profileId, examId])
+  @@map("exam_reminders")
+}
+model TrackerItem {
+  id String @id @default(uuid())
+  profileId String
+  profile JobSeekerProfile @relation(fields:[profileId],references:[id],onDelete:Cascade)
+  title String
+  company String
+  link String?
+  status String @default("APPLIED") // APPLIED | SHORTLISTED | INTERVIEW | SELECTED | REJECTED
+  notes String?
+  appliedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([profileId])
+  @@map("tracker_items")
+}
+model RoadmapProgress {
+  id String @id @default(uuid())
+  profileId String
+  profile JobSeekerProfile @relation(fields:[profileId],references:[id],onDelete:Cascade)
+  targetRole String
+  completedSteps String[] @default([])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([profileId, targetRole])
+  @@map("roadmap_progress")
 }

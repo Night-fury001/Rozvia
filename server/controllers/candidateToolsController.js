@@ -303,3 +303,94 @@ exports.downloadAchievementProof=asyncHandler(async(req,res)=>{
   res.setHeader('Content-Disposition',`attachment; filename="${(a.proofFileName||'proof').replace(/"/g,'')}"`);
   return res.send(buf);
 });
+
+// ---- Plus features: gov exams, cover letter, roadmap, referral, tracker ----
+exports.listGovExams=asyncHandler(async(req,res)=>{
+  const exams=await prisma.govExam.findMany({orderBy:[{applicationEnd:'asc'},{examDate:'asc'}],take:200});
+  return sendSuccess(res,200,'Government exams.',{exams,note:'Only admin-verified entries are shown. Always confirm dates on the official link.'});
+});
+exports.toggleExamReminder=asyncHandler(async(req,res)=>{
+  const profile=await getProfile(req.user.id);
+  const existing=await prisma.examReminder.findUnique({where:{profileId_examId:{profileId:profile.id,examId:req.params.id}}});
+  if(existing){await prisma.examReminder.delete({where:{id:existing.id}});return sendSuccess(res,200,'Reminder removed.',{reminding:false});}
+  await prisma.examReminder.create({data:{profileId:profile.id,examId:req.params.id}});
+  return sendSuccess(res,201,'Reminder set. We will notify you in-app before deadlines.',{reminding:true});
+});
+exports.myExamReminders=asyncHandler(async(req,res)=>{
+  const profile=await getProfile(req.user.id);
+  const reminders=await prisma.examReminder.findMany({where:{profileId:profile.id},include:{exam:true}});
+  return sendSuccess(res,200,'Exam reminders.',{reminders});
+});
+exports.generateCoverLetter=asyncHandler(async(req,res)=>{
+  const profile=await prisma.jobSeekerProfile.findUnique({where:{userId:req.user.id},include:{skills:{include:{skill:true}},educations:true,experiences:true,projects:true}});
+  if(!profile) return sendError(res,404,'Profile not found.');
+  let job=null;
+  if(req.body.jobId) job=await prisma.job.findUnique({where:{id:String(req.body.jobId)},include:{company:{select:{name:true}}}});
+  const role=req.body.role||job?.title||'this role';
+  const company=req.body.company||job?.company?.name||'your company';
+  const skills=(profile.skills||[]).map(s=>s.skill.name).slice(0,6).join(', ')||'relevant skills';
+  const edu=(profile.educations||[])[0];
+  const project=(profile.projects||[])[0];
+  const letter=`Dear Hiring Team at ${company},\n\nI am ${profile.fullName}, and I am excited to apply for the ${role} position.${edu?` I hold a ${edu.degree}${edu.fieldOfStudy?` in ${edu.fieldOfStudy}`:''} from ${edu.institution}.`:''}\n\nMy key skills include ${skills}.${project?` In my project "${project.title}", ${String(project.description||'').slice(0,220)}`:''}\n\nI would welcome the chance to discuss how my skills fit ${company}'s needs. Thank you for your time and consideration.\n\nWarm regards,\n${profile.fullName}${profile.phone?`\n${profile.phone}`:''}`;
+  return sendSuccess(res,200,'Cover letter generated (template-assisted from your profile — please edit before sending).',{letter});
+});
+const ROADMAPS={
+ 'Frontend Developer':['HTML & CSS basics','JavaScript fundamentals','React + hooks','APIs & Git','Projects + portfolio','Interview practice'],
+ 'Data Analyst':['Excel','SQL','Python + Pandas','Statistics basics','Power BI / Tableau','Projects + dashboards'],
+ 'Backend Developer':['One language (Node/Python/Java)','REST APIs','SQL databases','Auth & security','Testing & deployment','System design basics'],
+ 'Data Scientist':['Python','Statistics','SQL','Machine Learning basics','Deep Learning intro','Projects + Kaggle'],
+ 'Digital Marketer':['SEO basics','Content writing','Social media','Google Ads / Meta Ads','Analytics','Campaign projects'],
+ 'Government Exams':['Choose exam + syllabus','NCERT basics','Maths & Reasoning practice','Current affairs daily','Mock tests weekly','Revision + previous papers'],
+};
+exports.getRoadmap=asyncHandler(async(req,res)=>{
+  const profile=await getProfile(req.user.id);
+  const role=String(req.query.role||'Frontend Developer');
+  const steps=ROADMAPS[role]||['Learn fundamentals','Practice daily','Build projects','Get skills verified','Apply + interview practice'];
+  const progress=await prisma.roadmapProgress.findUnique({where:{profileId_targetRole:{profileId:profile.id,targetRole:role}}});
+  return sendSuccess(res,200,'Career roadmap.',{role,roles:Object.keys(ROADMAPS),steps,completedSteps:progress?.completedSteps||[]});
+});
+exports.saveRoadmap=asyncHandler(async(req,res)=>{
+  const profile=await getProfile(req.user.id);
+  const role=String(req.body.role||'Frontend Developer');
+  const completedSteps=Array.isArray(req.body.completedSteps)?req.body.completedSteps.map(String).slice(0,30):[];
+  const progress=await prisma.roadmapProgress.upsert({where:{profileId_targetRole:{profileId:profile.id,targetRole:role}},create:{profileId:profile.id,targetRole:role,completedSteps},update:{completedSteps}});
+  return sendSuccess(res,200,'Roadmap progress saved.',{progress});
+});
+exports.getReferral=asyncHandler(async(req,res)=>{
+  let user=await prisma.user.findUnique({where:{id:req.user.id},select:{id:true,referralCode:true,referralPoints:true}});
+  if(!user.referralCode){
+    const code='ROZ'+user.id.replace(/-/g,'').slice(0,8).toUpperCase();
+    user=await prisma.user.update({where:{id:user.id},data:{referralCode:code},select:{id:true,referralCode:true,referralPoints:true}});
+  }
+  const invited=await prisma.user.count({where:{referredByCode:user.referralCode}});
+  return sendSuccess(res,200,'Your referral.',{code:user.referralCode,points:user.referralPoints,invited,link:`https://rozvia.vercel.app/register?ref=${user.referralCode}`,note:'Points are for recognition only — no cash promise.'});
+});
+exports.listTracker=asyncHandler(async(req,res)=>{
+  const profile=await getProfile(req.user.id);
+  const [items,applications]=await Promise.all([
+    prisma.trackerItem.findMany({where:{profileId:profile.id},orderBy:{createdAt:'desc'}}),
+    prisma.application.findMany({where:{applicantId:profile.id},include:{job:{select:{title:true,slug:true,company:{select:{name:true}}}}},orderBy:{createdAt:'desc'},take:100}),
+  ]);
+  return sendSuccess(res,200,'Application tracker.',{items,applications});
+});
+exports.createTracker=asyncHandler(async(req,res)=>{
+  const profile=await getProfile(req.user.id);
+  if(!req.body.title||!req.body.company) return sendError(res,400,'Job title and company are required.');
+  const item=await prisma.trackerItem.create({data:{profileId:profile.id,title:String(req.body.title),company:String(req.body.company),link:req.body.link||null,status:req.body.status||'APPLIED',notes:req.body.notes||null}});
+  return sendSuccess(res,201,'Added to tracker.',{item});
+});
+exports.updateTracker=asyncHandler(async(req,res)=>{
+  const profile=await getProfile(req.user.id);
+  const existing=await prisma.trackerItem.findUnique({where:{id:req.params.id}});
+  if(!existing||existing.profileId!==profile.id) return sendError(res,404,'Tracker item not found.');
+  const allowed=['APPLIED','SHORTLISTED','INTERVIEW','SELECTED','REJECTED'];
+  const item=await prisma.trackerItem.update({where:{id:existing.id},data:{status:allowed.includes(req.body.status)?req.body.status:existing.status,notes:req.body.notes??existing.notes}});
+  return sendSuccess(res,200,'Tracker updated.',{item});
+});
+exports.deleteTracker=asyncHandler(async(req,res)=>{
+  const profile=await getProfile(req.user.id);
+  const existing=await prisma.trackerItem.findUnique({where:{id:req.params.id}});
+  if(!existing||existing.profileId!==profile.id) return sendError(res,404,'Tracker item not found.');
+  await prisma.trackerItem.delete({where:{id:existing.id}});
+  return sendSuccess(res,200,'Removed.',{});
+});

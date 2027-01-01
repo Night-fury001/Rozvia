@@ -21,6 +21,7 @@ const NAV_ITEMS = [
   { to: '/admin/reports', label: 'Reports & Tickets', icon: Flag, perm: 'REPORTS' },
   { to: '/admin/achievements', label: 'Achievements', icon: Trophy, perm: 'ACHIEVEMENT_VERIFY' },
   { to: '/admin/password-reset', label: 'Password Reset', icon: KeyRound, perm: 'SUPPORT' },
+  { to: '/admin/gov-exams', label: 'Govt Exams', icon: Trophy, perm: 'CONTENT' },
   { to: '/admin/contact-messages', label: 'Contact Messages', icon: Mail, perm: 'CONTENT' },
   { to: '/admin/taxonomy', label: 'Taxonomy', icon: Tags, perm: 'CONTENT' },
   { to: '/admin/cms', label: 'CMS Content', icon: FileText, perm: 'CONTENT' },

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   LayoutDashboard, Sparkles, Menu, X, LogOut, ChevronDown, Settings,
   Briefcase, Search, FileText, Bookmark, BellRing, CalendarClock,
-  MessageSquare, Bell, UserRound, Flag, FilePen, MessagesSquare,
+  MessageSquare, Bell, UserRound, Flag, FilePen, MessagesSquare, Landmark,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useAuth } from '../context/AuthContext';
@@ -26,6 +26,7 @@ const NAV_ITEMS = [
   { to: '/candidate/resumes', label: 'Resumes', icon: FileText },
   { to: '/candidate/resume-builder', label: 'Resume Builder / Score', icon: FilePen },
   { to: '/candidate/mock-interview', label: 'Mock Interview', icon: MessagesSquare },
+  { to: '/candidate/plus', label: 'Career Plus (Govt Exams, Tracker…)', icon: Landmark },
   { to: '/candidate/settings', label: 'Settings', icon: Settings },
   { to: '/candidate/report', label: 'Report an Issue', icon: Flag },
 ];

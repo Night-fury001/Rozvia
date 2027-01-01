@@ -77,7 +77,7 @@ export default function JobExplorerPage() {
   }, [isAuthenticated, role]);
 
   const fetchJobs = useCallback(
-    async (page = 1) => {
+    async (page = 1, append = false) => {
       setIsLoading(true);
       try {
         const params = { page, limit: 12, sortBy };
@@ -93,7 +93,7 @@ export default function JobExplorerPage() {
             : value;
         });
         const data = await jobService.searchJobs(params);
-        setJobs(data.jobs);
+        setJobs((prev) => (append ? [...prev, ...data.jobs] : data.jobs));
         if (data.fieldCounts) setFieldCounts(data.fieldCounts);
         setPagination(data.pagination);
       } catch (err) {
@@ -385,29 +385,12 @@ export default function JobExplorerPage() {
                   ))}
                 </div>
 
-                {pagination.totalPages > 1 && (
-                  <div className="flex items-center justify-center gap-4 pt-6">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      icon={ChevronLeft}
-                      disabled={pagination.page <= 1}
-                      onClick={() => fetchJobs(pagination.page - 1)}
-                    >
-                      Prev
-                    </Button>
-                    <span className="text-sm text-ink-500">
-                      Page {pagination.page} of {pagination.totalPages}
-                    </span>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={pagination.page >= pagination.totalPages}
-                      onClick={() => fetchJobs(pagination.page + 1)}
-                    >
-                      Next
-                      <ChevronRight className="w-4 h-4" />
-                    </Button>
+                {pagination.page < pagination.totalPages && (
+                  <div className="flex justify-center pt-2">
+                    <button type="button" disabled={isLoading} onClick={() => fetchJobs(pagination.page + 1, true)}
+                      className="rounded-full bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+                      {isLoading ? 'Loading…' : `Load more jobs (${jobs.length} of ${pagination.total} shown)`}
+                    </button>
                   </div>
                 )}
               </>

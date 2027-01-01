@@ -1,0 +1,14 @@
+ALTER TABLE "users" ADD COLUMN "referralCode" TEXT, ADD COLUMN "referredByCode" TEXT, ADD COLUMN "referralPoints" INTEGER NOT NULL DEFAULT 0;
+CREATE UNIQUE INDEX "users_referralCode_key" ON "users"("referralCode");
+ALTER TABLE "job_alerts" ADD COLUMN "field" TEXT, ADD COLUMN "degree" TEXT;
+CREATE TABLE "gov_exams" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "organization" TEXT NOT NULL, "notificationDate" TIMESTAMP(3), "applicationStart" TIMESTAMP(3), "applicationEnd" TIMESTAMP(3), "examDate" TIMESTAMP(3), "eligibility" TEXT, "eligibleDegrees" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[], "officialLink" TEXT NOT NULL, "notes" TEXT, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "gov_exams_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "exam_reminders" ("id" TEXT NOT NULL, "profileId" TEXT NOT NULL, "examId" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "exam_reminders_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "exam_reminders_profileId_examId_key" ON "exam_reminders"("profileId", "examId");
+ALTER TABLE "exam_reminders" ADD CONSTRAINT "exam_reminders_profileId_fkey" FOREIGN KEY ("profileId") REFERENCES "job_seeker_profiles"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "exam_reminders" ADD CONSTRAINT "exam_reminders_examId_fkey" FOREIGN KEY ("examId") REFERENCES "gov_exams"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE TABLE "tracker_items" ("id" TEXT NOT NULL, "profileId" TEXT NOT NULL, "title" TEXT NOT NULL, "company" TEXT NOT NULL, "link" TEXT, "status" TEXT NOT NULL DEFAULT 'APPLIED', "notes" TEXT, "appliedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "tracker_items_pkey" PRIMARY KEY ("id"));
+CREATE INDEX "tracker_items_profileId_idx" ON "tracker_items"("profileId");
+ALTER TABLE "tracker_items" ADD CONSTRAINT "tracker_items_profileId_fkey" FOREIGN KEY ("profileId") REFERENCES "job_seeker_profiles"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE TABLE "roadmap_progress" ("id" TEXT NOT NULL, "profileId" TEXT NOT NULL, "targetRole" TEXT NOT NULL, "completedSteps" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[], "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "roadmap_progress_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "roadmap_progress_profileId_targetRole_key" ON "roadmap_progress"("profileId", "targetRole");
+ALTER TABLE "roadmap_progress" ADD CONSTRAINT "roadmap_progress_profileId_fkey" FOREIGN KEY ("profileId") REFERENCES "job_seeker_profiles"("id") ON DELETE CASCADE ON UPDATE CASCADE;

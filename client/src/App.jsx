@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import PageTransition from './components/PageTransition';
@@ -9,82 +10,84 @@ import RecruiterLayout from './layouts/RecruiterLayout';
 import AdminLayout from './layouts/AdminLayout';
 
 import LandingPage from './pages/LandingPage';
-import NotFoundPage from './pages/NotFoundPage';
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
-import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
-import ResetPasswordPage from './pages/auth/ResetPasswordPage';
-import VerifyEmailPage from './pages/auth/VerifyEmailPage';
-import AuthCallbackPage from './pages/auth/AuthCallbackPage';
-import CompleteProfilePage from './pages/auth/CompleteProfilePage';
+const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('./pages/auth/VerifyEmailPage'));
+const AuthCallbackPage = lazy(() => import('./pages/auth/AuthCallbackPage'));
+const CompleteProfilePage = lazy(() => import('./pages/auth/CompleteProfilePage'));
 
-import CompaniesPage from './pages/public/CompaniesPage';
-import CompanyProfilePage from './pages/public/CompanyProfilePage';
-import CategoriesPage from './pages/public/CategoriesPage';
-import SalariesPage from './pages/public/SalariesPage';
-import PricingPage from './pages/public/PricingPage';
-import AboutPage from './pages/public/AboutPage';
-import ContactPage from './pages/public/ContactPage';
-import FaqPage from './pages/public/FaqPage';
+const CompaniesPage = lazy(() => import('./pages/public/CompaniesPage'));
+const CompanyProfilePage = lazy(() => import('./pages/public/CompanyProfilePage'));
+const CategoriesPage = lazy(() => import('./pages/public/CategoriesPage'));
+const SalariesPage = lazy(() => import('./pages/public/SalariesPage'));
+const PricingPage = lazy(() => import('./pages/public/PricingPage'));
+const AboutPage = lazy(() => import('./pages/public/AboutPage'));
+const ContactPage = lazy(() => import('./pages/public/ContactPage'));
+const FaqPage = lazy(() => import('./pages/public/FaqPage'));
 import { PrivacyPolicyPage, TermsPage, CookiePolicyPage } from './pages/public/LegalPage';
 
-import CandidateOnboardingPage from './pages/onboarding/CandidateOnboardingPage';
-import RecruiterOnboardingPage from './pages/onboarding/RecruiterOnboardingPage';
+const CandidateOnboardingPage = lazy(() => import('./pages/onboarding/CandidateOnboardingPage'));
+const RecruiterOnboardingPage = lazy(() => import('./pages/onboarding/RecruiterOnboardingPage'));
 
-import ForbiddenPage from './pages/system/ForbiddenPage';
-import ServerErrorPage from './pages/system/ServerErrorPage';
-import MaintenancePage from './pages/system/MaintenancePage';
+const ForbiddenPage = lazy(() => import('./pages/system/ForbiddenPage'));
+const ServerErrorPage = lazy(() => import('./pages/system/ServerErrorPage'));
+const MaintenancePage = lazy(() => import('./pages/system/MaintenancePage'));
 
-import JobExplorerPage from './pages/client/JobExplorerPage';
-import JobDetailPage from './pages/client/JobDetailPage';
-import DashboardPage from './pages/client/DashboardPage';
-import RecommendationsPage from './pages/client/RecommendationsPage';
-import ApplicationsPage from './pages/client/ApplicationsPage';
-import SavedJobsPage from './pages/client/SavedJobsPage';
-import ProfilePage from './pages/client/ProfilePage';
-import ResumesPage from './pages/candidate/ResumesPage';
-import JobAlertsPage from './pages/candidate/JobAlertsPage';
-import CandidateInterviewsPage from './pages/candidate/CandidateInterviewsPage';
-import NotificationsPage from './pages/candidate/NotificationsPage';
-import CandidateSettingsPage from './pages/candidate/CandidateSettingsPage';
-import MessagesPage from './pages/candidate/MessagesPage';
-import ReportPage from './pages/candidate/ReportPage';
+const JobExplorerPage = lazy(() => import('./pages/client/JobExplorerPage'));
+const JobDetailPage = lazy(() => import('./pages/client/JobDetailPage'));
+const DashboardPage = lazy(() => import('./pages/client/DashboardPage'));
+const RecommendationsPage = lazy(() => import('./pages/client/RecommendationsPage'));
+const ApplicationsPage = lazy(() => import('./pages/client/ApplicationsPage'));
+const SavedJobsPage = lazy(() => import('./pages/client/SavedJobsPage'));
+const ProfilePage = lazy(() => import('./pages/client/ProfilePage'));
+const ResumesPage = lazy(() => import('./pages/candidate/ResumesPage'));
+const JobAlertsPage = lazy(() => import('./pages/candidate/JobAlertsPage'));
+const CandidateInterviewsPage = lazy(() => import('./pages/candidate/CandidateInterviewsPage'));
+const NotificationsPage = lazy(() => import('./pages/candidate/NotificationsPage'));
+const CandidateSettingsPage = lazy(() => import('./pages/candidate/CandidateSettingsPage'));
+const MessagesPage = lazy(() => import('./pages/candidate/MessagesPage'));
+const ReportPage = lazy(() => import('./pages/candidate/ReportPage'));
 
-import RecruiterDashboardPage from './pages/recruiter/RecruiterDashboardPage';
-import CompaniesManagePage from './pages/recruiter/CompaniesPage';
-import JobsPage from './pages/recruiter/JobsPage';
-import JobFormPage from './pages/recruiter/JobFormPage';
-import JobPipelinePage from './pages/recruiter/JobPipelinePage';
-import ApplicationsOverviewPage from './pages/recruiter/ApplicationsOverviewPage';
-import InterviewsPage from './pages/recruiter/InterviewsPage';
-import CandidatesPage from './pages/recruiter-extra/CandidatesPage';
-import CandidateProfilePage from './pages/recruiter-extra/CandidateProfilePage';
-import RecruiterMessagesPage from './pages/recruiter-extra/RecruiterMessagesPage';
-import CompanyProfileEditPage from './pages/recruiter-extra/CompanyProfileEditPage';
-import TeamPage from './pages/recruiter-extra/TeamPage';
-import AnalyticsPage from './pages/recruiter-extra/AnalyticsPage';
-import BillingPage from './pages/recruiter-extra/BillingPage';
-import RecruiterSettingsPage from './pages/recruiter-extra/RecruiterSettingsPage';
+const RecruiterDashboardPage = lazy(() => import('./pages/recruiter/RecruiterDashboardPage'));
+const CompaniesManagePage = lazy(() => import('./pages/recruiter/CompaniesPage'));
+const JobsPage = lazy(() => import('./pages/recruiter/JobsPage'));
+const JobFormPage = lazy(() => import('./pages/recruiter/JobFormPage'));
+const JobPipelinePage = lazy(() => import('./pages/recruiter/JobPipelinePage'));
+const ApplicationsOverviewPage = lazy(() => import('./pages/recruiter/ApplicationsOverviewPage'));
+const InterviewsPage = lazy(() => import('./pages/recruiter/InterviewsPage'));
+const CandidatesPage = lazy(() => import('./pages/recruiter-extra/CandidatesPage'));
+const CandidateProfilePage = lazy(() => import('./pages/recruiter-extra/CandidateProfilePage'));
+const RecruiterMessagesPage = lazy(() => import('./pages/recruiter-extra/RecruiterMessagesPage'));
+const CompanyProfileEditPage = lazy(() => import('./pages/recruiter-extra/CompanyProfileEditPage'));
+const TeamPage = lazy(() => import('./pages/recruiter-extra/TeamPage'));
+const AnalyticsPage = lazy(() => import('./pages/recruiter-extra/AnalyticsPage'));
+const BillingPage = lazy(() => import('./pages/recruiter-extra/BillingPage'));
+const RecruiterSettingsPage = lazy(() => import('./pages/recruiter-extra/RecruiterSettingsPage'));
 
-import AdminDashboardPage from './pages/admin/AdminDashboardPage';
-import UsersPage from './pages/admin/UsersPage';
-import AdminCompaniesPage from './pages/admin/CompaniesPage';
-import JobsModerationPage from './pages/admin/JobsModerationPage';
-import ResumeBuilderPage from './pages/client/ResumeBuilderPage';
-import MockInterviewPage from './pages/client/MockInterviewPage';
-import PasswordResetPage from './pages/admin/PasswordResetPage';
-import AchievementsPage from './pages/admin/AchievementsPage';
-import ForceChangePasswordPage from './pages/auth/ForceChangePasswordPage';
-import TaxonomyPage from './pages/admin/TaxonomyPage';
-import ActivityLogPage from './pages/admin/ActivityLogPage';
-import ReportsPage from './pages/admin-extra/ReportsPage';
-import CmsPage from './pages/admin-extra/CmsPage';
-import PaymentsPage from './pages/admin-extra/PaymentsPage';
-import ContactMessagesPage from './pages/admin-extra/ContactMessagesPage';
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
+const UsersPage = lazy(() => import('./pages/admin/UsersPage'));
+const AdminCompaniesPage = lazy(() => import('./pages/admin/CompaniesPage'));
+const JobsModerationPage = lazy(() => import('./pages/admin/JobsModerationPage'));
+const ResumeBuilderPage = lazy(() => import('./pages/client/ResumeBuilderPage'));
+const MockInterviewPage = lazy(() => import('./pages/client/MockInterviewPage'));
+const PasswordResetPage = lazy(() => import('./pages/admin/PasswordResetPage'));
+const AchievementsPage = lazy(() => import('./pages/admin/AchievementsPage'));
+const GovExamsPage = lazy(() => import('./pages/admin/GovExamsPage'));
+const PlusPage = lazy(() => import('./pages/client/PlusPage'));
+const ForceChangePasswordPage = lazy(() => import('./pages/auth/ForceChangePasswordPage'));
+const TaxonomyPage = lazy(() => import('./pages/admin/TaxonomyPage'));
+const ActivityLogPage = lazy(() => import('./pages/admin/ActivityLogPage'));
+const ReportsPage = lazy(() => import('./pages/admin-extra/ReportsPage'));
+const CmsPage = lazy(() => import('./pages/admin-extra/CmsPage'));
+const PaymentsPage = lazy(() => import('./pages/admin-extra/PaymentsPage'));
+const ContactMessagesPage = lazy(() => import('./pages/admin-extra/ContactMessagesPage'));
 
 function withTransition(element) {
-  return <PageTransition>{element}</PageTransition>;
+  return <Suspense fallback={<div className="p-8 text-center text-ink-500">Loading…</div>}><PageTransition>{element}</PageTransition></Suspense>;
 }
 
 const MAINTENANCE_MODE = import.meta.env.VITE_MAINTENANCE_MODE === 'true';
@@ -169,6 +172,7 @@ export default function App() {
               <Route key={`${base}-recommendations`} path={`${base}/recommendations`} element={withTransition(<RecommendationsPage />)} />,
               <Route key={`${base}-resume-builder`} path={`${base}/resume-builder`} element={withTransition(<ResumeBuilderPage />)} />,
               <Route key={`${base}-mock-interview`} path={`${base}/mock-interview`} element={withTransition(<MockInterviewPage />)} />,
+              <Route key={`${base}-plus`} path={`${base}/plus`} element={withTransition(<PlusPage />)} />,
             ])}
           </Route>
         </Route>
@@ -205,6 +209,7 @@ export default function App() {
             <Route path="/admin/users" element={withTransition(<UsersPage />)} />
             <Route path="/admin/companies" element={withTransition(<AdminCompaniesPage />)} />
             <Route path="/admin/jobs" element={withTransition(<JobsModerationPage />)} />
+            <Route path="/admin/gov-exams" element={withTransition(<GovExamsPage />)} />
             <Route path="/admin/achievements" element={withTransition(<AchievementsPage />)} />
             <Route path="/admin/password-reset" element={withTransition(<PasswordResetPage />)} />
             <Route path="/admin/reports" element={withTransition(<ReportsPage />)} />

@@ -45,7 +45,7 @@ export default function RegisterPage() {
   const onSubmit = async (data) => {
     setIsSubmitting(true);
     try {
-      const user = await registerUser(data);
+      const user = await registerUser({ ...data, referralCode: searchParams.get('ref') || undefined });
       toast.success('Account created! Check your email to verify your address.');
       navigate(user.role === 'RECRUITER' ? '/onboarding/recruiter' : '/onboarding/candidate', { replace: true });
     } catch (err) {
