@@ -162,3 +162,82 @@ const submitMock = asyncHandler(async (req, res) => {
 });
 
 module.exports = { getResumeScore, listDrafts, saveDraft, setDefaultDraft, startMock, submitMock };
+
+// ---- Skill verification (adaptive, shuffled, seen-exclusion) ----
+const { bankFor } = require('../utils/skillTests');
+const DIFFS=['easy','moderate','hard']; const WEIGHT={easy:1,moderate:2,hard:3};
+function shuffled(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
+async function pickQuestion(session, profileId){
+  const {questions}=bankFor(session.skillName);
+  const used=new Set(session.questionIds||[]);
+  const attempts=await prisma.skillTestAttempt.findMany({where:{profileId,skillName:session.skillName},select:{questionIds:true}});
+  const seen=new Set(attempts.flatMap(a=>Array.isArray(a.questionIds)?a.questionIds:[]));
+  let pool=questions.filter(q=>q.difficulty===session.difficulty&&!used.has(q.id)&&!seen.has(q.id));
+  if(!pool.length) pool=questions.filter(q=>q.difficulty===session.difficulty&&!used.has(q.id)); // bank exhausted for difficulty: allow seen
+  if(!pool.length) pool=questions.filter(q=>!used.has(q.id)&&!seen.has(q.id));
+  if(!pool.length) pool=questions.filter(q=>!used.has(q.id));
+  if(!pool.length) return null;
+  return shuffled(pool)[0];
+}
+async function presentQuestion(session,q){
+  const order=shuffled(q.options.map((_,i)=>i));
+  await prisma.skillTestSession.update({where:{id:session.id},data:{currentQuestionId:q.id,currentOptionOrder:order,questionIds:[...(session.questionIds||[]),q.id]}});
+  return {id:q.id,question:q.question,difficulty:q.difficulty,options:order.map(i=>q.options[i])};
+}
+exports.startSkillTest=asyncHandler(async(req,res)=>{
+  const profile=await getProfile(req.user.id);
+  const skillName=String(req.body.skillName||'').trim(); const minutes=[5,10,15].includes(Number(req.body.minutes))?Number(req.body.minutes):5;
+  if(!skillName) return sendError(res,400,'skillName is required.');
+  const last=await prisma.skillTestAttempt.findFirst({where:{profileId:profile.id,skillName},orderBy:{createdAt:'desc'}});
+  if(last && Date.now()-new Date(last.createdAt).getTime()<24*3600*1000) return sendError(res,429,'Retake cooldown: you can retake this skill test after 24 hours.');
+  const totalQuestions=minutes; // 5/10/15 questions
+  let session=await prisma.skillTestSession.create({data:{profileId:profile.id,skillName,minutes,totalQuestions,expiresAt:new Date(Date.now()+minutes*60*1000+30000)}});
+  const q=await pickQuestion(session,profile.id);
+  const presented=await presentQuestion(session,q);
+  const {generic}=bankFor(skillName);
+  return sendSuccess(res,200,'Skill test started.',{sessionId:session.id,skillName,minutes,totalQuestions,generic,questionNumber:1,question:presented,expiresAt:session.expiresAt});
+});
+exports.answerSkillTest=asyncHandler(async(req,res)=>{
+  const profile=await getProfile(req.user.id);
+  const session=await prisma.skillTestSession.findUnique({where:{id:String(req.body.sessionId||'')}});
+  if(!session||session.profileId!==profile.id) return sendError(res,404,'Test session not found.');
+  if(session.completed) return sendError(res,400,'Test already completed.');
+  const {questions}=bankFor(session.skillName);
+  const q=questions.find(x=>x.id===session.currentQuestionId);
+  if(!q) return sendError(res,400,'No current question.');
+  const order=session.currentOptionOrder||q.options.map((_,i)=>i);
+  const chosenDisplay=Number(req.body.answerIndex);
+  const chosenOriginal=order[chosenDisplay];
+  const correct=chosenOriginal===q.answer;
+  const answers=[...(session.answers||[]),{questionId:q.id,difficulty:q.difficulty,correct,chosen:chosenOriginal}];
+  const tabSwitches=Math.max(session.tabSwitches||0,Number(req.body.tabSwitches)||0);
+  // adaptive move
+  let di=DIFFS.indexOf(session.difficulty); di=correct?Math.min(2,di+1):Math.max(0,di-1);
+  const nextDifficulty=DIFFS[di];
+  const done=answers.length>=session.totalQuestions || Date.now()>new Date(session.expiresAt).getTime();
+  if(done){
+    const earned=answers.reduce((s,a)=>s+(a.correct?WEIGHT[a.difficulty]:0),0);
+    const max=answers.reduce((s,a)=>s+WEIGHT[a.difficulty],0)||1;
+    const score=Math.round(earned/max*100); const passed=score>=70;
+    const hardCorrect=answers.filter(a=>a.difficulty==='hard'&&a.correct).length;
+    const modCorrect=answers.filter(a=>a.difficulty!=='easy'&&a.correct).length;
+    const level=!passed?'Beginner':(score>=85&&hardCorrect>=2)?'Expert':(score>=75&&modCorrect>=2)?'Advanced':score>=70?'Intermediate':'Beginner';
+    const attempt=await prisma.skillTestAttempt.create({data:{profileId:profile.id,skillName:session.skillName,minutes:session.minutes,score,passed,level,tabSwitches,questionIds:session.questionIds,answers}});
+    await prisma.skillTestSession.update({where:{id:session.id},data:{completed:true,answers,tabSwitches,difficulty:nextDifficulty}});
+    if(passed){
+      const us=await prisma.userSkill.findFirst({where:{profileId:profile.id,skill:{name:{equals:session.skillName,mode:'insensitive'}}}});
+      if(us) await prisma.userSkill.update({where:{id:us.id},data:{verifiedScore:score,verifiedLevel:level,verifiedAt:new Date()}});
+    }
+    return sendSuccess(res,200,'Skill test completed.',{done:true,correct,score,passed,level,tabSwitches,attemptId:attempt.id,message:passed?`Verified Skill: ${session.skillName} • ${level} • ${score}%`:'Not passed yet (need 70%). Retake after 24 hours.'});
+  }
+  const updated=await prisma.skillTestSession.update({where:{id:session.id},data:{answers,tabSwitches,difficulty:nextDifficulty}});
+  const nextQ=await pickQuestion(updated,profile.id);
+  if(!nextQ) return sendError(res,400,'No more questions.');
+  const presented=await presentQuestion(updated,nextQ);
+  return sendSuccess(res,200,'Answer recorded.',{done:false,correct,questionNumber:answers.length+1,totalQuestions:session.totalQuestions,question:presented});
+});
+exports.skillTestHistory=asyncHandler(async(req,res)=>{
+  const profile=await getProfile(req.user.id);
+  const attempts=await prisma.skillTestAttempt.findMany({where:{profileId:profile.id},orderBy:{createdAt:'desc'},take:30});
+  return sendSuccess(res,200,'Skill test history.',{attempts});
+});

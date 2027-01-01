@@ -97,7 +97,7 @@ function InterviewCard({ app, index }) {
           {applicant.skills.slice(0, 6).map(us => (
             <span key={us.skill?.id || us.skillId}
               className="rounded-full border border-cream-200 bg-cream-50 px-2.5 py-0.5 text-[11px] text-ink-600">
-              {us.skill?.name}
+              {us.skill?.name}{us.verifiedScore != null ? ` ✓ Verified · ${us.verifiedLevel} · ${us.verifiedScore}%` : ' · Unverified'}
             </span>
           ))}
           {applicant.skills.length > 6 && (

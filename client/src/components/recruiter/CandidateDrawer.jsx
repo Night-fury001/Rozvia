@@ -238,7 +238,7 @@ export default function CandidateDrawer({ applicationId, isOpen, onClose, onStat
               <div className="flex flex-wrap gap-1.5">
                 {detail.applicant.skills.map((s) => (
                   <Badge key={s.id}>
-                    {s.skill.name} · {SKILL_LEVEL_LABELS[s.level]}
+                    {s.skill.name} · {SKILL_LEVEL_LABELS[s.level]}{s.verifiedScore != null ? ` · ✓ Verified ${s.verifiedLevel} ${s.verifiedScore}%` : ' · Unverified'}
                   </Badge>
                 ))}
               </div>

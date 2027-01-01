@@ -16,6 +16,8 @@ import Badge from '../../../components/ui/Badge';
 import EmptyState from '../../../components/ui/EmptyState';
 import { SKILL_LEVEL_OPTIONS, SKILL_LEVEL_LABELS } from '../../../utils/constants';
 import SkillExtractionPanel, { skillExtractionFrom, toastSkillExtraction } from '../../../components/SkillExtractionPanel';
+import SkillTestModal from '../../../components/SkillTestModal';
+import { ShieldCheck } from 'lucide-react';
 
 export default function SkillsTab({ profile, onRefresh }) {
   const [modalOpen, setModalOpen] = useState(false);
@@ -23,6 +25,7 @@ export default function SkillsTab({ profile, onRefresh }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [extracting, setExtracting] = useState(false);
   const [extraction, setExtraction] = useState(null);
+  const [verifySkill, setVerifySkill] = useState(null);
 
   const {
     register,
@@ -55,9 +58,11 @@ export default function SkillsTab({ profile, onRefresh }) {
         ...data,
         yearsUsed: data.yearsUsed === '' ? undefined : Number(data.yearsUsed),
       });
-      toast.success('Skill added.');
+      const addedName = catalog.find((c) => c.id === data.skillId)?.name;
+      toast.success('Skill added. Verify it with a short test to earn a Verified badge.');
       setModalOpen(false);
       onRefresh();
+      if (addedName) setVerifySkill(addedName);
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not add this skill.'));
     } finally {
@@ -115,17 +120,24 @@ export default function SkillsTab({ profile, onRefresh }) {
       ) : (
         <div className="flex flex-wrap gap-2">
           {profile.skills.map((us) => (
-            <Badge key={us.id} variant="brand" className="pr-1.5">
+            <span key={us.id} className="inline-flex items-center gap-1.5 rounded-full border border-cream-300 bg-cream-50 px-2.5 py-1 text-xs text-ink-800">
               {us.skill.name}
-              <span className="text-brand-400">· {SKILL_LEVEL_LABELS[us.level]}</span>
-              <button onClick={() => handleRemove(us.id)} className="ml-1 rounded-full p-0.5 hover:bg-brand-100">
-                <X className="w-3 h-3" />
-              </button>
-            </Badge>
+              <span className="text-ink-400">· {SKILL_LEVEL_LABELS[us.level]}</span>
+              {us.verifiedScore != null ? (
+                <span className="inline-flex items-center gap-0.5 rounded-full bg-brand-600 px-1.5 py-0.5 text-[10px] font-semibold text-white"><ShieldCheck className="w-3 h-3" /> Verified · {us.verifiedLevel} · {us.verifiedScore}%</span>
+              ) : (
+                <>
+                  <span className="rounded-full bg-ink-100 px-1.5 py-0.5 text-[10px] font-medium text-ink-500">Unverified</span>
+                  <button onClick={() => setVerifySkill(us.skill.name)} className="rounded-full bg-accent-500 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-accent-600">Verify</button>
+                </>
+              )}
+              <button onClick={() => handleRemove(us.id)} className="rounded-full p-0.5 hover:bg-cream-200"><X className="w-3 h-3" /></button>
+            </span>
           ))}
         </div>
       )}
 
+      <SkillTestModal skillName={verifySkill} isOpen={!!verifySkill} onClose={() => setVerifySkill(null)} onDone={onRefresh} />
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Add a skill">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Select label="Skill" options={availableOptions} error={errors.skillId?.message} {...register('skillId')} />

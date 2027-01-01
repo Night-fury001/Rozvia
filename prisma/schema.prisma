@@ -110,6 +110,8 @@ model JobSeekerProfile {
   resumeScores  ResumeScoreHistory[]
   resumeDrafts  ResumeDraft[]
   mockInterviews MockInterview[]
+  skillTestAttempts SkillTestAttempt[]
+  skillTestSessions SkillTestSession[]
   aiAnalyses    AIAnalysis[]
   jobAlerts     JobAlert[]
   resumes       Resume[]
@@ -467,6 +469,9 @@ model UserSkill {
   skill       Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
   level       String   @default("INTERMEDIATE")
   yearsUsed   Int?     @default(0)
+  verifiedScore Int?
+  verifiedLevel String?
+  verifiedAt  DateTime?
 
   createdAt   DateTime @default(now())
 
@@ -763,4 +768,39 @@ model MockInterview {
   createdAt DateTime @default(now())
   @@index([profileId])
   @@map("mock_interviews")
+}
+
+model SkillTestAttempt {
+  id String @id @default(uuid())
+  profileId String
+  profile JobSeekerProfile @relation(fields:[profileId],references:[id],onDelete:Cascade)
+  skillName String
+  minutes Int
+  score Int
+  passed Boolean
+  level String
+  tabSwitches Int @default(0)
+  questionIds Json
+  answers Json
+  createdAt DateTime @default(now())
+  @@index([profileId, skillName])
+  @@map("skill_test_attempts")
+}
+model SkillTestSession {
+  id String @id @default(uuid())
+  profileId String
+  profile JobSeekerProfile @relation(fields:[profileId],references:[id],onDelete:Cascade)
+  skillName String
+  minutes Int
+  totalQuestions Int
+  difficulty String @default("easy")
+  questionIds Json @default("[]")
+  answers Json @default("[]")
+  currentQuestionId String?
+  currentOptionOrder Json?
+  tabSwitches Int @default(0)
+  expiresAt DateTime
+  completed Boolean @default(false)
+  createdAt DateTime @default(now())
+  @@map("skill_test_sessions")
 }
