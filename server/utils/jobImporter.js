@@ -15,6 +15,7 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { prisma } = require('./prismaClient');
 const { slugify } = require('./slugify');
+const { isApprovedSource, isCompanyCareers, assessJob, checkApplyUrl } = require('./jobVerification');
 
 const TOTAL_CAP = 260;
 const ELIGIBLE = /india|worldwide|anywhere|asia|apac|global/i;
@@ -375,10 +376,20 @@ async function importExternalJobs() {
     remaining -= items.length;
     const existingJobs = await prisma.job.findMany({
       where: { sourceName: source.name },
-      select: { id: true, externalId: true },
+      select: { id: true, externalId: true, sourceUrl: true, verificationStatus: true, verifiedAt: true },
     });
     const existingById = new Map(existingJobs.map((j) => [j.externalId, j.id]));
+    const existingByExternalId = new Map(existingJobs.map((j) => [j.externalId, j]));
+    // Verify apply links (skip if verified <7 days ago at same URL).
+    const linkChecks = await pool(items.map((j) => async () => {
+      const ex = existingByExternalId.get(j.externalId);
+      if (ex && ex.verificationStatus === 'VERIFIED' && ex.sourceUrl === j.url &&
+          ex.verifiedAt && startedAt - ex.verifiedAt < 7 * 86400000) return 'reachable';
+      return checkApplyUrl(j.url);
+    }), 10);
+    items.forEach((j, i) => { j._link = linkChecks[i].value || 'unknown'; });
     let created = 0; let updated = 0; let skipped = 0;
+    const verification = { VERIFIED: 0, UNVERIFIED: 0, FLAGGED: 0 };
     const seenIds = [];
     const byType = {}; const byCategory = {};
     for (const j of items) {
@@ -407,6 +418,25 @@ async function importExternalJobs() {
         }
         companyCache.set(companySlug, company);
       }
+      const { flags, softFlags } = assessJob(j);
+      let verificationStatus; let verificationNote; let verifiedAt = null;
+      if (!isApprovedSource(source.name)) {
+        verificationStatus = 'UNVERIFIED'; verificationNote = 'Source not on approved list';
+      } else if (flags.length || j._link === 'dead') {
+        verificationStatus = 'FLAGGED';
+        verificationNote = flags.length ? `Flagged: ${flags.join(', ')}` : 'Flagged: apply link is dead (404)';
+      } else if (j._link !== 'reachable' || softFlags.length) {
+        verificationStatus = 'UNVERIFIED';
+        verificationNote = softFlags.length
+          ? `Needs review: ${softFlags.join(', ')}`
+          : 'Apply link could not be confirmed (site may block checks)';
+      } else {
+        verificationStatus = 'VERIFIED'; verifiedAt = startedAt;
+        verificationNote = isCompanyCareers(source.name)
+          ? `Verified company · via ${source.name} · apply link checked · no scam flags`
+          : `Via approved source ${source.name} · apply link checked · no scam flags`;
+      }
+      verification[verificationStatus] += 1;
       const data = {
         companyId: company.id, title: j.title.slice(0, 180),
         description: j.description || j.title,
@@ -415,7 +445,9 @@ async function importExternalJobs() {
         jobType: j.jobType, workMode: /remote/i.test(j.locationLabel || '') ? 'REMOTE' : /hybrid/i.test(j.locationLabel || '') ? 'HYBRID' : (j.sourceWorkMode || 'REMOTE'),
         experienceLevel: levelOf(j.levelHint, j.title, j.jobType),
         salaryMin: j.salaryMin ? Math.round(j.salaryMin) : null, salaryMax: j.salaryMax ? Math.round(j.salaryMax) : null, currency: j.currency || 'USD',
-        status: 'OPEN', sourceName: source.name, sourceUrl: j.url,
+        status: verificationStatus === 'FLAGGED' ? 'CLOSED' : 'OPEN',
+        verificationStatus, verifiedAt, verificationNote,
+        sourceName: source.name, sourceUrl: j.url,
         externalId: j.externalId, importedAt: startedAt, postedAt: j.postedAt || startedAt, expiresAt: j.expiresAt || null,
       };
       let job;
@@ -446,7 +478,7 @@ async function importExternalJobs() {
     }
     summary[source.name] = {
       fetched: valid.length, selected: items.length, created, updated, skipped,
-      closedStale, partial: fetched.partial, byType, byCategory,
+      closedStale, partial: fetched.partial, byType, byCategory, verification,
     };
   }
   await prisma.job.updateMany({
@@ -455,12 +487,13 @@ async function importExternalJobs() {
   });
   const openImported = await prisma.job.findMany({
     where: { status: 'OPEN', sourceName: { not: null } },
-    select: { sourceName: true, jobType: true, postedAt: true, createdAt: true, category: { select: { name: true } } },
+    select: { sourceName: true, jobType: true, postedAt: true, createdAt: true, verificationStatus: true, category: { select: { name: true } } },
   });
-  const totals = { bySource: {}, byType: {}, byCategory: {} };
+  const totals = { bySource: {}, byType: {}, byCategory: {}, byVerification: {} };
   for (const j of openImported) {
     totals.bySource[j.sourceName] = (totals.bySource[j.sourceName] || 0) + 1;
     totals.byType[j.jobType] = (totals.byType[j.jobType] || 0) + 1;
+    totals.byVerification[j.verificationStatus] = (totals.byVerification[j.verificationStatus] || 0) + 1;
     const c = j.category ? j.category.name : 'Unknown';
     totals.byCategory[c] = (totals.byCategory[c] || 0) + 1;
   }

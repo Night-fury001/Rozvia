@@ -245,6 +245,11 @@ export default function JobDetailPage() {
             )}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
+            {job.verificationStatus === 'VERIFIED' && (
+              <span title={`${job.verificationNote || 'Verified source'}${job.verifiedAt ? ` · checked ${new Date(job.verifiedAt).toLocaleDateString()}` : ''}. Source + link + scam checks only — not a guarantee.`}>
+                <Badge variant="emerald">✓ Verified</Badge>
+              </span>
+            )}
             {(job.postedAt || job.createdAt) && Date.now() - new Date(job.postedAt || job.createdAt).getTime() <= 3 * 24 * 3600 * 1000 && <Badge variant="emerald">New</Badge>}
             {JOB_TYPE_LABELS[job.jobType] && <Badge variant="brand">{JOB_TYPE_LABELS[job.jobType]}</Badge>}
             {WORK_MODE_LABELS[job.workMode] && <Badge>{WORK_MODE_LABELS[job.workMode]}</Badge>}

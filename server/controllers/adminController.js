@@ -440,6 +440,13 @@ const verifyCompany = asyncHandler(async (req, res) => {
     where: { id: company.id },
     data: { verifiedByAdmin: true, verificationNote: null },
   });
+  await prisma.job.updateMany({
+    where: { companyId: company.id, sourceName: null },
+    data: {
+      verificationStatus: 'VERIFIED', verifiedAt: new Date(),
+      verificationNote: 'Company verified by Rozvia admin',
+    },
+  });
 
   await prisma.notification.create({
     data: {

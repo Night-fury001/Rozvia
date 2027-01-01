@@ -206,7 +206,7 @@ const createJob = asyncHandler(async (req, res) => {
   const recruiterProfile = await getRecruiterProfileOrThrow(req.user.id);
   const { skillIds, ...jobData } = req.body;
 
-  await getOwnedCompanyOrThrow(jobData.companyId, recruiterProfile.id);
+  const company = await getOwnedCompanyOrThrow(jobData.companyId, recruiterProfile.id);
 
   const [category, location] = await Promise.all([
     prisma.category.findUnique({ where: { id: jobData.categoryId } }),
@@ -228,6 +228,12 @@ const createJob = asyncHandler(async (req, res) => {
     data: {
       ...jobData,
       slug,
+      postedAt: new Date(),
+      verificationStatus: company.verifiedByAdmin ? 'VERIFIED' : 'UNVERIFIED',
+      verifiedAt: company.verifiedByAdmin ? new Date() : null,
+      verificationNote: company.verifiedByAdmin
+        ? 'Company verified by Rozvia admin'
+        : 'Company not yet verified by Rozvia admin',
       requiredSkills: {
         create: skillIds.map((skillId) => ({ skillId, isRequired: true, weight: 1.0 })),
       },

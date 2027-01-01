@@ -32,6 +32,7 @@ export default function JobExplorerPage() {
   const [savingId, setSavingId] = useState(null);
   const [postedWithinDays, setPostedWithinDays] = useState(searchParams.get('postedWithinDays') || '');
   const [sortBy, setSortBy] = useState(searchParams.get('sortBy') || 'newest');
+  const [verifiedOnly, setVerifiedOnly] = useState(searchParams.get('verifiedOnly') !== 'false');
   const [userSkills, setUserSkills] = useState([]);
   const [hasResume, setHasResume] = useState(false);
 
@@ -74,6 +75,7 @@ export default function JobExplorerPage() {
       try {
         const params = { page, limit: 12, sortBy };
         if (postedWithinDays) params.postedWithinDays = postedWithinDays;
+        if (verifiedOnly) params.verifiedOnly = 'true';
         if (keyword) params.keyword = keyword;
         if (locationText.trim()) params.location = locationText.trim();
         Object.entries(filters).forEach(([key, value]) => {
@@ -89,7 +91,7 @@ export default function JobExplorerPage() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [keyword, locationText, JSON.stringify(filters), postedWithinDays, sortBy]
+    [keyword, locationText, JSON.stringify(filters), postedWithinDays, sortBy, verifiedOnly]
   );
 
   useEffect(() => {
@@ -295,6 +297,15 @@ export default function JobExplorerPage() {
                 {label}
               </button>
             ))}
+            <button
+              type="button"
+              aria-pressed={verifiedOnly}
+              onClick={() => setVerifiedOnly((v) => !v)}
+              title="Only jobs from approved sources with a checked apply link and no scam flags. Not a guarantee."
+              className={`min-h-[40px] rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-ring ${verifiedOnly ? 'bg-emerald-600 text-white' : 'border border-ink-300 bg-[#fffaf0] text-ink-700 hover:bg-ink-50'}`}
+            >
+              ✓ Verified only
+            </button>
             <label className="ml-auto flex items-center gap-2 text-sm text-ink-600">
               Sort
               <select

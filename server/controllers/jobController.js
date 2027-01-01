@@ -20,6 +20,9 @@ const JOB_CARD_SELECT = {
   sourceUrl: true,
   postedAt: true,
   importedAt: true,
+  verificationStatus: true,
+  verifiedAt: true,
+  verificationNote: true,
   createdAt: true,
   company: {
     select: { id: true, name: true, slug: true, logo: true, verifiedByAdmin: true },
@@ -87,6 +90,7 @@ const searchJobs = asyncHandler(async (req, res) => {
     experienceLevel,
     salaryMin,
     postedWithinDays,
+    verifiedOnly,
     skillIds,
     sortBy,
     page,
@@ -120,6 +124,14 @@ const searchJobs = asyncHandler(async (req, res) => {
   if (workMode) where.workMode = workMode;
   if (experienceLevel) where.experienceLevel = experienceLevel;
   if (salaryMin) where.salaryMax = { gte: salaryMin };
+  if (verifiedOnly) {
+    // Verified imported jobs, plus internal jobs (company already gated
+    // to verifiedByAdmin above).
+    where.AND = [
+      ...(where.AND || []),
+      { OR: [{ verificationStatus: 'VERIFIED' }, { sourceName: null }] },
+    ];
+  }
   if (postedWithinDays) {
     const cutoff = new Date(Date.now() - postedWithinDays * 24 * 60 * 60 * 1000);
     where.AND = [

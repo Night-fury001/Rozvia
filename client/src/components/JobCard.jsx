@@ -104,6 +104,11 @@ export default function JobCard({ job, index = 0, isSaved, onToggleSave, matchSc
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {JOB_TYPE_LABELS[job.jobType] && <Badge variant="brand">{JOB_TYPE_LABELS[job.jobType]}</Badge>}
             {WORK_MODE_LABELS[job.workMode] && <Badge>{WORK_MODE_LABELS[job.workMode]}</Badge>}
+            {job.verificationStatus === 'VERIFIED' && (
+              <span title={`${job.verificationNote || 'Verified source'}${job.verifiedAt ? ` · checked ${new Date(job.verifiedAt).toLocaleDateString()}` : ''}. Source + link + scam checks only — not a guarantee.`}>
+                <Badge variant="emerald">✓ Verified</Badge>
+              </span>
+            )}
             {isNew && <Badge variant="emerald">New</Badge>}
             {job.sourceName && <Badge variant="amber">via {job.sourceName}</Badge>}
           </div>

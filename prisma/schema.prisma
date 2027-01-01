@@ -301,6 +301,9 @@ model Job {
   externalId        String? // id on the source site
   importedAt        DateTime?
   postedAt          DateTime? // original posting date on source site
+  verificationStatus String   @default("UNVERIFIED") // VERIFIED | UNVERIFIED | FLAGGED
+  verifiedAt        DateTime?
+  verificationNote  String?
   expiresAt         DateTime?
   flagReason        String?
   vacancies         Int      @default(1)
@@ -324,6 +327,7 @@ model Job {
   @@index([createdAt])
   @@index([sourceName])
   @@index([postedAt])
+  @@index([verificationStatus])
   @@map("jobs")
 }
 

@@ -15,6 +15,7 @@ const jobSearchQuerySchema = z.object({
   experienceLevel: z.enum(['ENTRY', 'MID', 'SENIOR', 'LEAD', 'EXECUTIVE']).optional(),
   salaryMin: z.coerce.number().int().min(0).optional(),
   skillIds: csvToArray,
+  verifiedOnly: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
   postedWithinDays: z.coerce.number().int().refine((v) => [3, 7, 14, 30].includes(v), 'postedWithinDays must be 3, 7, 14 or 30').optional(),
   sortBy: z.enum(['newest', 'oldest', 'salary_high', 'salary_low']).default('newest'),
   page: z.coerce.number().int().min(1).default(1),
