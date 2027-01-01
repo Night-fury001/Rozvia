@@ -41,6 +41,9 @@ const router = express.Router();
 router.get('/jobs', optionalAuth, validate(jobSearchQuerySchema, 'query'), jobController.searchJobs);
 router.get('/jobs/:slug', optionalAuth, jobController.getJobBySlug);
 
+// Achievement proof: owner or Achievement Verifier admin (checked in controller).
+router.get('/achievements/:id/proof', protect, validate(idParamSchema, 'params'), candidateTools.downloadAchievementProof);
+
 // Every route below this line requires an authenticated CLIENT (job seeker).
 router.use(protect, authorize('CLIENT'));
 
@@ -183,5 +186,28 @@ router.post('/tools/resume-drafts', candidateTools.saveDraft);
 router.patch('/tools/resume-drafts/:id/default', validate(idParamSchema, 'params'), candidateTools.setDefaultDraft);
 router.post('/tools/mock-interview/start', candidateTools.startMock);
 router.post('/tools/mock-interview/submit', candidateTools.submitMock);
+
+// --- Skill verification tests ---
+router.post('/tools/skill-test/start', candidateTools.startSkillTest);
+router.post('/tools/skill-test/answer', candidateTools.answerSkillTest);
+router.get('/tools/skill-test/history', candidateTools.skillTestHistory);
+
+// --- Achievements (proof + verification) ---
+router.post('/achievements', candidateTools.createAchievement);
+router.put('/achievements/:id', validate(idParamSchema, 'params'), candidateTools.updateAchievement);
+router.delete('/achievements/:id', validate(idParamSchema, 'params'), candidateTools.deleteAchievement);
+
+// --- Career Plus: govt exams, cover letter, roadmap, referral, tracker ---
+router.get('/gov-exams', candidateTools.listGovExams);
+router.get('/gov-exams/reminders', candidateTools.myExamReminders);
+router.post('/gov-exams/:id/remind', validate(idParamSchema, 'params'), candidateTools.toggleExamReminder);
+router.post('/tools/cover-letter', candidateTools.generateCoverLetter);
+router.get('/tools/roadmap', candidateTools.getRoadmap);
+router.post('/tools/roadmap', candidateTools.saveRoadmap);
+router.get('/referral', candidateTools.getReferral);
+router.get('/tracker', candidateTools.listTracker);
+router.post('/tracker', candidateTools.createTracker);
+router.patch('/tracker/:id', validate(idParamSchema, 'params'), candidateTools.updateTracker);
+router.delete('/tracker/:id', validate(idParamSchema, 'params'), candidateTools.deleteTracker);
 
 module.exports = router;

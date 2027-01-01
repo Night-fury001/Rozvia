@@ -48,4 +48,12 @@ export const profileService = {
   addSkill: (payload) => unwrap(api.post('/client/skills', payload)),
   updateSkill: (id, payload) => unwrap(api.put(`/client/skills/${id}`, payload)),
   removeSkill: (id) => unwrap(api.delete(`/client/skills/${id}`)),
+
+  startSkillTest: (payload) => unwrap(api.post('/client/tools/skill-test/start', payload)),
+  answerSkillTest: (payload) => unwrap(api.post('/client/tools/skill-test/answer', payload)),
+  skillTestHistory: () => unwrap(api.get('/client/tools/skill-test/history')),
+
+  createAchievement: (payload) => unwrap(api.post('/client/achievements', payload)),
+  updateAchievement: (id, payload) => unwrap(api.put(`/client/achievements/${id}`, payload)),
+  deleteAchievement: (id) => unwrap(api.delete(`/client/achievements/${id}`)),
 };
