@@ -10,8 +10,10 @@ import { CurrencySelector } from '../context/CurrencyContext';
 import Avatar from './ui/Avatar';
 
 // Compact professional-network style top bar: white, sticky, icon+label
-// nav with an underline for the active route. Labels and the Rozvia
-// wordmark hide on small screens so logo, icons and Sign in never overlap.
+// nav with an underline for the active route. On mobile the top bar is
+// just the logo + "Rozvia" name on the left and Sign in (or the account
+// menu when logged in) at the top-right; the icon nav shows from md up,
+// and the bottom mobile nav handles navigation on small screens.
 function NavItem({ to, icon: Icon, label, end = false, forceInactive = false }) {
   return (
     <NavLink
@@ -86,7 +88,7 @@ export default function Navbar() {
         <div className="flex min-w-0 items-center gap-2 py-2">
           <Link to="/" aria-label="Rozvia home" className="flex shrink-0 items-center gap-2">
             <RozviaLogo className="h-9 w-9" />
-            <span className="hidden text-lg font-bold tracking-tight text-brand-700 min-[440px]:inline">
+            <span className="font-display text-[22px] font-semibold leading-none tracking-tight text-brand-700">
               Rozvia
             </span>
           </Link>
@@ -105,16 +107,18 @@ export default function Navbar() {
 
         {/* Icon nav */}
         <div className="ml-auto hidden lg:flex items-center pr-1"><CurrencySelector /></div>
-        <nav className="flex items-stretch" aria-label="Primary">
-          <NavItem to="/" icon={Home} label="Home" end />
-          <NavItem to="/jobs" icon={Briefcase} label="Jobs" />
-          <NavItem to="/companies" icon={Building2} label="Companies" />
-          {isAuthenticated && !isAdmin && <NavItem to={messagesPath} icon={MessageSquareText} label="Messages" forceInactive={!isAuthenticated} />}
-          {isAuthenticated && !isAdmin && (
-            <div className="flex items-stretch">
-              <NotificationBell variant="nav" />
-            </div>
-          )}
+        <nav className="ml-auto flex items-stretch lg:ml-0" aria-label="Primary">
+          <div className="hidden items-stretch md:flex">
+            <NavItem to="/" icon={Home} label="Home" end />
+            <NavItem to="/jobs" icon={Briefcase} label="Jobs" />
+            <NavItem to="/companies" icon={Building2} label="Companies" />
+            {isAuthenticated && !isAdmin && <NavItem to={messagesPath} icon={MessageSquareText} label="Messages" forceInactive={!isAuthenticated} />}
+            {isAuthenticated && !isAdmin && (
+              <div className="flex items-stretch">
+                <NotificationBell variant="nav" />
+              </div>
+            )}
+          </div>
 
           {isAuthenticated ? (
             <div className="relative flex items-stretch" ref={menuRef}>
@@ -184,7 +188,7 @@ export default function Navbar() {
             <div className="flex items-center gap-1 pl-1 sm:gap-2 sm:pl-2">
               <Link
                 to="/register"
-                className="hidden rounded-full px-3 py-2 text-sm font-semibold text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900 sm:block"
+                className="hidden rounded-full px-3 py-2 text-sm font-semibold text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900 md:block"
               >
                 Join now
               </Link>
