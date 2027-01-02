@@ -92,7 +92,7 @@ export default function AdminLayout() {
         <div className="flex items-center gap-2 px-5 py-5 text-lg font-bold tracking-tight text-ink-900">
           <RozviaLogo className="h-8 w-8" />
           Rozvia
-          <RoleTags user={user} small className="ml-auto" />
+          <RoleTags user={user} small />
         </div>
         <SidebarContent user={user} pendingJobs={pendingJobs} />
       </aside>
@@ -115,7 +115,7 @@ export default function AdminLayout() {
               className="relative flex h-full w-64 flex-col bg-[#fffaf0]"
             >
               <div className="flex items-center justify-between px-5 py-5">
-                <span className="text-lg font-bold tracking-tight text-ink-900">Rozvia</span>
+                <span className="flex min-w-0 items-center gap-2"><RozviaLogo className="h-7 w-7 shrink-0" /><span className="text-lg font-bold tracking-tight text-ink-900">Rozvia</span><RoleTags user={user} small /></span>
                 <button onClick={() => setMobileOpen(false)} className="p-1.5 text-ink-500">
                   <X className="w-5 h-5" />
                 </button>
@@ -134,6 +134,11 @@ export default function AdminLayout() {
           >
             <Menu className="w-5 h-5" />
           </button>
+          <span className="flex min-w-0 items-center gap-1.5 lg:hidden">
+            <RozviaLogo className="h-7 w-7 shrink-0" />
+            <span className="text-base font-bold tracking-tight text-ink-900">Rozvia</span>
+            <RoleTags user={user} small className="min-w-0 shrink" />
+          </span>
 
           <div className="ml-auto flex items-center gap-2">
             <NotificationBell />
@@ -159,7 +164,7 @@ export default function AdminLayout() {
                   >
                     <div className="px-3 py-2 border-b border-ink-200 mb-1">
                       <p className="text-sm font-medium text-ink-900 truncate">{user?.fullName || 'My profile'}</p>
-                      <p className="text-xs text-ink-400 truncate">{user?.email}</p><RoleTags user={user} small className="mt-1" />
+                      <p className="text-xs text-ink-400 truncate">{user?.email}</p>
                     </div>
                     <Link to="/account/profile" onClick={() => setMenuOpen(false)}
                       className="flex w-full items-center gap-2 rounded-full px-3.5 py-2.5 text-sm text-ink-700 hover:bg-ink-100">

@@ -128,9 +128,7 @@ export default function RecruiterLayout() {
         <div className="flex items-center gap-2 px-5 py-5 text-lg font-bold tracking-tight text-ink-900">
           <RozviaLogo className="h-8 w-8" />
           Rozvia
-          <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">
-            Recruiter
-          </span>
+<RoleTags user={user} small />
         </div>
         <SidebarContent badges={badges} />
       </aside>
@@ -150,7 +148,7 @@ export default function RecruiterLayout() {
               className="relative flex h-full w-64 flex-col bg-[#fffaf0]"
             >
               <div className="flex items-center justify-between px-5 py-5">
-                <span className="text-lg font-bold tracking-tight text-ink-900">Rozvia</span>
+                <span className="flex min-w-0 items-center gap-2"><RozviaLogo className="h-7 w-7 shrink-0" /><span className="text-lg font-bold tracking-tight text-ink-900">Rozvia</span><RoleTags user={user} small /></span>
                 <button onClick={() => setMobileOpen(false)} className="p-1.5 text-ink-500">
                   <X className="w-5 h-5" />
                 </button>
@@ -168,6 +166,11 @@ export default function RecruiterLayout() {
             className="rounded-full p-2 text-ink-500 hover:bg-ink-100 lg:hidden">
             <Menu className="w-5 h-5" />
           </button>
+          <span className="flex min-w-0 items-center gap-1.5 lg:hidden">
+            <RozviaLogo className="h-7 w-7 shrink-0" />
+            <span className="text-base font-bold tracking-tight text-ink-900">Rozvia</span>
+            <RoleTags user={user} small className="min-w-0 shrink" />
+          </span>
 
           <h1 className="text-lg font-semibold text-ink-900 hidden lg:block shrink-0">Dashboard</h1>
 
@@ -207,7 +210,7 @@ export default function RecruiterLayout() {
                   >
                     <div className="px-3 py-2 border-b border-ink-200 mb-1">
                       <p className="text-sm font-medium text-ink-900 truncate">{profile?.fullName}</p>
-                      <p className="text-xs text-ink-400 truncate">{user?.email}</p><RoleTags user={user} small className="mt-1" />
+                      <p className="text-xs text-ink-400 truncate">{user?.email}</p>
                     </div>
                     <Link to="/account/profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-full px-3.5 py-2.5 text-sm text-ink-700 hover:bg-ink-100">My profile</Link>
                     <Link to="/recruiter/dashboard" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-full px-3.5 py-2.5 text-sm text-ink-700 hover:bg-ink-100">Dashboard</Link>

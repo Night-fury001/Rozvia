@@ -33,10 +33,10 @@ export default function RoleTags({ user, className, small = false }) {
   const tags = roleTagsOf(user);
   if (!tags.length) return null;
   return (
-    <span className={clsx('inline-flex flex-wrap items-center gap-1', className)}>
+    <span className={clsx('inline-flex max-w-full flex-wrap items-center gap-1', className)}>
       {tags.map((t) => (
         <span key={t} className={clsx(
-          'inline-flex items-center rounded-full bg-ink-100 font-semibold uppercase tracking-wide text-ink-600',
+          'inline-flex max-w-full items-center truncate whitespace-nowrap rounded-full bg-ink-100 font-semibold uppercase tracking-wide text-ink-600',
           small ? 'px-2 py-0.5 text-[9px]' : 'px-2.5 py-1 text-[10px]'
         )}>{t}</span>
       ))}

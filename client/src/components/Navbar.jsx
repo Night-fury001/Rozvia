@@ -90,10 +90,11 @@ export default function Navbar() {
         <div className="flex min-w-0 items-center gap-2 py-2">
           <Link to="/" aria-label="Rozvia home" className="flex shrink-0 items-center gap-2">
             <RozviaLogo className="h-9 w-9" />
-            <span className="font-display text-[22px] font-semibold leading-none tracking-tight text-brand-700">
+            <span className="font-display text-[19px] min-[400px]:text-[22px] font-semibold leading-none tracking-tight text-brand-700">
               Rozvia
             </span>
           </Link>
+          {isAuthenticated && <RoleTags user={user} small className="min-w-0 shrink" />}
           <form onSubmit={handleSearch} role="search" className="relative hidden md:block">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500" />
             <input
@@ -148,7 +149,7 @@ export default function Navbar() {
                       <Link to="/account/profile" onClick={() => setMenuOpen(false)} aria-label="My profile"><Avatar src={avatarSrc} name={displayName} size="md" /></Link>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-ink-900">{displayName}</p>
-                        <p className="truncate text-xs text-ink-500">{user?.email}</p><RoleTags user={user} small className="mt-1" />
+                        <p className="truncate text-xs text-ink-500">{user?.email}</p>
                       </div>
                     </div>
                     <div className="py-1">
