@@ -109,7 +109,7 @@ export default function Navbar() {
           <NavItem to="/" icon={Home} label="Home" end />
           <NavItem to="/jobs" icon={Briefcase} label="Jobs" />
           <NavItem to="/companies" icon={Building2} label="Companies" />
-          {!isAdmin && <NavItem to={messagesPath} icon={MessageSquareText} label="Messages" forceInactive={!isAuthenticated} />}
+          {isAuthenticated && !isAdmin && <NavItem to={messagesPath} icon={MessageSquareText} label="Messages" forceInactive={!isAuthenticated} />}
           {isAuthenticated && !isAdmin && (
             <div className="flex items-stretch">
               <NotificationBell variant="nav" />

@@ -28,7 +28,7 @@ export default function MobileBottomNav() {
     { to: '/', label: 'Home', icon: Home, end: true },
     { to: '/jobs', label: 'Jobs', icon: Briefcase },
     { to: '/companies', label: 'Companies', icon: Building2 },
-    ...(!isAdmin ? [{ to: messagesPath, label: 'Messages', icon: MessageSquareText }] : []),
+    ...(isAuthenticated && !isAdmin ? [{ to: messagesPath, label: 'Messages', icon: MessageSquareText }] : []),
     { to: mePath, label: isAuthenticated ? 'Me' : 'Sign in', icon: UserRound },
   ];
 
