@@ -87,6 +87,7 @@ const updateUserRoleSchema = z.object({
 // ============================================================================
 const listCompaniesQuerySchema = z.object({
   verified: queryBoolean,
+  status: z.enum(['pending']).optional(),
   search: z.string().trim().max(150).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),

@@ -421,10 +421,14 @@ const updateUserRole = asyncHandler(async (req, res) => {
 // ============================================================================
 
 const listCompanies = asyncHandler(async (req, res) => {
-  const { verified, search, page, limit } = req.query;
+  const { verified, status, search, page, limit } = req.query;
 
   const where = {};
-  if (verified !== undefined) where.verifiedByAdmin = verified;
+  if (status === 'pending') {
+    // Same definition as the dashboard "pending review" count.
+    where.verifiedByAdmin = false;
+    where.verificationStatus = 'PENDING';
+  } else if (verified !== undefined) where.verifiedByAdmin = verified;
   if (search) where.name = { contains: search, mode: 'insensitive' };
 
   const [companies, total] = await Promise.all([
@@ -435,7 +439,7 @@ const listCompanies = asyncHandler(async (req, res) => {
         recruiter: { select: { fullName: true, user: { select: { email: true } } } },
         _count: { select: { jobs: true } },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ verifiedByAdmin: 'asc' }, { createdAt: 'desc' }],
       skip: (page - 1) * limit,
       take: limit,
     }),
@@ -794,7 +798,7 @@ const getAdminDashboard = asyncHandler(async (req, res) => {
     prisma.user.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
     prisma.company.count(),
     prisma.company.count({ where: { verifiedByAdmin: true } }),
-    prisma.company.count({ where: { verifiedByAdmin: false } }),
+    prisma.company.count({ where: { verifiedByAdmin: false, verificationStatus: 'PENDING' } }),
     prisma.job.groupBy({ by: ['status'], _count: { status: true } }),
     prisma.job.count({ where: { status: 'FLAG_REVIEW' } }),
     prisma.application.groupBy({ by: ['status'], _count: { status: true } }),

@@ -52,10 +52,10 @@ export default function AdminDashboardPage() {
     .map(([key, label]) => ({ name: label, value: data.applications?.byStatus[key] || 0 }));
 
   const statCards = [
-    data.users && { label: 'Active users', value: data.users.totalActive, sub: `+${data.users.newLast7Days} this week`, icon: Users },
-    data.companies && { label: 'Companies', value: data.companies.total, sub: `${data.companies.pending} pending review`, icon: Building2 },
-    data.applications && { label: 'Applications', value: data.applications.total, sub: 'platform-wide', icon: Briefcase },
-    data.jobs && { label: 'Flagged jobs', value: data.jobs.flagged, sub: 'need review', icon: ShieldAlert },
+    data.users && { label: 'Active users', value: data.users.totalActive, sub: `+${data.users.newLast7Days} this week`, icon: Users, to: '/admin/users' },
+    data.companies && { label: 'Companies', value: data.companies.total, sub: `${data.companies.pending} pending review`, icon: Building2, to: '/admin/companies?status=pending' },
+    data.applications && { label: 'Applications', value: data.applications.total, sub: 'platform-wide', icon: Briefcase, to: '/admin/jobs' },
+    data.jobs && { label: 'Flagged jobs', value: data.jobs.flagged, sub: 'need review', icon: ShieldAlert, to: '/admin/jobs?status=FLAG_REVIEW' },
   ].filter(Boolean);
 
   return (
@@ -72,7 +72,11 @@ export default function AdminDashboardPage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: i * 0.06 }}
-            className="surface p-5"
+          >
+          <Link
+            to={stat.to}
+            aria-label={`Open ${stat.label}`}
+            className="surface block p-5 transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand-500"
           >
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ink-100 text-ink-700">
@@ -84,7 +88,9 @@ export default function AdminDashboardPage() {
                   {stat.label} · {stat.sub}
                 </p>
               </div>
+              <ArrowRight className="ml-auto w-4 h-4 text-ink-400" aria-hidden="true" />
             </div>
+          </Link>
           </motion.div>
         ))}
       </div>

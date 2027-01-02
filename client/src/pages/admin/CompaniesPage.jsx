@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
@@ -19,13 +20,14 @@ import { formatDate } from '../../utils/formatters';
 
 const VERIFIED_OPTIONS = [
   { value: 'true', label: 'Verified' },
-  { value: 'false', label: 'Pending' },
+  { value: 'pending', label: 'Pending review' },
 ];
 
 export default function CompaniesPage() {
   const [companies, setCompanies] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [verified, setVerified] = useState('');
+  const [searchParams] = useSearchParams();
+  const [verified, setVerified] = useState(searchParams.get('status') === 'pending' ? 'pending' : searchParams.get('verified') || '');
   const [busyId, setBusyId] = useState(null);
   const [rejectTarget, setRejectTarget] = useState(null);
 
@@ -40,7 +42,8 @@ export default function CompaniesPage() {
     setIsLoading(true);
     try {
       const params = { limit: 50 };
-      if (verified) params.verified = verified;
+      if (verified === 'pending') params.status = 'pending';
+      else if (verified) params.verified = verified;
       const data = await adminCompanyService.listCompanies(params);
       setCompanies(data.companies);
     } catch (err) {
