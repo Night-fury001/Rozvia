@@ -44,7 +44,10 @@ export default function LoginPage() {
     try {
       const user = await login(data);
       toast.success('Welcome back!');
+      const nextParam = new URLSearchParams(location.search).get('next');
+      const safeNext = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null;
       const redirectTo =
+        safeNext ||
         location.state?.from?.pathname ||
         (user.role === 'RECRUITER' ? '/recruiter/dashboard' : user.role === 'ADMIN' ? '/admin/dashboard' : '/client/dashboard');
       navigate(redirectTo, { replace: true });

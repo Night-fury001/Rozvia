@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { Briefcase, Building2, Home, MessageSquareText, UserRound } from 'lucide-react';
 import clsx from 'clsx';
 import { useAuth } from '../context/AuthContext';
@@ -7,11 +7,12 @@ import { useAuth } from '../context/AuthContext';
 // PublicLayout adds bottom padding so this bar never covers page content.
 export default function MobileBottomNav() {
   const { isAuthenticated, role } = useAuth();
+  const location = useLocation();
   const isRecruiter = role === 'RECRUITER';
   const isAdmin = role === 'ADMIN';
 
   const messagesPath = !isAuthenticated
-    ? '/login'
+    ? '/login?next=/candidate/messages'
     : isRecruiter
       ? '/recruiter/messages'
       : '/candidate/messages';
@@ -42,12 +43,13 @@ export default function MobileBottomNav() {
             <NavLink
               to={to}
               end={end}
-              className={({ isActive }) =>
-                clsx(
+              className={({ isActive: routeActive }) => {
+                const isActive = label === 'Messages' && !isAuthenticated ? false : routeActive;
+                return clsx(
                   'mx-1 my-1.5 flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[11px] font-medium transition-colors',
                   isActive ? 'bg-brand-100 text-brand-700' : 'text-ink-500 hover:text-ink-900'
-                )
-              }
+                );
+              }}
             >
               <Icon className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
               <span>{label}</span>

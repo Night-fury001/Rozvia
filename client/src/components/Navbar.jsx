@@ -12,20 +12,21 @@ import Avatar from './ui/Avatar';
 // Compact professional-network style top bar: white, sticky, icon+label
 // nav with an underline for the active route. Labels and the Rozvia
 // wordmark hide on small screens so logo, icons and Sign in never overlap.
-function NavItem({ to, icon: Icon, label, end = false }) {
+function NavItem({ to, icon: Icon, label, end = false, forceInactive = false }) {
   return (
     <NavLink
       to={to}
       end={end}
       aria-label={label}
-      className={({ isActive }) =>
-        clsx(
+      className={({ isActive: routeActive }) => {
+        const isActive = forceInactive ? false : routeActive;
+        return clsx(
           'flex min-w-[40px] flex-col items-center justify-center gap-0.5 self-stretch border-b-2 px-1 transition-colors sm:min-w-[56px] sm:px-2',
           isActive
             ? 'border-ink-900 text-ink-900'
             : 'border-transparent text-ink-500 hover:text-ink-900'
-        )
-      }
+        );
+      }}
     >
       <Icon className="h-[22px] w-[22px] sm:h-6 sm:w-6" strokeWidth={1.8} />
       <span className="hidden text-xs leading-tight md:block">{label}</span>
@@ -56,7 +57,7 @@ export default function Navbar() {
       ? '/admin/dashboard'
       : '/candidate/dashboard';
   const messagesPath = !isAuthenticated
-    ? '/login'
+    ? '/login?next=/candidate/messages'
     : isRecruiter
       ? '/recruiter/messages'
       : '/candidate/messages';
@@ -108,7 +109,7 @@ export default function Navbar() {
           <NavItem to="/" icon={Home} label="Home" end />
           <NavItem to="/jobs" icon={Briefcase} label="Jobs" />
           <NavItem to="/companies" icon={Building2} label="Companies" />
-          {!isAdmin && <NavItem to={messagesPath} icon={MessageSquareText} label="Messages" />}
+          {!isAdmin && <NavItem to={messagesPath} icon={MessageSquareText} label="Messages" forceInactive={!isAuthenticated} />}
           {isAuthenticated && !isAdmin && (
             <div className="flex items-stretch">
               <NotificationBell variant="nav" />
