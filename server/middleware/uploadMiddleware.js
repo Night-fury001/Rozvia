@@ -110,4 +110,10 @@ const feedbackUploadRaw = multer({
   fileFilter: buildFileFilter(IMAGE_MIME_TYPES, IMAGE_EXTENSIONS, 'image (JPG, PNG, or WEBP)'),
 });
 const feedbackUpload = { single: (field) => [feedbackUploadRaw.single(field), verifyMagicBuffer] };
-module.exports = { resumeUpload, imageUpload, feedbackUpload };
+const profilePhotoUploadRaw = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024, files: 1, fields: 5, parts: 6 },
+  fileFilter: buildFileFilter(IMAGE_MIME_TYPES, IMAGE_EXTENSIONS, 'profile photo (JPG, PNG, or WEBP)'),
+});
+const profilePhotoUpload = { single: (field) => [profilePhotoUploadRaw.single(field), verifyMagicBuffer] };
+module.exports = { resumeUpload, imageUpload, feedbackUpload, profilePhotoUpload };

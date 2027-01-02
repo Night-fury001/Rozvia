@@ -24,6 +24,9 @@ datasource db {
 model User {
   id                String    @id @default(uuid())
   email             String    @unique
+  fullName          String?
+  phone             String?
+  avatarUrl         String?   @db.Text // profile photo data URL (durable, not ephemeral /tmp)
   passwordHash      String? // nullable: Google-only accounts have no password
   googleId          String?   @unique // Google OAuth subject (sub)
   role              String    @default("CLIENT")

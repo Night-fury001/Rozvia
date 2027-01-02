@@ -477,6 +477,77 @@ const getMe = asyncHandler(async (req, res) => {
   return new ApiResponse(200, { user: sanitizeUser(user) }, 'Current user retrieved.').send(res);
 });
 
+
+// ============================================================================
+// Account profile (all roles): name, account info, profile photo.
+// Photo is stored as a data URL in DB (durable), separate from resume.
+// ============================================================================
+function cleanStr(v, max) {
+  if (v === undefined) return undefined;
+  if (v === null) return null;
+  const t = String(v).trim();
+  return t ? t.slice(0, max) : null;
+}
+function cleanUrl(v) {
+  const t = cleanStr(v, 500);
+  if (!t) return t;
+  if (!/^https?:\/\//i.test(t)) throw ApiError.badRequest('Links must start with http:// or https://');
+  return t;
+}
+async function syncRoleProfile(user, data) {
+  if (user.role === 'CLIENT') {
+    const { jobTitle, ...rest } = data;
+    await prisma.jobSeekerProfile.updateMany({ where: { userId: user.id }, data: rest }).catch(() => {});
+  } else if (user.role === 'RECRUITER') {
+    const { headline, bio, portfolioUrl, linkedinUrl, githubUrl, locationId, ...rest } = data;
+    await prisma.recruiterProfile.updateMany({ where: { userId: user.id }, data: rest }).catch(() => {});
+  }
+}
+const updateAccountProfile = asyncHandler(async (req, res) => {
+  const fullName = cleanStr(req.body.fullName, 100);
+  if (fullName !== undefined && !fullName) throw ApiError.badRequest('Name is required.');
+  const phone = cleanStr(req.body.phone, 30);
+  const userData = {};
+  if (fullName !== undefined) userData.fullName = fullName;
+  if (phone !== undefined) userData.phone = phone;
+  const profileData = { ...userData };
+  if (req.body.headline !== undefined) profileData.headline = cleanStr(req.body.headline, 160);
+  if (req.body.jobTitle !== undefined) profileData.jobTitle = cleanStr(req.body.jobTitle, 160);
+  if (req.body.bio !== undefined) profileData.bio = cleanStr(req.body.bio, 2000);
+  if (req.body.portfolioUrl !== undefined) profileData.portfolioUrl = cleanUrl(req.body.portfolioUrl);
+  if (req.body.linkedinUrl !== undefined) profileData.linkedinUrl = cleanUrl(req.body.linkedinUrl);
+  if (req.body.githubUrl !== undefined) profileData.githubUrl = cleanUrl(req.body.githubUrl);
+  if (req.body.locationId !== undefined) {
+    profileData.locationId = req.body.locationId || null;
+    if (profileData.locationId) {
+      const loc = await prisma.location.findUnique({ where: { id: profileData.locationId } });
+      if (!loc) throw ApiError.badRequest('Selected location does not exist.');
+    }
+  }
+  // Recruiter profile has jobTitle, not headline/bio/links.
+  if (req.user.role === 'RECRUITER' && profileData.headline !== undefined && profileData.jobTitle === undefined) {
+    profileData.jobTitle = profileData.headline;
+  }
+  const user = await prisma.user.update({ where: { id: req.user.id }, data: userData, include: PROFILE_INCLUDE });
+  await syncRoleProfile(user, profileData);
+  const fresh = await prisma.user.findUnique({ where: { id: req.user.id }, include: PROFILE_INCLUDE });
+  return new ApiResponse(200, { user: sanitizeUser(fresh) }, 'Profile updated successfully.').send(res);
+});
+const uploadProfilePhoto = asyncHandler(async (req, res) => {
+  if (!req.file) throw ApiError.badRequest('No image file was uploaded. Attach a JPG, PNG, or WEBP file.');
+  const dataUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+  const user = await prisma.user.update({ where: { id: req.user.id }, data: { avatarUrl: dataUrl }, include: PROFILE_INCLUDE });
+  await syncRoleProfile(user, { avatarUrl: dataUrl });
+  const fresh = await prisma.user.findUnique({ where: { id: req.user.id }, include: PROFILE_INCLUDE });
+  return new ApiResponse(200, { user: sanitizeUser(fresh), avatarUrl: dataUrl }, 'Profile photo updated.').send(res);
+});
+const deleteProfilePhoto = asyncHandler(async (req, res) => {
+  const user = await prisma.user.update({ where: { id: req.user.id }, data: { avatarUrl: null }, include: PROFILE_INCLUDE });
+  await syncRoleProfile(user, { avatarUrl: null });
+  const fresh = await prisma.user.findUnique({ where: { id: req.user.id }, include: PROFILE_INCLUDE });
+  return new ApiResponse(200, { user: sanitizeUser(fresh) }, 'Profile photo removed.').send(res);
+});
+
 module.exports = {
   issueSession,
   revokeAllSessions,
@@ -493,4 +564,7 @@ module.exports = {
   verifyEmail,
   resendVerificationEmail,
   getMe,
+  updateAccountProfile,
+  uploadProfilePhoto,
+  deleteProfilePhoto,
 };

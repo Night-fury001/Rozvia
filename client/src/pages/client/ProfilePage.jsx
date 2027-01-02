@@ -19,7 +19,7 @@ import { Trophy } from 'lucide-react';
 
 const TABS = [
   { key: 'basics', label: 'Basics', icon: User, Component: BasicsTab },
-  { key: 'resume', label: 'Resume & photo', icon: FileText, Component: ResumeTab },
+  { key: 'resume', label: 'Resume', icon: FileText, Component: ResumeTab },
   { key: 'education', label: 'Education', icon: GraduationCap, Component: EducationTab },
   { key: 'experience', label: 'Experience', icon: Briefcase, Component: ExperienceTab },
   { key: 'projects', label: 'Projects', icon: FolderGit2, Component: ProjectsTab },

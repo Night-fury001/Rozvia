@@ -11,5 +11,8 @@ export const authService = {
   verifyEmail: (token) => unwrap(api.get(`/auth/verify-email/${token}`)),
   resendVerification: () => unwrap(api.post('/auth/resend-verification')),
   getMe: () => unwrap(api.get('/auth/me')),
+  updateAccountProfile: (payload) => unwrap(api.put('/auth/profile', payload)),
+  uploadProfilePhoto: (file) => { const fd = new FormData(); fd.append('photo', file); return unwrap(api.post('/auth/profile/photo', fd, { headers: { 'Content-Type': 'multipart/form-data' } })); },
+  deleteProfilePhoto: () => unwrap(api.delete('/auth/profile/photo')),
   completeGoogleProfile: (payload) => unwrap(api.post('/auth/google/complete-profile', payload)),
 };

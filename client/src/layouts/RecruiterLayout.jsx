@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   LayoutDashboard, Briefcase, Users, Menu, X, LogOut, ChevronDown,
@@ -193,11 +193,7 @@ export default function RecruiterLayout() {
             <NotificationBell />
 
             <div className="relative" ref={menuRef}>
-              <button onClick={() => setMenuOpen(v => !v)}
-                className="flex items-center gap-2 rounded-full p-1 pr-2 hover:bg-ink-100 focus-ring">
-                <Avatar src={profile?.avatarUrl} name={profile?.fullName} size="sm" />
-                <ChevronDown className="w-3.5 h-3.5 text-ink-400" />
-              </button>
+              <div className="flex items-center"><Link to="/account/profile" aria-label="My profile" title="My profile" className="rounded-full p-1 hover:bg-ink-100 focus-ring"><Avatar src={user?.avatarUrl || profile?.avatarUrl} name={profile?.fullName || user?.fullName || user?.email} size="sm" /></Link><button onClick={() => setMenuOpen(v => !v)} aria-label="Account menu" className="p-1 text-ink-400 hover:text-ink-900 focus-ring"><ChevronDown className="w-4 h-4" /></button></div>
 
               <AnimatePresence>
                 {menuOpen && (
@@ -212,6 +208,8 @@ export default function RecruiterLayout() {
                       <p className="text-sm font-medium text-ink-900 truncate">{profile?.fullName}</p>
                       <p className="text-xs text-ink-400 truncate">{user?.email}</p>
                     </div>
+                    <Link to="/account/profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-full px-3.5 py-2.5 text-sm text-ink-700 hover:bg-ink-100">My profile</Link>
+                    <Link to="/recruiter/dashboard" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-full px-3.5 py-2.5 text-sm text-ink-700 hover:bg-ink-100">Dashboard</Link>
                     <button onClick={handleLogout}
                       className="flex w-full items-center gap-2 rounded-full px-3.5 py-2.5 text-sm text-rose-600 hover:bg-rose-50">
                       <LogOut className="w-4 h-4" />

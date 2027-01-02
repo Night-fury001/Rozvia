@@ -87,6 +87,7 @@ const CmsPage = lazy(() => import('./pages/admin-extra/CmsPage'));
 const PaymentsPage = lazy(() => import('./pages/admin-extra/PaymentsPage'));
 const ContactMessagesPage = lazy(() => import('./pages/admin-extra/ContactMessagesPage'));
 const FeedbackPage = lazy(() => import('./pages/admin-extra/FeedbackPage'));
+const AccountProfilePage = lazy(() => import('./pages/AccountProfilePage'));
 
 function withTransition(element) {
   return <Suspense fallback={<div className="p-8 text-center text-ink-500">Loading…</div>}><PageTransition>{element}</PageTransition></Suspense>;
@@ -143,6 +144,12 @@ export default function App() {
           <Route path="/500" element={withTransition(<ServerErrorPage />)} />
           <Route path="/maintenance" element={withTransition(<MaintenancePage />)} />
           <Route path="/404" element={withTransition(<NotFoundPage />)} />
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['CLIENT', 'RECRUITER', 'ADMIN']} />}>
+          <Route element={<PublicLayout />}>
+            <Route path="/account/profile" element={withTransition(<AccountProfilePage />)} />
+          </Route>
         </Route>
 
         {/* Onboarding wizards */}

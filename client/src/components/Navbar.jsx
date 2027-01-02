@@ -65,6 +65,7 @@ export default function Navbar() {
       : '/candidate/messages';
   const profile = user?.jobSeekerProfile || user?.recruiterProfile;
   const displayName = profile?.fullName || user?.fullName || user?.email || 'Me';
+  const avatarSrc = user?.avatarUrl || profile?.avatarUrl;
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -122,18 +123,15 @@ export default function Navbar() {
 
           {isAuthenticated ? (
             <div className="relative flex items-stretch" ref={menuRef}>
-              <button
-                type="button"
-                onClick={() => setMenuOpen((v) => !v)}
-                aria-haspopup="menu"
-                aria-expanded={menuOpen}
-                className="flex min-w-[40px] flex-col items-center justify-center gap-0.5 px-1 text-ink-500 transition-colors hover:text-ink-900 sm:min-w-[56px] sm:px-2"
-              >
-                <Avatar src={profile?.avatarUrl} name={displayName} size="sm" className="h-6 w-6 text-[10px]" />
-                <span className="hidden items-center text-xs leading-tight md:flex">
-                  Me <ChevronDown className="h-3.5 w-3.5" />
-                </span>
-              </button>
+              <div className="flex items-center">
+                <Link to="/account/profile" aria-label="My profile" title="My profile"
+                  className="flex min-w-[40px] flex-col items-center justify-center gap-0.5 px-1 text-ink-500 transition-colors hover:text-ink-900 sm:min-w-[48px] sm:px-2">
+                  <Avatar src={avatarSrc} name={displayName} size="sm" className="h-8 w-8 text-[10px]" />
+                  <span className="hidden text-xs leading-tight md:block">Me</span>
+                </Link>
+                <button type="button" onClick={() => setMenuOpen((v) => !v)} aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Account menu"
+                  className="p-1 text-ink-500 hover:text-ink-900"><ChevronDown className="h-4 w-4" /></button>
+              </div>
 
               <AnimatePresence>
                 {menuOpen && (
@@ -146,13 +144,16 @@ export default function Navbar() {
                     className="absolute right-0 top-full mt-1 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-ink-200 bg-[#fffaf0] p-1.5 shadow-lg"
                   >
                     <div className="flex items-center gap-3 border-b border-ink-100 px-3 py-2.5">
-                      <Avatar src={profile?.avatarUrl} name={displayName} size="md" />
+                      <Link to="/account/profile" onClick={() => setMenuOpen(false)} aria-label="My profile"><Avatar src={avatarSrc} name={displayName} size="md" /></Link>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-ink-900">{displayName}</p>
                         <p className="truncate text-xs text-ink-500">{user?.email}</p>
                       </div>
                     </div>
                     <div className="py-1">
+                      <Link to="/account/profile" onClick={() => setMenuOpen(false)} className={menuLinkClass}>
+                        My profile
+                      </Link>
                       <Link to={dashboardPath} onClick={() => setMenuOpen(false)} className={menuLinkClass}>
                         Dashboard
                       </Link>

@@ -16,13 +16,7 @@ export default function MobileBottomNav() {
     : isRecruiter
       ? '/recruiter/messages'
       : '/candidate/messages';
-  const mePath = !isAuthenticated
-    ? '/login'
-    : isRecruiter
-      ? '/recruiter/dashboard'
-      : isAdmin
-        ? '/admin/dashboard'
-        : '/candidate/dashboard';
+  const mePath = !isAuthenticated ? '/login' : '/account/profile';
 
   const items = [
     { to: '/', label: 'Home', icon: Home, end: true },

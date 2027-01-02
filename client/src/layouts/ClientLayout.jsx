@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   LayoutDashboard, Sparkles, Menu, X, LogOut, ChevronDown, Settings,
@@ -89,13 +89,13 @@ export default function ClientLayout() {
         <SidebarContent />
 
         {/* Bottom user info */}
-        <div className="px-4 py-4 border-t border-ink-100 flex items-center gap-3 mt-auto">
-          <Avatar src={profile?.avatarUrl} name={profile?.fullName} size="sm" />
+        <Link to="/account/profile" className="px-4 py-4 border-t border-ink-100 flex items-center gap-3 mt-auto hover:bg-ink-100">
+          <Avatar src={user?.avatarUrl || profile?.avatarUrl} name={profile?.fullName || user?.fullName || user?.email} size="sm" />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-ink-900 truncate">{profile?.fullName || 'User'}</p>
             <p className="text-xs text-ink-500">Job Seeker</p>
           </div>
-        </div>
+        </Link>
       </aside>
 
       {/* Mobile sidebar */}
@@ -150,13 +150,14 @@ export default function ClientLayout() {
             <NotificationBell />
 
             <div className="relative" ref={menuRef}>
-              <button
-                onClick={() => setMenuOpen((v) => !v)}
-                className="flex items-center gap-2 rounded-full p-1 pr-2 hover:bg-ink-100 focus-ring"
-              >
-                <Avatar src={profile?.avatarUrl} name={profile?.fullName} size="sm" />
-                <ChevronDown className="w-3.5 h-3.5 text-ink-400" />
-              </button>
+              <div className="flex items-center">
+                <Link to="/account/profile" aria-label="My profile" title="My profile" className="rounded-full p-1 hover:bg-ink-100 focus-ring">
+                  <Avatar src={user?.avatarUrl || profile?.avatarUrl} name={profile?.fullName || user?.fullName || user?.email} size="sm" />
+                </Link>
+                <button onClick={() => setMenuOpen((v) => !v)} aria-label="Account menu" className="p-1 text-ink-400 hover:text-ink-900 focus-ring">
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+              </div>
 
               <AnimatePresence>
                 {menuOpen && (
@@ -172,11 +173,11 @@ export default function ClientLayout() {
                       <p className="text-xs text-ink-400 truncate">{user?.email}</p>
                     </div>
                     <NavLink
-                      to="/candidate/profile"
+                      to="/account/profile"
                       onClick={() => setMenuOpen(false)}
                       className="flex items-center gap-2 rounded-full px-3.5 py-2.5 text-sm text-ink-700 hover:bg-ink-100"
                     >
-                      View profile
+                      My profile
                     </NavLink>
                     <button
                       onClick={handleLogout}

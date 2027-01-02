@@ -4,6 +4,7 @@ const googleAuthController = require('../controllers/googleAuthController');
 const { protect } = require('../middleware/authMiddleware');
 const { authLimiter, loginLimiter, registerLimiter } = require('../middleware/rateLimiters');
 const validate = require('../middleware/validateMiddleware');
+const { profilePhotoUpload } = require('../middleware/uploadMiddleware');
 const {
   registerSchema,
   loginSchema,
@@ -79,5 +80,8 @@ router.post(
   authController.changePassword
 );
 router.get('/me', protect, authController.getMe);
+router.put('/profile', protect, authController.updateAccountProfile);
+router.post('/profile/photo', protect, profilePhotoUpload.single('photo'), authController.uploadProfilePhoto);
+router.delete('/profile/photo', protect, authController.deleteProfilePhoto);
 
 module.exports = router;
