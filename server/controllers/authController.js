@@ -41,20 +41,53 @@ function sanitizeUser(user) {
   return safe;
 }
 
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // matches refresh token lifetime
+const PREV_TOKEN_GRACE_MS = 2 * 60 * 1000; // reload / desktop-site toggle race window
+
+/** Phone/tablet user-agents are the "mobile" slot; everything else "desktop".
+ *  Android Chrome "Desktop site" sends a desktop UA, so it uses the desktop
+ *  slot on the same phone instead of kicking out the mobile session. */
+function deviceClassOf(req) {
+  const ua = String(req?.headers?.['user-agent'] || '');
+  return /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua) && !/X11; Linux x86_64/i.test(ua)
+    ? 'mobile'
+    : 'desktop';
+}
+
+/** Revoke every session (password change/reset, support reset, deactivation). */
+async function revokeAllSessions(userId) {
+  await prisma.refreshSession.deleteMany({ where: { userId } }).catch(() => {});
+  await prisma.user.update({ where: { id: userId }, data: { refreshTokenHash: null } }).catch(() => {});
+}
+
 /**
- * Issues a fresh access/refresh token pair, persists the refresh token's
- * hash on the user record (rotation-friendly), and sets the refresh
- * cookie on the response.
+ * Issues a fresh access/refresh pair in the caller's device-class slot.
+ * At most TWO sessions exist per user (one mobile, one desktop, enforced by
+ * the unique userId+deviceClass pair); a new login in the same class
+ * replaces that class's old session only, never the other device.
  */
-async function issueSession(res, user) {
+async function issueSession(req, res, user) {
   const accessToken = generateAccessToken(user);
   const refreshToken = generateRefreshToken(user);
-
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { refreshTokenHash: sha256Hex(refreshToken) },
+  const tokenHash = sha256Hex(refreshToken);
+  const deviceClass = deviceClassOf(req);
+  const now = new Date();
+  await prisma.refreshSession.deleteMany({ where: { userId: user.id, expiresAt: { lt: now } } }).catch(() => {});
+  await prisma.refreshSession.upsert({
+    where: { userId_deviceClass: { userId: user.id, deviceClass } },
+    create: {
+      userId: user.id, deviceClass, tokenHash,
+      userAgent: String(req?.headers?.['user-agent'] || '').slice(0, 300) || null,
+      lastUsedAt: now, expiresAt: new Date(now.getTime() + SESSION_TTL_MS),
+    },
+    update: {
+      tokenHash, prevTokenHash: null, prevValidUntil: null,
+      userAgent: String(req?.headers?.['user-agent'] || '').slice(0, 300) || null,
+      lastUsedAt: now, expiresAt: new Date(now.getTime() + SESSION_TTL_MS),
+    },
   });
-
+  // Legacy column kept as a fallback so pre-existing cookies can be adopted.
+  await prisma.user.update({ where: { id: user.id }, data: { refreshTokenHash: tokenHash } }).catch(() => {});
   res.cookie('refreshToken', refreshToken, refreshCookieOptions());
   return accessToken;
 }
@@ -124,7 +157,7 @@ const register = asyncHandler(async (req, res) => {
     req,
   });
 
-  const accessToken = await issueSession(res, user);
+  const accessToken = await issueSession(req, res, user);
 
   return new ApiResponse(
     201,
@@ -167,7 +200,7 @@ const login = asyncHandler(async (req, res) => {
     req,
   });
 
-  const accessToken = await issueSession(res, user);
+  const accessToken = await issueSession(req, res, user);
 
   return new ApiResponse(200, { user: sanitizeUser(user), accessToken }, 'Logged in successfully.').send(res);
 });
@@ -177,10 +210,18 @@ const login = asyncHandler(async (req, res) => {
 // ============================================================================
 const logout = asyncHandler(async (req, res) => {
   if (req.user) {
-    await prisma.user.update({
-      where: { id: req.user.id },
-      data: { refreshTokenHash: null },
-    });
+    // Remove only THIS device's session; the other device stays logged in.
+    const token = req.signedCookies?.refreshToken;
+    if (token) {
+      const hash = sha256Hex(token);
+      await prisma.refreshSession.deleteMany({
+        where: { userId: req.user.id, OR: [{ tokenHash: hash }, { prevTokenHash: hash }] },
+      }).catch(() => {});
+      await prisma.user.updateMany({
+        where: { id: req.user.id, refreshTokenHash: hash },
+        data: { refreshTokenHash: null },
+      }).catch(() => {});
+    }
   }
 
   res.clearCookie('refreshToken', clearRefreshCookieOptions());
@@ -208,13 +249,49 @@ const refreshToken = asyncHandler(async (req, res) => {
     throw ApiError.unauthorized('Account not found or deactivated.');
   }
 
-  if (!user.refreshTokenHash || user.refreshTokenHash !== sha256Hex(token)) {
-    // Token reuse or a previously-revoked token — invalidate the whole session as a precaution.
-    await prisma.user.update({ where: { id: user.id }, data: { refreshTokenHash: null } });
-    throw ApiError.unauthorized('Session is no longer valid. Please log in again.');
+  const hash = sha256Hex(token);
+  const now = new Date();
+  const session = await prisma.refreshSession.findFirst({
+    where: { userId: user.id, OR: [{ tokenHash: hash }, { prevTokenHash: hash }] },
+  });
+
+  if (session && session.expiresAt > now) {
+    if (session.tokenHash !== hash) {
+      // Just-rotated previous token: a parallel reload (e.g. toggling
+      // Desktop site) raced the rotation. Within the short grace window,
+      // hand back an access token WITHOUT rotating or touching the cookie —
+      // the winning response already set the new cookie. No false logout.
+      if (session.prevValidUntil && session.prevValidUntil > now) {
+        return new ApiResponse(200, { accessToken: generateAccessToken(user) }, 'Token refreshed successfully.').send(res);
+      }
+      throw ApiError.unauthorized('Session is no longer valid. Please log in again.');
+    }
+    // Normal rotation inside this device's own slot; other device untouched.
+    const accessToken = generateAccessToken(user);
+    const refreshToken = generateRefreshToken(user);
+    const newHash = sha256Hex(refreshToken);
+    await prisma.refreshSession.update({
+      where: { id: session.id },
+      data: {
+        prevTokenHash: session.tokenHash,
+        prevValidUntil: new Date(now.getTime() + PREV_TOKEN_GRACE_MS),
+        tokenHash: newHash, lastUsedAt: now,
+        expiresAt: new Date(now.getTime() + SESSION_TTL_MS),
+      },
+    });
+    await prisma.user.update({ where: { id: user.id }, data: { refreshTokenHash: newHash } }).catch(() => {});
+    res.cookie('refreshToken', refreshToken, refreshCookieOptions());
+    return new ApiResponse(200, { accessToken }, 'Token refreshed successfully.').send(res);
   }
 
-  const accessToken = await issueSession(res, user);
+  // Legacy cookie from before per-device sessions: adopt it into this
+  // device's slot so existing users are not logged out by the upgrade.
+  if (user.refreshTokenHash && user.refreshTokenHash === hash) {
+    const accessToken = await issueSession(req, res, user);
+    return new ApiResponse(200, { accessToken }, 'Token refreshed successfully.').send(res);
+  }
+
+  throw ApiError.unauthorized('Session is no longer valid. Please log in again.');
 
   return new ApiResponse(200, { accessToken }, 'Token refreshed successfully.').send(res);
 });
@@ -282,6 +359,7 @@ const resetPassword = asyncHandler(async (req, res) => {
     },
   });
 
+  await prisma.refreshSession.deleteMany({ where: { userId: user.id } }).catch(() => {});
   await logActivity({
     userId: user.id,
     action: 'USER_LOGIN',
@@ -315,6 +393,7 @@ const changePassword = asyncHandler(async (req, res) => {
     where: { id: user.id },
     data: { passwordHash, refreshTokenHash: null, mustChangePassword: false },
   });
+  await prisma.refreshSession.deleteMany({ where: { userId: user.id } }).catch(() => {});
 
   res.clearCookie('refreshToken', clearRefreshCookieOptions());
 
@@ -400,6 +479,8 @@ const getMe = asyncHandler(async (req, res) => {
 
 module.exports = {
   issueSession,
+  revokeAllSessions,
+  deviceClassOf,
   sanitizeUser,
   PROFILE_INCLUDE,
   register,

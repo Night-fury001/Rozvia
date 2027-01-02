@@ -191,7 +191,7 @@ const googleCallback = asyncHandler(async (req, res) => {
     return res.redirect(`${clientUrlForRequest(req)}/auth/complete-profile${nameParam}`);
   }
 
-  const accessToken = await issueSession(res, user);
+  const accessToken = await issueSession(req, res, user);
   return res.redirect(`${clientUrlForRequest(req)}/auth/callback#token=${encodeURIComponent(accessToken)}`);
 });
 
@@ -225,7 +225,7 @@ const googleCompleteProfile = asyncHandler(async (req, res) => {
   }
   if (existing.jobSeekerProfile || existing.recruiterProfile) {
     clearCookie(res, 'pending_oauth', pendingCookieOptions);
-    const accessToken = await issueSession(res, existing);
+    const accessToken = await issueSession(req, res, existing);
     return new ApiResponse(
       200,
       { user: sanitizeUser(existing), accessToken },
@@ -248,7 +248,7 @@ const googleCompleteProfile = asyncHandler(async (req, res) => {
     where: { id: existing.id },
     include: PROFILE_INCLUDE,
   });
-  const accessToken = await issueSession(res, user);
+  const accessToken = await issueSession(req, res, user);
   return new ApiResponse(
     200,
     { user: sanitizeUser(user), accessToken },

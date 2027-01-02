@@ -287,6 +287,7 @@ const toggleUserActive = asyncHandler(async (req, res) => {
     where: { id: targetUser.id },
     data: { isActive, refreshTokenHash: isActive ? undefined : null },
   });
+  if (!isActive) await prisma.refreshSession.deleteMany({ where: { userId: targetUser.id } }).catch(() => {});
 
   await prisma.notification.create({
     data: {
@@ -389,6 +390,7 @@ const updateUserRole = asyncHandler(async (req, res) => {
     where: { id: targetUser.id },
     data: { role, adminLevel: newLevel, adminPermissions: perms, isSuperAdmin: false, refreshTokenHash: null, ...profileData },
   });
+  await prisma.refreshSession.deleteMany({ where: { userId: targetUser.id } }).catch(() => {});
 
   await prisma.notification.create({
     data: {
@@ -725,6 +727,7 @@ const supportResetPassword = asyncHandler(async (req, res) => {
     });
     result = { mode, temporaryPassword };
   }
+  await prisma.refreshSession.deleteMany({ where: { userId: target.id } }).catch(() => {});
   await prisma.notification.create({
     data: { userId: target.id, type: 'SYSTEM_ALERT', title: 'Password reset by support',
       message: 'Your password was reset by Rozvia support. You will be asked to set a new password at next login.' },
