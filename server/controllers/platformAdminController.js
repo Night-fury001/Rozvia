@@ -160,7 +160,58 @@ const updateContactMessageStatus = asyncHandler(async (req, res) => {
   ).send(res);
 });
 
+// ============================================================================
+// ADMIN — FEEDBACK (with images stored in DB)
+// ============================================================================
+const listFeedback = asyncHandler(async (req, res) => {
+  const status = ['NEW', 'READ', 'RESOLVED'].includes(req.query.status) ? req.query.status : undefined;
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 20));
+  const where = status ? { status } : {};
+  const [rows, total, newCount] = await Promise.all([
+    prisma.feedback.findMany({
+      where, orderBy: { createdAt: 'desc' }, skip: (page - 1) * limit, take: limit,
+      select: { id: true, userId: true, name: true, email: true, category: true, rating: true, message: true, pageUrl: true, imageName: true, imageMime: true, imageSize: true, status: true, createdAt: true,
+        user: { select: { email: true, role: true } } },
+    }),
+    prisma.feedback.count({ where }),
+    prisma.feedback.count({ where: { status: 'NEW' } }),
+  ]);
+  const feedback = rows.map((r) => ({ ...r, hasImage: Boolean(r.imageName) }));
+  return new ApiResponse(200, { feedback, newCount, pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) } }, 'Feedback retrieved.').send(res);
+});
+
+const getFeedbackImage = asyncHandler(async (req, res) => {
+  const row = await prisma.feedback.findUnique({ where: { id: req.params.id }, select: { imageData: true, imageMime: true, imageName: true } });
+  if (!row || !row.imageData) throw ApiError.notFound('No image on this feedback.');
+  const buf = Buffer.from(row.imageData, 'base64');
+  res.setHeader('Content-Type', row.imageMime || 'image/jpeg');
+  res.setHeader('Content-Length', buf.length);
+  res.setHeader('Content-Disposition', `${req.query.download ? 'attachment' : 'inline'}; filename="${(row.imageName || 'feedback-image').replace(/[^\w.\- ]/g, '_')}"`);
+  res.setHeader('Cache-Control', 'private, no-store');
+  return res.send(buf);
+});
+
+const updateFeedbackStatus = asyncHandler(async (req, res) => {
+  if (!['NEW', 'READ', 'RESOLVED'].includes(req.body.status)) throw ApiError.badRequest('Invalid status.');
+  const existing = await prisma.feedback.findUnique({ where: { id: req.params.id }, select: { id: true } });
+  if (!existing) throw ApiError.notFound('Feedback not found.');
+  const feedback = await prisma.feedback.update({ where: { id: existing.id }, data: { status: req.body.status }, select: { id: true, status: true } });
+  return new ApiResponse(200, { feedback }, 'Feedback updated.').send(res);
+});
+
+const deleteFeedback = asyncHandler(async (req, res) => {
+  const existing = await prisma.feedback.findUnique({ where: { id: req.params.id }, select: { id: true } });
+  if (!existing) throw ApiError.notFound('Feedback not found.');
+  await prisma.feedback.delete({ where: { id: existing.id } });
+  return new ApiResponse(200, { deleted: true }, 'Feedback deleted.').send(res);
+});
+
 module.exports = {
+  listFeedback,
+  getFeedbackImage,
+  updateFeedbackStatus,
+  deleteFeedback,
   createReport,
   listReports,
   updateReportStatus,

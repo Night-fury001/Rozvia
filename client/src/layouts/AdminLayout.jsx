@@ -3,7 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   LayoutDashboard, Users, Building2, ShieldAlert, Tags, ScrollText,
-  Menu, X, LogOut, ChevronDown, Flag, FileText, CreditCard, Mail, KeyRound, Trophy,
+  Menu, X, LogOut, ChevronDown, Flag, FileText, CreditCard, Mail, KeyRound, Trophy, MessageSquarePlus,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useAuth } from '../context/AuthContext';
@@ -23,6 +23,7 @@ const NAV_ITEMS = [
   { to: '/admin/password-reset', label: 'Password Reset', icon: KeyRound, perm: 'SUPPORT' },
   { to: '/admin/gov-exams', label: 'Govt Exams', icon: Trophy, perm: 'CONTENT' },
   { to: '/admin/contact-messages', label: 'Contact Messages', icon: Mail, perm: 'CONTENT' },
+  { to: '/admin/feedback', label: 'Feedback', icon: MessageSquarePlus, perm: 'CONTENT' },
   { to: '/admin/taxonomy', label: 'Taxonomy', icon: Tags, perm: 'CONTENT' },
   { to: '/admin/cms', label: 'CMS Content', icon: FileText, perm: 'CONTENT' },
   { to: '/admin/payments', label: 'Payments', icon: CreditCard, perm: 'GENERAL_ADMIN' },

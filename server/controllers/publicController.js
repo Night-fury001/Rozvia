@@ -273,7 +273,51 @@ const getPublicContent = asyncHandler(async (req, res) => {
   return new ApiResponse(200, { content }, content ? 'Content retrieved.' : 'No published content for this key.').send(res);
 });
 
+// POST /api/public/feedback (multipart, optional image) — anyone, logged in or not.
+const submitFeedback = asyncHandler(async (req, res) => {
+  const b = req.body || {};
+  if (b.website_hp) return new ApiResponse(201, { feedback: null }, 'Thank you for your feedback.').send(res);
+  const message = String(b.message || '').trim();
+  if (message.length < 3 || message.length > 2000) throw ApiError.badRequest('Please write feedback (3 to 2000 characters).');
+  const email = String(b.email || '').trim().toLowerCase() || (req.user ? req.user.email : null);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw ApiError.badRequest('Please enter a valid email or leave it empty.');
+  const category = ['BUG', 'IDEA', 'JOB', 'OTHER'].includes(b.category) ? b.category : 'OTHER';
+  const ratingNum = parseInt(b.rating, 10);
+  const rating = ratingNum >= 1 && ratingNum <= 5 ? ratingNum : null;
+  const feedback = await prisma.feedback.create({
+    data: {
+      userId: req.user ? req.user.id : null,
+      name: String(b.name || '').trim().slice(0, 100) || null,
+      email,
+      category,
+      rating,
+      message,
+      pageUrl: String(b.pageUrl || '').trim().slice(0, 500) || null,
+      imageName: req.file ? req.file.originalname.slice(0, 200) : null,
+      imageMime: req.file ? req.file.mimetype : null,
+      imageSize: req.file ? req.file.size : null,
+      imageData: req.file ? req.file.buffer.toString('base64') : null,
+    },
+    select: { id: true, createdAt: true },
+  });
+  // Best-effort email to the owner (Resend test sender only delivers to the
+  // account owner, which is exactly this recipient). Never fail submission.
+  const inbox = process.env.FEEDBACK_INBOX_EMAIL || process.env.CONTACT_INBOX_EMAIL || process.env.SUPER_ADMIN_EMAIL;
+  if (isSmtpConfigured && inbox) {
+    try {
+      await sendEmail({
+        to: inbox,
+        subject: `[Rozvia Feedback] ${category}${rating ? ` · ${rating}/5` : ''}`,
+        text: `From: ${b.name || 'Anonymous'}${email ? ` <${email}>` : ''}\nPage: ${b.pageUrl || '-'}\n\n${message}\n\nView in Admin > Feedback: https://rozvia.vercel.app/admin/feedback`,
+        attachments: req.file ? [{ filename: req.file.originalname, content: req.file.buffer }] : undefined,
+      });
+    } catch (err) { console.error('[submitFeedback] Email failed:', err.message); }
+  }
+  return new ApiResponse(201, { feedback }, 'Thank you for your feedback.').send(res);
+});
+
 module.exports = {
+  submitFeedback,
   listPublicCompanies,
   getPublicCompany,
   listPublicCategories,

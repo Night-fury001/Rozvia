@@ -24,7 +24,7 @@ if (isSmtpConfigured) {
  * message to the console so local development / demo environments can
  * still complete verification and password-reset flows end-to-end.
  */
-async function sendEmail({ to, subject, html, text }) {
+async function sendEmail({ to, subject, html, text, attachments }) {
   if (!isSmtpConfigured) {
     if (process.env.NODE_ENV === 'production' || process.env.VERCEL) {
       // Never log verification/reset links (bearer tokens) in production logs.
@@ -42,6 +42,7 @@ async function sendEmail({ to, subject, html, text }) {
     subject,
     html,
     text,
+    attachments,
   });
   return { delivered: true, mode: 'smtp' };
 }

@@ -43,7 +43,8 @@ const makeLimiter = (windowMs, max) => rateLimit({ windowMs, max, standardHeader
 const loginLimiter = makeLimiter(15*60*1000, 10);
 const registerLimiter = makeLimiter(60*60*1000, 10);
 const contactLimiter = makeLimiter(60*60*1000, 5);
+const feedbackLimiter = makeLimiter(60*60*1000, 10);
 const writeLimiter = makeLimiter(15*60*1000, 60);
 const uploadLimiter = makeLimiter(60*60*1000, 30);
-module.exports = { authLimiter, apiLimiter, loginLimiter, registerLimiter, contactLimiter, writeLimiter, uploadLimiter };
+module.exports = { authLimiter, apiLimiter, loginLimiter, registerLimiter, contactLimiter, feedbackLimiter, writeLimiter, uploadLimiter };
 

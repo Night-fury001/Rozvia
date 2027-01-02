@@ -3,6 +3,7 @@ import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import PageTransition from './components/PageTransition';
 import ProtectedRoute from './components/ProtectedRoute';
+import FeedbackButton from './components/FeedbackButton';
 
 import PublicLayout from './layouts/PublicLayout';
 import ClientLayout from './layouts/ClientLayout';
@@ -85,6 +86,7 @@ const ReportsPage = lazy(() => import('./pages/admin-extra/ReportsPage'));
 const CmsPage = lazy(() => import('./pages/admin-extra/CmsPage'));
 const PaymentsPage = lazy(() => import('./pages/admin-extra/PaymentsPage'));
 const ContactMessagesPage = lazy(() => import('./pages/admin-extra/ContactMessagesPage'));
+const FeedbackPage = lazy(() => import('./pages/admin-extra/FeedbackPage'));
 
 function withTransition(element) {
   return <Suspense fallback={<div className="p-8 text-center text-ink-500">Loading…</div>}><PageTransition>{element}</PageTransition></Suspense>;
@@ -104,6 +106,7 @@ export default function App() {
   }
 
   return (
+    <>
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         {/* 1. Public / guest + 2. Auth */}
@@ -214,6 +217,7 @@ export default function App() {
             <Route path="/admin/password-reset" element={withTransition(<PasswordResetPage />)} />
             <Route path="/admin/reports" element={withTransition(<ReportsPage />)} />
             <Route path="/admin/contact-messages" element={withTransition(<ContactMessagesPage />)} />
+            <Route path="/admin/feedback" element={withTransition(<FeedbackPage />)} />
             <Route path="/admin/taxonomy" element={withTransition(<TaxonomyPage />)} />
             <Route path="/admin/cms" element={withTransition(<CmsPage />)} />
             <Route path="/admin/payments" element={withTransition(<PaymentsPage />)} />
@@ -225,5 +229,7 @@ export default function App() {
         <Route path="*" element={withTransition(<NotFoundPage />)} />
       </Routes>
     </AnimatePresence>
+    <FeedbackButton />
+    </>
   );
 }

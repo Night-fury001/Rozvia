@@ -18,4 +18,9 @@ export const adminExtraService = {
   getContactMessages: (params) => unwrap(api.get('/admin/contact-messages', { params })),
   updateContactMessage: (id, payload) =>
     unwrap(api.patch(`/admin/contact-messages/${id}`, payload)),
+
+  // Feedback (with images)
+  getFeedback: (params) => unwrap(api.get('/admin/feedback', { params })),
+  updateFeedback: (id, payload) => unwrap(api.patch(`/admin/feedback/${id}`, payload)),
+  deleteFeedback: (id) => unwrap(api.delete(`/admin/feedback/${id}`)),
 };

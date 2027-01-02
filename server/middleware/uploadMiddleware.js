@@ -95,4 +95,19 @@ const imageUploadRaw = multer({
 
 const resumeUpload = withMagic(resumeUploadRaw);
 const imageUpload = withMagic(imageUploadRaw);
-module.exports = { resumeUpload, imageUpload };
+function verifyMagicBuffer(req, res, next) {
+  if (!req.file) return next();
+  const ext = path.extname(req.file.originalname).toLowerCase();
+  const head = req.file.buffer.subarray(0, 12);
+  const ok = (MAGIC[ext] || []).some((sig) => sig.every((b, i) => head[i] === b));
+  const webpOk = ext !== '.webp' || head.subarray(8, 12).toString() === 'WEBP';
+  if (!ok || !webpOk) return next(ApiError.badRequest('File content does not match its type.'));
+  next();
+}
+const feedbackUploadRaw = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 3 * 1024 * 1024, files: 1, fields: 10, parts: 12 },
+  fileFilter: buildFileFilter(IMAGE_MIME_TYPES, IMAGE_EXTENSIONS, 'image (JPG, PNG, or WEBP)'),
+});
+const feedbackUpload = { single: (field) => [feedbackUploadRaw.single(field), verifyMagicBuffer] };
+module.exports = { resumeUpload, imageUpload, feedbackUpload };

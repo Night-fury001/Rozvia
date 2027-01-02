@@ -193,6 +193,10 @@ router.get(
   content, validate(adminContactMessagesQuerySchema, 'query'),
   platformAdmin.listContactMessages
 );
+router.get('/feedback', content, platformAdmin.listFeedback);
+router.get('/feedback/:id/image', content, validate(idParamSchema, 'params'), platformAdmin.getFeedbackImage);
+router.patch('/feedback/:id', content, validate(idParamSchema, 'params'), platformAdmin.updateFeedbackStatus);
+router.delete('/feedback/:id', content, validate(idParamSchema, 'params'), platformAdmin.deleteFeedback);
 router.patch(
   '/contact-messages/:id',
   content, validate(idParamSchema, 'params'),
