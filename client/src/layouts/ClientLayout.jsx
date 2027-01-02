@@ -10,6 +10,7 @@ import clsx from 'clsx';
 import { useAuth } from '../context/AuthContext';
 import NotificationBell from '../components/NotificationBell';
 import Avatar from '../components/ui/Avatar';
+import RoleTags from '../components/RoleTags';
 import RozviaLogo from '../components/TalentMatchLogo';
 
 const NAV_ITEMS = [
@@ -170,7 +171,7 @@ export default function ClientLayout() {
                   >
                     <div className="px-3 py-2 border-b border-ink-200 mb-1">
                       <p className="text-sm font-medium text-ink-900 truncate">{profile?.fullName}</p>
-                      <p className="text-xs text-ink-400 truncate">{user?.email}</p>
+                      <p className="text-xs text-ink-400 truncate">{user?.email}</p><RoleTags user={user} small className="mt-1" />
                     </div>
                     <NavLink
                       to="/account/profile"

@@ -8,6 +8,7 @@ import RozviaLogo from './TalentMatchLogo';
 import NotificationBell from './NotificationBell';
 import { CurrencySelector } from '../context/CurrencyContext';
 import Avatar from './ui/Avatar';
+import RoleTags from './RoleTags';
 
 // Compact professional-network style top bar: white, sticky, icon+label
 // nav with an underline for the active route. On mobile the top bar is
@@ -147,7 +148,7 @@ export default function Navbar() {
                       <Link to="/account/profile" onClick={() => setMenuOpen(false)} aria-label="My profile"><Avatar src={avatarSrc} name={displayName} size="md" /></Link>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-ink-900">{displayName}</p>
-                        <p className="truncate text-xs text-ink-500">{user?.email}</p>
+                        <p className="truncate text-xs text-ink-500">{user?.email}</p><RoleTags user={user} small className="mt-1" />
                       </div>
                     </div>
                     <div className="py-1">

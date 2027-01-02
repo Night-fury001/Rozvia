@@ -8,6 +8,7 @@ import { getErrorMessage } from '../../utils/axiosInstance';
 import Select from '../../components/ui/Select';
 import Badge from '../../components/ui/Badge';
 import Avatar from '../../components/ui/Avatar';
+import RoleTags from '../../components/RoleTags';
 import EmptyState from '../../components/ui/EmptyState';
 import { SkeletonList } from '../../components/ui/Skeleton';
 import { ROLE_LABELS, ROLE_COLORS, ADMIN_PERMISSIONS, permissionsOf } from '../../utils/constants';
@@ -160,7 +161,7 @@ export default function UsersPage() {
                 >
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-2.5">
-                      <Avatar name={displayName(user)} size="sm" />
+                      <Avatar src={user.avatarUrl || user.jobSeekerProfile?.avatarUrl || user.recruiterProfile?.avatarUrl} name={displayName(user)} size="sm" />
                       <div className="min-w-0">
                         <p className="font-medium text-ink-900 truncate">{displayName(user)}</p>
                         <p className="text-xs text-ink-400 truncate">{user.email}</p>
@@ -168,7 +169,7 @@ export default function UsersPage() {
                     </div>
                   </td>
                   <td className="px-5 py-3.5">
-                    <Badge className={ROLE_COLORS[user.role]}>{user.isSuperAdmin ? 'Super Admin' : user.role === 'ADMIN' ? (permissionsOf(user).join(' + ') || 'Admin') : ROLE_LABELS[user.role]}</Badge>
+                    <RoleTags user={user} />
                   </td>
                   <td className="px-5 py-3.5">
                     {user.isActive ? <Badge variant="emerald">Active</Badge> : <Badge variant="rose">Deactivated</Badge>}

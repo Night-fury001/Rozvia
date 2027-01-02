@@ -9,6 +9,7 @@ import clsx from 'clsx';
 import { useAuth } from '../context/AuthContext';
 import NotificationBell from '../components/NotificationBell';
 import Avatar from '../components/ui/Avatar';
+import RoleTags from '../components/RoleTags';
 import RozviaLogo from '../components/TalentMatchLogo';
 import { adminJobService } from '../services/adminJobService';
 import { hasPerm } from '../utils/constants';
@@ -91,9 +92,7 @@ export default function AdminLayout() {
         <div className="flex items-center gap-2 px-5 py-5 text-lg font-bold tracking-tight text-ink-900">
           <RozviaLogo className="h-8 w-8" />
           Rozvia
-          <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-ink-500 bg-ink-100 px-2 py-0.5 rounded-full">
-            {ADMIN_LEVEL_LABELS[adminLevelOf(user)]}
-          </span>
+          <RoleTags user={user} small className="ml-auto" />
         </div>
         <SidebarContent user={user} pendingJobs={pendingJobs} />
       </aside>
@@ -160,7 +159,7 @@ export default function AdminLayout() {
                   >
                     <div className="px-3 py-2 border-b border-ink-200 mb-1">
                       <p className="text-sm font-medium text-ink-900 truncate">{user?.fullName || 'My profile'}</p>
-                      <p className="text-xs text-ink-400 truncate">{user?.email}</p>
+                      <p className="text-xs text-ink-400 truncate">{user?.email}</p><RoleTags user={user} small className="mt-1" />
                     </div>
                     <Link to="/account/profile" onClick={() => setMenuOpen(false)}
                       className="flex w-full items-center gap-2 rounded-full px-3.5 py-2.5 text-sm text-ink-700 hover:bg-ink-100">

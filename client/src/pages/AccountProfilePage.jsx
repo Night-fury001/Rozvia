@@ -7,6 +7,7 @@ import { authService } from '../services/authService';
 import { taxonomyService } from '../services/taxonomyService';
 import { getErrorMessage } from '../utils/axiosInstance';
 import Avatar from '../components/ui/Avatar';
+import RoleTags from '../components/RoleTags';
 
 const inputCls = 'w-full rounded-xl border border-ink-200 bg-white px-4 py-2.5 text-sm text-ink-900 focus-ring';
 const labelCls = 'mb-1 block text-sm font-medium text-ink-700';
@@ -86,7 +87,7 @@ export default function AccountProfilePage() {
   return (
     <div className="mx-auto max-w-2xl space-y-5 px-4 py-8">
       <div>
-        <h1 className="text-2xl font-bold text-ink-900">My profile</h1>
+        <div className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-bold text-ink-900">My profile</h1><RoleTags user={user} /></div>
         <p className="mt-1 text-sm text-ink-500">Edit your name, account information and profile photo here. This is separate from your resume.</p>
       </div>
 
@@ -116,7 +117,7 @@ export default function AccountProfilePage() {
           <div><label className={labelCls}>Full name</label><input className={inputCls} value={form.fullName} onChange={set('fullName')} required /></div>
           <div><label className={labelCls}>Phone</label><input className={inputCls} value={form.phone} onChange={set('phone')} placeholder="+91…" /></div>
           <div><label className={labelCls}>Email (account ID)</label><input className={inputCls + ' bg-cream-50 text-ink-500'} value={user.email} readOnly /></div>
-          <div><label className={labelCls}>Account type</label><input className={inputCls + ' bg-cream-50 text-ink-500'} value={user.isSuperAdmin ? 'Super Admin' : user.role} readOnly /></div>
+          <div><label className={labelCls}>Account type</label><div className="flex min-h-[42px] items-center rounded-xl border border-ink-200 bg-cream-50 px-3 py-2"><RoleTags user={user} /></div></div>
         </div>
         {(isCandidate || isRecruiter) && (
           <div><label className={labelCls}>{isRecruiter ? 'Job title' : 'Headline'}</label>

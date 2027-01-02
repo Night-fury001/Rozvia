@@ -12,6 +12,7 @@ import { recruiterDashboardService } from '../services/recruiterDashboardService
 import { notificationService } from '../services/notificationService';
 import NotificationBell from '../components/NotificationBell';
 import Avatar from '../components/ui/Avatar';
+import RoleTags from '../components/RoleTags';
 import RozviaLogo from '../components/TalentMatchLogo';
 
 // Nav items — badges are now driven by real data passed as props
@@ -206,7 +207,7 @@ export default function RecruiterLayout() {
                   >
                     <div className="px-3 py-2 border-b border-ink-200 mb-1">
                       <p className="text-sm font-medium text-ink-900 truncate">{profile?.fullName}</p>
-                      <p className="text-xs text-ink-400 truncate">{user?.email}</p>
+                      <p className="text-xs text-ink-400 truncate">{user?.email}</p><RoleTags user={user} small className="mt-1" />
                     </div>
                     <Link to="/account/profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-full px-3.5 py-2.5 text-sm text-ink-700 hover:bg-ink-100">My profile</Link>
                     <Link to="/recruiter/dashboard" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-full px-3.5 py-2.5 text-sm text-ink-700 hover:bg-ink-100">Dashboard</Link>
